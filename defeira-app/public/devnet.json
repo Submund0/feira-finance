@@ -1,0 +1,348 @@
+{
+  "cluster": "https://api.devnet.solana.com",
+  "testMints": true,
+  "createdAt": "2026-12-04T03:49:26.520Z",
+  "programs": {
+    "pool": "AxDygQFz4KLvvi9QdzXrJPcfs725d7d9G5ThtzoLtBMT",
+    "stake": "EadzuEmo45gTMVdkDhvEMTdWCufgkqBATq8JbJ2wVJZL"
+  },
+  "mints": {
+    "usdc": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+    "brs": "Bc15WH8AUbxg3NbuZLcuoWsSiWST7ihBh8kMcKWM7r38",
+    "tokenProgramUsdc": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "tokenProgramBrs": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "sol": "So11111111111111111111111111111111111111112",
+    "tokenProgramSol": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  "pool": {
+    "programId": "AxDygQFz4KLvvi9QdzXrJPcfs725d7d9G5ThtzoLtBMT",
+    "pool": "miLiZfqqNwN2seQv7w43DzguUcQNmoxcaY6cFgWF3pn",
+    "pdaAuth": "7W51ySrgELjGA4eLheNr6JgU9HyqV6mYHuapWN8JCbDJ",
+    "mintA": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+    "mintB": "Bc15WH8AUbxg3NbuZLcuoWsSiWST7ihBh8kMcKWM7r38",
+    "vaultA": "48xFHCKAK4uPxW3iLcHHe42wWJT8oJLV3MCs2esYDpD4",
+    "vaultB": "17XjVcwEZmCfknCNqUWDXFGJtbc5VViovkcN3A9sAQA",
+    "lpMint": "55XFTKrPPbTxbSVwnUNUNVBWprWMrNzNV9ZHsRiYMmxm",
+    "tokenProgramA": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "tokenProgramB": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+  },
+  "stake": {
+    "USDC": {
+      "programId": "EadzuEmo45gTMVdkDhvEMTdWCufgkqBATq8JbJ2wVJZL",
+      "pool": "6eUyVe1R1LBDqc15MFP2FiPGbKYe5Nh7qvx6HdB8fbwD",
+      "pdaAuth": "FbD2DipWj67X6oXN94493ZBqVXCun2epN7JcPsvjnaeZ",
+      "mint": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+      "stakeVault": "9kDGcEpGBdVmTBhmXGzDASv4cgPGARKnz2CVwNJtRcfV",
+      "rewardVault": "FM2NPyzdJLjmuXXAyoDfnyD9tEnnHSNfQaMY8kHP7vza",
+      "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    "BRS": {
+      "programId": "EadzuEmo45gTMVdkDhvEMTdWCufgkqBATq8JbJ2wVJZL",
+      "pool": "7FSbxPq49RHACpmHfmrrYS4SarfCmRDCP5ZVQgDvimA",
+      "pdaAuth": "7dY95BkaG3kNKzfuiHTFCHB17d2z2MxRbBD3sX4Kb678",
+      "mint": "Bc15WH8AUbxg3NbuZLcuoWsSiWST7ihBh8kMcKWM7r38",
+      "stakeVault": "5QFHNYissZVztYzFdCGioSrwFzUdyBnbpzxcQVxCocht",
+      "rewardVault": "EN6uB8DrzAXTxEaS4RpYg2qwvfuXWFShuiZmAeWWpE4h",
+      "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    },
+    "SOL": {
+      "programId": "EadzuEmo45gTMVdkDhvEMTdWCufgkqBATq8JbJ2wVJZL",
+      "pool": "9bfQ8kAKTx67EU36yFAy7UFUApLZWv5WmgCmLh5JLKH6",
+      "pdaAuth": "J21TgBuo1paWwN8CXGVtqKJh9X63dSvnyKLdeP5VP9q5",
+      "mint": "So11111111111111111111111111111111111111112",
+      "stakeVault": "994NwLDAK7u3TC9yU7i1Q2sgnwdUbmz15h7xw8PwAshW",
+      "rewardVault": "5Uq6aBJfjxnJHz8wT5GXba9Uy5MGV88oYcnYidvisDK1",
+      "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    }
+  },
+  "pools": {
+    "USDC-BRS": {
+      "programId": "AxDygQFz4KLvvi9QdzXrJPcfs725d7d9G5ThtzoLtBMT",
+      "pool": "miLiZfqqNwN2seQv7w43DzguUcQNmoxcaY6cFgWF3pn",
+      "pdaAuth": "7W51ySrgELjGA4eLheNr6JgU9HyqV6mYHuapWN8JCbDJ",
+      "mintA": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+      "mintB": "Bc15WH8AUbxg3NbuZLcuoWsSiWST7ihBh8kMcKWM7r38",
+      "vaultA": "48xFHCKAK4uPxW3iLcHHe42wWJT8oJLV3MCs2esYDpD4",
+      "vaultB": "17XjVcwEZmCfknCNqUWDXFGJtbc5VViovkcN3A9sAQA",
+      "lpMint": "55XFTKrPPbTxbSVwnUNUNVBWprWMrNzNV9ZHsRiYMmxm",
+      "tokenProgramA": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "tokenProgramB": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    },
+    "SOL-USDC": {
+      "programId": "AxDygQFz4KLvvi9QdzXrJPcfs725d7d9G5ThtzoLtBMT",
+      "pool": "83jbTzkBrF9SHHZQHzVX8hfT7mfqLtCrEEQ2BaisgCgX",
+      "pdaAuth": "5aqE9sPsFMd3jAvcawxXRXXSyVbW1nAm8WESjFegvMGU",
+      "mintA": "So11111111111111111111111111111111111111112",
+      "mintB": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+      "vaultA": "EfXHC9Mj9TERAo5zWAXd4q3KJDAvkR5fGthUDmsggdY4",
+      "vaultB": "DEKn3wUGZh6SZ5puS2HpKn1kE6u5w515hv8H6Nztcgsa",
+      "lpMint": "G9vA1wepqTajZSa4Nxpmqd6xmtK92ujY5jGqD1MJSBa3",
+      "tokenProgramA": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "tokenProgramB": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    "SOL-BRS": {
+      "programId": "AxDygQFz4KLvvi9QdzXrJPcfs725d7d9G5ThtzoLtBMT",
+      "pool": "6puuKD5BwzpAAcqWzwP9DeWwRwgFP6gdE3LAUX4pcuhc",
+      "pdaAuth": "EFDQQEtwbjTDXmJysRd6rDkkYDqG6ww4gWKqV9Yd2X4",
+      "mintA": "So11111111111111111111111111111111111111112",
+      "mintB": "Bc15WH8AUbxg3NbuZLcuoWsSiWST7ihBh8kMcKWM7r38",
+      "vaultA": "AgDb14ZXwf7jKyTR4vf5QMhrwduvbd87CMboqAJuNevp",
+      "vaultB": "CRmrea5HC7xG7M23cDk6UUADkh9CQ5U1UpjMEvVskXkp",
+      "lpMint": "J7NqyFYvpur7o6Mt4ZKDAKwjvgHqh11GSWxpmu9DJNcx",
+      "tokenProgramA": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "tokenProgramB": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    }
+  },
+  "pulse": {
+    "market": "FXJTXrTrni5ZcusqsjFtf6Wtj2GWeUp3e3JU71mo8jJ",
+    "pdaAuth": "6MDJ1FAq8SuGM5LciUH92ePe4mqPqLPfNmp8rkJXGZiR",
+    "mint": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+    "vault": "6v8FznFr9kJFisj4f56H3tFJ24LdH9yvD8pfyRLbLozM",
+    "treasury": "3CtzuibaT6VPJLwKkxd1qRA9VFjmSoq6Cr9P5hjBH7W8",
+    "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "price": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+    "program": "J1Zfmm6MqNNjoGccQHzRsX14JMb2YsrMm1UkZZCdXFbG",
+    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d"
+  },
+  "markets": {
+    "copa-palmeiras": {
+      "slug": "copa-palmeiras",
+      "marketId": "16124105696583245",
+      "question": "Palmeiras é campeão da Copa do Brasil 2026?",
+      "rules": "Final em jogo único contra o Grêmio, 06/12/2026, no Mané Garrincha (Brasília). Vale o campeão oficial, contando prorrogação e pênaltis. As negociações fecham às 16h de Brasília, no horário do início do jogo.",
+      "source": "Resultado oficial da CBF (cbf.com.br)",
+      "endTs": 1796583600,
+      "keys": {
+        "program": "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+        "market": "96VyiQWyCxPueGhtcmayVVcuznbZ5ii5PVEdv8jXRDUx",
+        "collateral": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+        "yesMint": "4ZfPgCdYHNNd9NgYZLH6akwAQYeHimbns4P1CWBbDUGp",
+        "noMint": "13G6W8et46W6V39yuab9FKsUgxVKX9EQFLguzoPnKYsN",
+        "vault": "H1vRA55ztqfGNdsZRUCJwuLtGWiuKsQrpQXTafC8dwFW",
+        "poolYes": "7uwWt2QtH9DCvB5BpnJ73uXGZeTyWPhFLmtCX7AQ9XYL",
+        "poolNo": "HCywVNTZTcPZfj25FMrux3zLxyQy7hxPGZoAor2igQTm"
+      }
+    },
+    "dolar-6": {
+      "slug": "dolar-6",
+      "marketId": "43903395657199821",
+      "question": "Dólar acima de R$ 6,00 no fim de 2026?",
+      "rules": "SIM se a última PTAX de venda do dólar publicada pelo Banco Central em 2026 for maior que R$ 6,0000. Igual ou menor dá NÃO. As negociações fecham em 31/12/2026, às 23h59 de Brasília.",
+      "source": "PTAX do Banco Central do Brasil (bcb.gov.br)",
+      "endTs": 1798772399,
+      "keys": {
+        "program": "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+        "market": "BrKTuKu2pqGaxJB8cakF1MBcVsGtKV9412EvQ9XGVbfS",
+        "collateral": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+        "yesMint": "CLcYCHGQ5oonxjvo6Pswinxe39nDQPZJ3UC1UG1NiU6C",
+        "noMint": "DKVtbaQ6hzdtJik8QzeZja1JpjoBpwaXhS2oMtG3qqwF",
+        "vault": "5SnimpFsGiVxgJsAqP2oBZn1T9yembNW698dqHUkPCXh",
+        "poolYes": "ANkicrwpVxLEfkieq5Hek4v211nzGNUzdzSWCPwvMvih",
+        "poolNo": "PZPsTC1iFq3cXoWfy27vWRpHtUYk2Fhdq74CthsgHcs"
+      }
+    }
+  },
+  "perps": {
+    "program": "CaEd1fbsCutkNXJu59GYCAAAwGzNp9CXvKXs7a8wQkwP",
+    "vault": "7ryRouqGUySTH9YoUM3inDyjiMo2dFdTXcgXxszP1ZKA",
+    "pdaAuth": "HsdrYh2UPDXQkJy9Qqo4WVLBpXJWkDbop6vYpUZp1FBH",
+    "mint": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+    "vaultToken": "jXVqZtqAyJQfAA9eNyEzALmWsxoRynqTKZ91Gbusx9n",
+    "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "oracle": "3QjiC3GkURNnN8itDjoFnf9ZKxYencqs13guCm1MyHSA",
+    "markets": [
+      {
+        "symbol": "BTC",
+        "name": "Bitcoin",
+        "cg": "bitcoin",
+        "market": "GNjrDm2z1SmWffnqGDNTq31FveY9SkayCPm8mY5o7vMi"
+      },
+      {
+        "symbol": "ETH",
+        "name": "Ethereum",
+        "cg": "ethereum",
+        "market": "9J8WMMZbUv96deCaVtGtBgDy2mM4ivMDtGqFfSvzPuM9"
+      },
+      {
+        "symbol": "SOL",
+        "name": "Solana",
+        "cg": "solana",
+        "market": "3y7ao39v3edZufEDLHpmxnpiMoWJE8AvZTDGtr8bEj9C"
+      },
+      {
+        "symbol": "TSLAx",
+        "name": "Tesla",
+        "cg": "tesla-xstock",
+        "market": "HAFQXyJqCSXcJTyyGw84pWYkcxutuYuXpVQdwzWzVmBG"
+      },
+      {
+        "symbol": "NVDAx",
+        "name": "Nvidia",
+        "cg": "nvidia-xstock",
+        "market": "Evgu2FMjxfTpoVrHDwyhHGUnGkUKMLD6imPD6jQaMtp9"
+      },
+      {
+        "symbol": "AAPLx",
+        "name": "Apple",
+        "cg": "apple-xstock",
+        "market": "8YfKnq6g8RGZg4ZS6FchqSKGSUFbwGs7Qqa9uMDeDC8"
+      },
+      {
+        "symbol": "SPYx",
+        "name": "S&P 500",
+        "cg": "sp500-xstock",
+        "market": "8Pkg96NctmJ5AksJfSsHBH4K6vuz5P8FSzokFbi3MtRt"
+      },
+      {
+        "symbol": "QQQx",
+        "name": "Nasdaq 100",
+        "cg": "nasdaq-xstock",
+        "market": "8Fyn2HwTcgVWVHCkJe64rutVFb6McLB1rs9ngbTnEJpk"
+      },
+      {
+        "symbol": "SPCXx",
+        "name": "SpaceX",
+        "cg": "spacex-xstocks",
+        "market": "DBowrWgYts8bLnzd3Gn9aY6Nox5RWHSuL2jSfETCmAyA"
+      },
+      {
+        "symbol": "ANTx",
+        "name": "Anthropic",
+        "cg": "anthropic-xstock",
+        "market": "3V5vTXhgkTAEjGRDK377UFYqt72oxxeRvHyAS5ox5i2t"
+      }
+    ]
+  },
+  "spot": {
+    "program": "BHMQtanypBgxgPyHLMszrin3oVrvVi413vFn7nNJXDHn",
+    "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "feeBps": 30,
+    "assets": [
+      {
+        "symbol": "BTC",
+        "token": "tBTC",
+        "name": "Bitcoin",
+        "cg": "bitcoin",
+        "decimals": 8,
+        "mint": "6H7uzk7ZX3FCdeBwXKMArBFCazGHMogz1SZSw7FVizTP",
+        "desk": "H2ndUo3DrVtyz5ebJXqCohkab8sJDXVARvXg6AZrTxVe",
+        "pdaAuth": "6jKKBmUXGaQNQQLs2JsXA5mKDmWPccsgQ31r2Ybk6w7w",
+        "usdcVault": "CMouReSVFg88BVsKynyrbySw1mRzuhZ4V8P4pH6mMz98",
+        "assetVault": "6fR6LeN85dTB3LXB2DLEWPgbnDEzpyriPwtNmyKfDpB2",
+        "market": "GNjrDm2z1SmWffnqGDNTq31FveY9SkayCPm8mY5o7vMi"
+      },
+      {
+        "symbol": "ETH",
+        "token": "tETH",
+        "name": "Ethereum",
+        "cg": "ethereum",
+        "decimals": 8,
+        "mint": "6zcQazFtSRx6SkR22cmDWRZhK5X8xR5Mhvvf2BeHKxC6",
+        "desk": "AthEWxaNqyime9iirnnHGSk432Vqkwf5XXRaJrqiztEo",
+        "pdaAuth": "4yKf8vw47zX3N8wHA2bY7QSZyuxSddMt2dZLxcGmezCJ",
+        "usdcVault": "FqbRo3w7p4odfx7ySwo442nQpUaAsGR47AqA5M4qbywK",
+        "assetVault": "4x5zvAj586kGLdbUcG6HW9SzKP4NbeG1d6AWUjXTsPTm",
+        "market": "9J8WMMZbUv96deCaVtGtBgDy2mM4ivMDtGqFfSvzPuM9"
+      },
+      {
+        "symbol": "TSLAx",
+        "token": "tTSLA",
+        "name": "Tesla",
+        "cg": "tesla-xstock",
+        "decimals": 6,
+        "mint": "8o37T3ZQ7pBECa4B8ZSDBXgw4KX3SAyQYkP69bY6tqJY",
+        "desk": "GjuDKGmxC5sFDG4G4M1eTo991tNvmqo98E5Vazm9YRBw",
+        "pdaAuth": "72rYAqo8haMu8iz22UagnS9Crmay6PkApTkekjeg8U8m",
+        "usdcVault": "8HZDgpW4ifHqsbG3cwG6rrSxsFgDjd6XdV8naVf1cZav",
+        "assetVault": "6qEcz1nS7S8KeDQSB5tRt2eXL7ftqeaWYPmgR2DNeBzn",
+        "market": "HAFQXyJqCSXcJTyyGw84pWYkcxutuYuXpVQdwzWzVmBG"
+      },
+      {
+        "symbol": "NVDAx",
+        "token": "tNVDA",
+        "name": "Nvidia",
+        "cg": "nvidia-xstock",
+        "decimals": 6,
+        "mint": "CeKEhQNehTjnUaBMi5XtU7Js18WE614RuN1aQhBd3dmF",
+        "desk": "2seh5eiBZKc2dH6hW9mseJm7xspmXcNadogxctgWNidi",
+        "pdaAuth": "BzRaMFEcrhJrDQWCWMnnCwoBu55SETd21CvqtvAGhmbe",
+        "usdcVault": "DGh2PWfDTJc69Bh2wUmdkt9St3ncviLg22GsdcGAMR96",
+        "assetVault": "6gZdhz6hEUoLC6gwTyg3UcrBg4RfF65tS6nDPPCBckqE",
+        "market": "Evgu2FMjxfTpoVrHDwyhHGUnGkUKMLD6imPD6jQaMtp9"
+      },
+      {
+        "symbol": "AAPLx",
+        "token": "tAAPL",
+        "name": "Apple",
+        "cg": "apple-xstock",
+        "decimals": 6,
+        "mint": "6SuX19EDvbZkjW7JqZ9AvmCC71eFnWAK3GZu6fH1aZbH",
+        "desk": "89WtSumnjqC74Xm4krGg4dghLRoa1QAVFycQcSfjdbME",
+        "pdaAuth": "Cj2wPPNb44tbFZTq9ozfhi2JWqdvLSdLwijPzo7XiQhS",
+        "usdcVault": "DNgkKjxEW161omXDUJspsYrp3xv1BRFnMwSNpzp43pMv",
+        "assetVault": "3ngGSgnbffJyMmwKZnqDVJSwej6tbaDLHD2deyw8qeAu",
+        "market": "8YfKnq6g8RGZg4ZS6FchqSKGSUFbwGs7Qqa9uMDeDC8"
+      },
+      {
+        "symbol": "SPYx",
+        "token": "tSPY",
+        "name": "S&P 500",
+        "cg": "sp500-xstock",
+        "decimals": 6,
+        "mint": "3zpspQo55qkbXv64jXReFeQipbj3EPKGaCkBuNn4n79f",
+        "desk": "GxU5r5EAoS1yjt6DFpZxUc2Zm3W1qZJqMaZ6csnB54yv",
+        "pdaAuth": "GrCzqiHg4vJPNH4EJvYv661EYxcxPBk6mSNQ1Q8QZdKP",
+        "usdcVault": "2pnaArxdpFCQQMVfYKcEU7p1F7PsuNcaVAE8qcGY8H7R",
+        "assetVault": "3Xfks7L8LA4ecEB6G5c6PZarbRhSJX8A35vnqEQtWEM9",
+        "market": "8Pkg96NctmJ5AksJfSsHBH4K6vuz5P8FSzokFbi3MtRt"
+      },
+      {
+        "symbol": "QQQx",
+        "token": "tQQQ",
+        "name": "Nasdaq 100",
+        "cg": "nasdaq-xstock",
+        "decimals": 6,
+        "mint": "H1ArgcuAbLQoZoMMRU3x6j7wSoF6WaAdfCaXBRum6QpM",
+        "desk": "Bh6TAqSHmRJH2JFqtubyhTvwGHCEh2PLGKp81fED1vzp",
+        "pdaAuth": "FzWKf6YfxxAc7zryqPmCFQ9ZBCWjgEJcQEqtR5WMM3x7",
+        "usdcVault": "wHJu5KHS216jag5Ro2xW1xhNuffpQACyGAZAeqM4Agv",
+        "assetVault": "CQu9i9c5KooNq7v2VtspMGziAgENMEHnpG6D5nwKDrgR",
+        "market": "8Fyn2HwTcgVWVHCkJe64rutVFb6McLB1rs9ngbTnEJpk"
+      },
+      {
+        "symbol": "SPCXx",
+        "token": "tSPCX",
+        "name": "SpaceX",
+        "cg": "spacex-xstocks",
+        "decimals": 6,
+        "mint": "12SSnBZjuSG9eD3br3Ghv71GDPGJYAJuXgHhb1kQhgBq",
+        "desk": "5JNUTgAvJrt4X3gBcoxdcNoHKtCzdFEP3MJuK73sxcm",
+        "pdaAuth": "F6P6iEBW6XdfwNMHELeyMNsiYhPsAKkoikGPKY1GENpc",
+        "usdcVault": "CYdcedGHaPQG4FUUvwc8Et5pM8S6iEc9ekaqMtdz6Qxn",
+        "assetVault": "7pyttJUmsB4r1LopzAourySe2CWJ73EepqvdBr5KEBix",
+        "market": "DBowrWgYts8bLnzd3Gn9aY6Nox5RWHSuL2jSfETCmAyA"
+      },
+      {
+        "symbol": "ANTx",
+        "token": "tANT",
+        "name": "Anthropic",
+        "cg": "anthropic-xstock",
+        "decimals": 6,
+        "mint": "EqYSuFCyTG5dyoDhCM2NAhZUbPw3x8kWkozHjKBoigos",
+        "desk": "BFFeLt3HZpa3Ghz9EQWniwHjycQnpdvMmGpwZKsWL8zY",
+        "pdaAuth": "3JSKgiMK8qAAu2ENX6YAL2TZ3gBbVCAzXzQjpMtJRQXA",
+        "usdcVault": "CW8NBcWAHko6kLfG4FqGsc5VMpmwZaNUHWa4t8JxBw7W",
+        "assetVault": "8iXKfuzGz2ubzLiX9ntKjv8ywDBRqfJkeXo4VgBNG6fw",
+        "market": "3V5vTXhgkTAEjGRDK377UFYqt72oxxeRvHyAS5ox5i2t"
+      }
+    ]
+  },
+  "kofre": {
+    "program": "6nPkQxT69mMu8DoHj5j9NLdfLvraJNzmymsT5eMY5avU"
+  },
+  "guardiao": {
+    "program": "4FtSXtf76guNHCFHyTqCgnMtgnC1VqzMfzrebnWr6XMY",
+    "state": "4Z4i6evEZuPX3tP4FtLGT2HWjm6FeJvfPk7i9nh72HhS",
+    "authority": "CYMTGax2w8QuwkryfKBHXyYAYrYzkAWV7EGSu46ZxhnY"
+  }
+}

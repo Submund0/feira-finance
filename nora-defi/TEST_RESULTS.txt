@@ -1,0 +1,65 @@
+
+== Pool USDC/BRS ==
+  [OK] rejeita InitPool com vault que não pertence ao PDA
+  [OK] rejeita InitPool com pdaAuth falso
+  [OK] rejeita InitPool sem assinatura da conta da pool (anti front-run)
+  [OK] rejeita mint de LP com freeze authority
+  [OK] rejeita mint de LP cuja autoridade não é o PDA
+  [OK] rejeita taxa > 10%
+  [OK] InitPool (taxa 0,30%) — 4801 CUs
+  [OK] rejeita InitPool repetido
+  [OK] 1º depósito 10.000 USDC + 54.000 BRS (preço 5,40) sem overflow — 6189 CUs
+  [OK] Alice recebe LP − 1000 (MIN_LIQ travado)
+  [OK] Bob paga só 1.000 USDC + 5.400 BRS (excesso de BRS não é cobrado)
+  [OK] Bob recebe LP proporcional exato
+  [OK] swap 100 USDC → 533.5441 BRS (fórmula exata) — 4906 CUs
+  [OK] k não diminuiu depois do swap (o teorema swap_preserves_k na prática)
+  [OK] slippage: rejeita swap quando a saída fica abaixo de minOut
+  [OK] swap 200 BRS → USDC
+  [OK] rejeita swap com vaults trocados
+  [OK] rejeita swap com vault de saída falso
+  [OK] Mallory sem LP NÃO consegue sacar liquidez
+  [OK] Mallory não consegue queimar o LP da Alice
+  [OK] Alice saca metade do LP: recebe 5028.42 USDC (já com a parte das taxas) — 8255 CUs
+  [OK] reservas registradas == saldos reais dos vaults
+
+== Stake USDC (SPL Token) ==
+  [OK] InitPool (vaults provados on-chain como do PDA)
+  [OK] Fund 1.000 em 1.000 s → taxa 1/s — 1849 CUs
+  [OK] rejeita Fund de quem não é admin
+  [OK] User1 faz stake de 100 em t+100 — 1935 CUs
+  [OK] User2 faz stake de 300 em t+400
+  [OK] User2 NÃO consegue sacar da posição do User1
+  [OK] User2 NÃO consegue resgatar a recompensa do User1
+  [OK] User1 NÃO consegue sacar mais do que colocou
+  [OK] admin NÃO recupera fundo antes do fim do período
+  [OK] recompensas: User1 = 450.000000, User2 = 450.000000 (esperado 450 cada) — claim 2152 CUs
+  [OK] soma paga ≤ acumulado (accrual_never_overpays na prática)
+  [OK] claim repetido não paga de novo
+  [OK] admin recupera exatamente 100 (o que nunca foi prometido)
+  [OK] não-admin não chama Recover
+  [OK] todo o principal devolvido; vault de stake zerado
+  [OK] sobra no vault de recompensa só poeira de arredondamento (0 unid.)
+
+== Stake BRS (Token-2022) ==
+  [OK] InitPool (vaults provados on-chain como do PDA)
+  [OK] Fund 1.000 em 1.000 s → taxa 1/s — 3467 CUs
+  [OK] rejeita Fund de quem não é admin
+  [OK] User1 faz stake de 100 em t+100 — 3553 CUs
+  [OK] User2 faz stake de 300 em t+400
+  [OK] User2 NÃO consegue sacar da posição do User1
+  [OK] User2 NÃO consegue resgatar a recompensa do User1
+  [OK] User1 NÃO consegue sacar mais do que colocou
+  [OK] admin NÃO recupera fundo antes do fim do período
+  [OK] recompensas: User1 = 450.000000, User2 = 450.000000 (esperado 450 cada) — claim 3770 CUs
+  [OK] soma paga ≤ acumulado (accrual_never_overpays na prática)
+  [OK] claim repetido não paga de novo
+  [OK] admin recupera exatamente 100 (o que nunca foi prometido)
+  [OK] não-admin não chama Recover
+  [OK] todo o principal devolvido; vault de stake zerado
+  [OK] sobra no vault de recompensa só poeira de arredondamento (0 unid.)
+
+== Exemplo original do lean-svm (Examples.Amm) ==
+  [!!] atacante sem LP chamou RemoveLiquidity: SUCESSO — levou 999999 A + 999999 B da vítima
+
+Todos os testes passaram.

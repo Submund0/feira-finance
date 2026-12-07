@@ -1,0 +1,37 @@
+
+== Cliente TS: pool USDC/BRS ==
+  [OK] buildCreatePool cria tudo numa transação (7325 CUs no total)
+  [OK] quoteAdd bate com o LP recebido (9999999000)
+  [OK] preço inicial 5.4000 BRS por USDC
+  [OK] quoteAdd prevê a cobrança exata (1.000 USDC, o excesso fica com o usuário)
+  [OK] quoteSwap == resultado on-chain: 100 USDC → 533.544149 BRS (5027 CUs)
+  [OK] ida e volta custa a taxa: recebe 99.4063 USDC de volta
+  [OK] minOut irreal é rejeitado (slippage)
+  [OK] quoteRemove bate; Alice saca tudo: 11000.59 USDC + 59399.99 BRS
+  [OK] só sobra o MIN_LIQ travado; as reservas nunca zeram
+
+== Cliente TS: BRS hipotético com taxa de transferência (Token-2022) ==
+  [OK] pool criada com vault de tamanho certo para a extensão (tokenAccountSpace)
+  [OK] liquidez com token que cobra taxa é REJEITADA (a reserva ficaria maior que o saldo real)
+
+== Cliente TS: stake USDC (SPL Token) ==
+  [OK] buildCreateStakePool
+  [OK] Fund: 10.0000 tokens/dia por 365 dias
+  [OK] currentApr = 91.25% (3.650/ano sobre 4.000 em stake)
+  [OK] pendingRewards prevê o resgate exato: 74.999999 em 30 dias (2108 CUs)
+  [OK] ≈ 75 = 300 distribuídos × 25% da pool
+  [OK] User2 sai com principal + ≈225 de recompensa
+  [OK] User1, sozinho depois que o User2 saiu, leva os 335 dias restantes: 3350.00
+  [OK] fundo todo distribuído; sobra 3 unid. de poeira no vault (recover: recuperou sobra)
+
+== Cliente TS: stake BRS (Token-2022) ==
+  [OK] buildCreateStakePool
+  [OK] Fund: 10.0000 tokens/dia por 365 dias
+  [OK] currentApr = 91.25% (3.650/ano sobre 4.000 em stake)
+  [OK] pendingRewards prevê o resgate exato: 74.999999 em 30 dias (3847 CUs)
+  [OK] ≈ 75 = 300 distribuídos × 25% da pool
+  [OK] User2 sai com principal + ≈225 de recompensa
+  [OK] User1, sozinho depois que o User2 saiu, leva os 335 dias restantes: 3350.00
+  [OK] fundo todo distribuído; sobra 3 unid. de poeira no vault (recover: recuperou sobra)
+
+27 verificações do cliente passaram.

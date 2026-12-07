@@ -1,0 +1,8 @@
+# Nunca sobe para a Vercel: segredos e coisas que só servem no PC
+.env
+.env.*
+!.env.example
+node_modules
+dist
+test
+keys

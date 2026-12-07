@@ -1,0 +1,10 @@
+name = "nora-defi"
+version = "0.1.0"
+defaultTargets = ["NoraDefi"]
+
+[[require]]
+name = "lean-svm"
+path = "../ext/lean-svm"
+
+[[lean_lib]]
+name = "NoraDefi"

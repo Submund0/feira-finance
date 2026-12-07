@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo-192.png" />
+    <meta name="theme-color" content="#0B0F14" />
+    <script>
+      // Tema antes da primeira pintura (sem "piscar"): escolha salva, senão o do sistema.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("defeira-tema"); } catch (e) {}
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#F5F6F2" : "#0B0F14";
+      })();
+    </script>
+    <meta property="og:title" content="Feira Finance" />
+    <meta property="og:image" content="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feira Finance — DEX na Solana</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

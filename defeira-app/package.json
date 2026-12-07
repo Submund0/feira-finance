@@ -1,0 +1,51 @@
+{
+  "name": "defeira-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "sync-config": "cp ../nora-defi/devnet.json public/devnet.json",
+    "test:chain": "tsx test/actions.test.ts",
+    "test:pulse": "tsx test/pulse.test.ts",
+    "test:markets": "tsx test/predict.test.ts",
+    "test:faucet": "tsx test/faucet.test.ts",
+    "test:perps": "tsx test/perps.test.ts",
+    "test:i18n": "tsx test/i18n.test.ts",
+    "test:poolfees": "tsx test/poolfees.test.ts",
+    "test:rpc": "tsx test/rpc.test.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0",
+    "@scure/bip39": "^2.4.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/wallet-adapter-base": "^0.9.28",
+    "@solana/wallet-adapter-react": "^0.15.40",
+    "@solana/wallet-adapter-react-ui": "^0.9.40",
+    "@solana/web3.js": "^1.99.0",
+    "buffer": "^6.0.3",
+    "lightweight-charts": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@solana/kit": "^8.6.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "litesvm": "^1.6.3",
+    "oxlint": "^1.94.0",
+    "tsx": "^4.23.15",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  },
+  "overrides": {
+    "rpc-websockets": {
+      "uuid": "^11.1.0"
+    }
+  }
+}

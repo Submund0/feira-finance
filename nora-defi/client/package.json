@@ -1,0 +1,27 @@
+{
+  "name": "nora-defi-client",
+  "version": "1.0.0",
+  "description": "Cliente TS da pool USDC/BRS e do stake (nora-defi)",
+  "main": "src/nora.ts",
+  "scripts": {
+    "test": "tsx test/e2e.ts",
+    "setup": "tsx scripts/setup.ts",
+    "demo": "tsx scripts/demo.ts",
+    "local": "tsx scripts/demo.ts --local",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@scure/bip39": "^2.4.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "litesvm": "^1.6.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

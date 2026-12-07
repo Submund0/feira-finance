@@ -1,0 +1,13 @@
+# Nunca vão para o git: chaves, segredos e coisas geradas
+keys/
+.env
+.env.*
+!.env.example
+node_modules/
+.lake/
+dist/
+.vercel/
+target/
+pm-bin/
+local.json
+*.log
