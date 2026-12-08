@@ -3,7 +3,7 @@
 **A DEX on Solana with every program written in Lean 4.** Trade crypto and tokenized stocks with up to 20x leverage, bet YES or NO on Brazilian events through PREDICT's pm-AMM, swap into a BRL stablecoin, and keep savings in a vault that only opens with a post-quantum signature. The upgrade key of every one of its programs is post-quantum too.
 
 - **App (Solana devnet):** https://defeira-app.vercel.app
-- **Demo video:** _link_
+- **Demo video:** https://youtu.be/5i91zG2N5vA
 - **Status:** devnet only, test tokens, no external audit yet. Internal audit: [`nora-defi/AUDIT.md`](nora-defi/AUDIT.md).
 
 ## Try it in two minutes
