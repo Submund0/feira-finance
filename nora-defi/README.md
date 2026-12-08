@@ -9,7 +9,7 @@ Programas Solana escritos em **Lean 4** e compilados para sBPF com o
 | **Stake** | `NoraDefi/Stake.lean` | `build/nora_stake.so` (~13,0 KB, sBPF v3) | Stake de um token com recompensas distribuídas no tempo. Um programa, três pools: SOL, USDC e BRS |
 | **Perps** | `NoraDefi/Perps.lean` | `build/nora_perps.so` (~20,7 KB, sBPF v3) | Long/short com até 20x em BTC, ETH, SOL e 7 ações tokenizadas (xStocks), contra um cofre em USDC |
 | **Spot** | `NoraDefi/Spot.lean` | `build/nora_spot.so` (~11 KB, sBPF v3) | Swap USDC ⇄ tokens de teste de ações e moedas (tBTC, tETH, tTSLA…) pelo preço do oráculo |
-| **Kofre** | `NoraDefi/Kofre.lean` | `build/nora_kofre.so` (~5,8 KB, sBPF v3) | Cofre pós-quântico: o dinheiro só sai com uma assinatura Winternitz sobre SHA-256, conferida na rede |
+| **Cofre** | `NoraDefi/Kofre.lean` | `build/nora_kofre.so` (~5,8 KB, sBPF v3) | Cofre pós-quântico: o dinheiro só sai com uma assinatura Winternitz sobre SHA-256, conferida na rede |
 | **Guardião** | `NoraDefi/Guardiao.lean` | `build/nora_guardiao.so` (~9 KB, sBPF v3) | Chave-mestra pós-quântica: a atualização dos contratos (e dele mesmo) só acontece com assinatura Winternitz |
 
 Além disso, o **Brasil Markets** usa o pm-AMM da PREDICT (programa já implantado na devnet) para mercados SIM/NÃO sobre o Brasil.
@@ -22,7 +22,7 @@ Além disso, o **Brasil Markets** usa o pm-AMM da PREDICT (programa já implanta
 - **Construído durante o hackathon (dezembro de 2026):**
   - o **long/short** (`NoraDefi/Perps.lean`), com o oráculo, a liquidação e a auditoria interna;
   - o **swap de ações e moedas** (`NoraDefi/Spot.lean`);
-  - o **Kofre**, cofre pós-quântico (`NoraDefi/Kofre.lean`);
+  - o **Cofre**, cofre pós-quântico (`NoraDefi/Kofre.lean`);
   - o **Guardião**, chave-mestra pós-quântica dos contratos (`NoraDefi/Guardiao.lean`);
   - o **Brasil Markets** no pm-AMM da PREDICT;
   - as pools e o stake de SOL (novas instâncias dos programas antigos) e o pagamento com qualquer token;
@@ -110,11 +110,11 @@ npx tsx scripts/brasil-markets.ts resolve --config ../devnet.json --market copa-
 npx tsx scripts/rebalance-pools.ts --config ../devnet.json --url "$(cat ~/.defeira-rpc)" --yes
 ```
 
-Status: **pools, stake e Brasil Markets rodando na devnet. Testes no LiteSVM: 54 em Rust (com ataques) + 34 do cliente + 56 do long/short + 32 do swap de ações + 27 do Kofre (mais 15 do saque pago pelo servidor e 22 de ponta a ponta na tela) + 27 do Guardião (instalador de programas real) + 11 do script de operação do Guardião + 5 do script de preço das pools + 20 do Brasil Markets (binário real do pm-AMM) + 8 do faucet. Sem auditoria externa.**
+Status: **pools, stake e Brasil Markets rodando na devnet. Testes no LiteSVM: 54 em Rust (com ataques) + 34 do cliente + 56 do long/short + 32 do swap de ações + 27 do Cofre (mais 15 do saque pago pelo servidor e 22 de ponta a ponta na tela) + 27 do Guardião (instalador de programas real) + 11 do script de operação do Guardião + 5 do script de preço das pools + 20 do Brasil Markets (binário real do pm-AMM) + 8 do faucet. Sem auditoria externa.**
 
-### Kofre: cofre pós-quântico
+### Cofre: cofre pós-quântico
 
-As carteiras da Solana assinam com Ed25519, que um computador quântico grande quebraria (algoritmo de Shor). O Kofre guarda USDC ou BRS numa conta cujo dono é o PDA `["kofr", raiz]`, e o programa só libera o dinheiro com uma **assinatura Winternitz (WOTS)** sobre SHA-256, para a qual não se conhece atalho quântico (Grover só corta a segurança pela metade).
+As carteiras da Solana assinam com Ed25519, que um computador quântico grande quebraria (algoritmo de Shor). O Cofre guarda USDC ou BRS numa conta cujo dono é o PDA `["kofr", raiz]`, e o programa só libera o dinheiro com uma **assinatura Winternitz (WOTS)** sobre SHA-256, para a qual não se conhece atalho quântico (Grover só corta a segurança pela metade).
 
 - **Chave:** 26 correntes de hash (24 dígitos da mensagem + 2 de checksum, w = 256), elos de 24 bytes. A raiz é o SHA-256 das 26 pontas. Assinatura: 624 bytes.
 - **Mensagem assinada:** programa ‖ raiz ‖ mint ‖ conta do cofre ‖ destino ‖ troco ‖ valor ‖ sal. Ninguém troca destino, troco ou valor no caminho, nem quem envia a transação (o saque não precisa de assinante: a carteira só paga a taxa).
@@ -123,19 +123,19 @@ As carteiras da Solana assinam com Ed25519, que um computador quântico grande q
 - **Instrução 1 (saque):** `[1, bump, raiz(32), valor u64, sal u64, assinatura(624)]` = 674 bytes; contas `[pdaAuth, mint, cofre(W), destino(W), troco(W), tokenProgram]`. Depósito é um envio comum de token para a conta do cofre.
 - **Erros:** `0x1` contas repetidas · `0x2` acima do teto de passos · `0x3` a assinatura não chega à raiz · `0x4` falha no hash da rede.
 
-Como os outros programas, o Kofre foi feito durante o hackathon. Ele não toca no pool, no stake, no long/short nem no swap.
+Como os outros programas, o Cofre foi feito durante o hackathon. Ele não toca no pool, no stake, no long/short nem no swap.
 
 ### Guardião: a chave-mestra pós-quântica
 
 Na Solana, quem pode trocar o código de um contrato é a "autoridade de atualização" dele: uma chave Ed25519 comum. Quem a quebrar (hoje roubando o arquivo, amanhã com um computador quântico) troca o contrato e leva tudo. Proteger só o cofre de cada usuário não basta se a chave-mestra do protocolo for fraca.
 
-O Guardião (`NoraDefi/Guardiao.lean`) assume essa chave: a autoridade de atualização passa a ser o PDA `["gard", estado]`, que só assina uma chamada ao instalador de programas da Solana (BPF Upgradeable Loader, via CPI) se a ordem vier com uma assinatura Winternitz da chave atual. É a mesma verificação do Kofre.
+O Guardião (`NoraDefi/Guardiao.lean`) assume essa chave: a autoridade de atualização passa a ser o PDA `["gard", estado]`, que só assina uma chamada ao instalador de programas da Solana (BPF Upgradeable Loader, via CPI) se a ordem vier com uma assinatura Winternitz da chave atual. É a mesma verificação do Cofre.
 
 - **Ordens:** `1` trocar o código (do buffer cujo dono já é o PDA), `2` passar a chave-mestra adiante ou travar para sempre, `3` trocar a chave (por exemplo, para uma semente nova). `0` inicia o estado (o estado tem de assinar a própria criação).
 - **Mensagem assinada:** programa ‖ estado ‖ nº da ordem ‖ op ‖ contas da ordem ‖ **hash do código novo, calculado pelo contrato no buffer** ‖ próxima raiz ‖ sal. Cada ordem já traz a raiz da chave seguinte, e o número da ordem sobe 1.
 - **Ele se governa:** o próprio Guardião é colocado sob ele. Nem a carteira de deploy troca o Guardião; só uma ordem pós-quântica.
 - **Custo:** ~314–344 mil CU por atualização (inclui o hash de ~10 KB de código), 1.141 de 1.232 bytes por transação.
-- **Na devnet:** `deploy-guardiao.sh` coloca o **Kofre** e o próprio Guardião sob ele e faz uma atualização de teste com o mesmo código. Em 06/12, as **pools**, o **stake**, o **long/short** e o **swap** também foram entregues a ele: nenhum contrato da Feira muda de código sem a assinatura pós-quântica. Só o Pulse, fora desta submissão, continua com a carteira de deploy. O site mostra a chave-mestra de cada contrato ao vivo em "Quem pode mudar as regras?". As chaves de operação dentro dos contratos (oráculo e admin do long/short, admin dos balcões do swap e quem financia o stake) continuam comuns.
+- **Na devnet:** `deploy-guardiao.sh` coloca o **Cofre** e o próprio Guardião sob ele e faz uma atualização de teste com o mesmo código. Em 06/12, as **pools**, o **stake**, o **long/short** e o **swap** também foram entregues a ele: nenhum contrato da Feira muda de código sem a assinatura pós-quântica. Só o Pulse, fora desta submissão, continua com a carteira de deploy. O site mostra a chave-mestra de cada contrato ao vivo em "Quem pode mudar as regras?". As chaves de operação dentro dos contratos (oráculo e admin do long/short, admin dos balcões do swap e quem financia o stake) continuam comuns.
 - **Operação:** `client/scripts/guardiao.ts`:
   - `init`, `adopt` (vários programas de uma vez), `upgrade`, `release` (devolve a chave-mestra a uma carteira comum, com uma ordem assinada), `conferir` e `status`;
   - a semente fica em `keys/guardiao-seed.json` (fora do git), e o `init` mostra as 24 palavras para anotar;
@@ -170,9 +170,9 @@ O Guardião (`NoraDefi/Guardiao.lean`) assume essa chave: a autoridade de atuali
 |---|---|
 | `seq_after_orders` | Depois de qualquer sequência de ordens, o número da ordem subiu exatamente uma vez por ordem: como ele está dentro da mensagem assinada, nenhuma ordem aceita vale de novo |
 | `root_after_order` | Depois de uma ordem, a chave em vigor é a que veio assinada nela |
-| (Kofre) | A verificação da assinatura é a mesma do Kofre, com os mesmos teoremas |
+| (Cofre) | A verificação da assinatura é a mesma do Cofre, com os mesmos teoremas |
 
-**Kofre**
+**Cofre**
 | Teorema | Em português |
 |---|---|
 | `cs_lt` / `wots_no_domination` | Se uma mensagem diferente tivesse todos os dígitos ≥ os da assinada, algum dígito do checksum teria de diminuir. Ou seja, para falsificar andando só para a frente nas correntes, seria preciso inverter o SHA-256 |

@@ -168,7 +168,7 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
 
         <article className="card">
           <div className="row between"><h3 className="h-token">{tr("Apostas SIM/NÃO", "YES/NO bets")}</h3><a href={href("mercados")} className="small">Prediction Markets →</a></div>
-          {view.bets.length === 0 ? <p className="muted small">{tr("Nenhuma aposta. Os mercados do Brasil Markets pagam 1 USDC por ficha certa.", "No bets. Brasil Markets pay 1 USDC per winning share.")}</p> : (
+          {view.bets.length === 0 ? <p className="muted small">{tr("Nenhuma aposta. Cada ficha certa nos mercados paga 1 USDC.", "No bets. Each winning share in the markets pays 1 USDC.")}</p> : (
             <ul className="hist">
               {view.bets.map((b) => (
                 <li key={b.slug}>

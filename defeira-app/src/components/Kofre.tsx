@@ -27,7 +27,7 @@ export function KofrePage({ cfg, feira, onTx }: Props) {
   if (!k.enabled) {
     main = (
       <article className="card">
-        <h2 className="h-card">{tr("O Kofre ainda não foi publicado nesta rede", "The Kofre is not deployed on this network yet")}</h2>
+        <h2 className="h-card">{tr("O Cofre ainda não foi publicado nesta rede", "The Cofre is not deployed on this network yet")}</h2>
         <p className="note">{tr("O contrato está pronto e testado. Assim que ele for publicado na devnet, esta página passa a funcionar.", "The program is ready and tested. Once it is deployed on devnet, this page will work.")}</p>
       </article>
     );
@@ -73,10 +73,10 @@ function Backup({ seed, onDone, onCancel }: { seed: Uint8Array; onDone: () => vo
   const text = words.map((w, i) => `${i + 1}. ${w}`).join("\n");
   const copy = async () => { try { await navigator.clipboard.writeText(words.join(" ")); setCopied(true); } catch { setCopied(false); } };
   const download = () => {
-    const body = tr(`Kofre da Feira Finance (devnet): suas 24 palavras\n\n${text}\n\nQuem tiver estas palavras tira o dinheiro do cofre. Sem elas, ninguém recupera, nem a Feira.\nCriado em: ${new Date().toLocaleString(loc())}\n`, `Feira Finance Kofre (devnet): your 24 words\n\n${text}\n\nWhoever has these words can withdraw the vault's money. Without them, nobody can recover it, not even Feira.\nCreated: ${new Date().toLocaleString(loc())}\n`);
+    const body = tr(`Cofre da Feira Finance (devnet): suas 24 palavras\n\n${text}\n\nQuem tiver estas palavras tira o dinheiro do cofre. Sem elas, ninguém recupera, nem a Feira.\nCriado em: ${new Date().toLocaleString(loc())}\n`, `Feira Finance Cofre (devnet): your 24 words\n\n${text}\n\nWhoever has these words can withdraw the vault's money. Without them, nobody can recover it, not even Feira.\nCreated: ${new Date().toLocaleString(loc())}\n`);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
-    a.download = "kofre-24-palavras.txt";
+    a.download = "cofre-24-palavras.txt";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -291,7 +291,7 @@ function HowItWorks() {
       <h2 id="k-how" className="h-card">{tr("Por que resiste a computador quântico", "Why it resists quantum computers")}</h2>
       <ol className="k-steps">
         <li>{tr("As carteiras de hoje usam um tipo de assinatura que ", "Today's wallets use a type of signature that ")}<strong>{tr("um computador quântico grande consegue quebrar", "a large quantum computer can break")}</strong>.</li>
-        <li>{tr("O Kofre só abre com uma ", "The Kofre only opens with a ")}<strong><Term tip={G.winternitz()}>{tr("assinatura feita de hashes", "hash-based signature")}</Term></strong>{tr(", que continua segura contra ele. A sua carteira só aprova o depósito.", ", which stays safe against it. Your wallet only approves the deposit.")}</li>
+        <li>{tr("O Cofre só abre com uma ", "The Cofre only opens with a ")}<strong><Term tip={G.winternitz()}>{tr("assinatura feita de hashes", "hash-based signature")}</Term></strong>{tr(", que continua segura contra ele. A sua carteira só aprova o depósito.", ", which stays safe against it. Your wallet only approves the deposit.")}</li>
         <li>{tr("O ", "The ")}<strong>{tr("contrato confere a assinatura na própria rede", "program verifies the signature on-chain")}</strong> {tr("antes de liberar qualquer centavo.", "before releasing a single cent.")}</li>
       </ol>
       <details className="k-details">

@@ -504,3 +504,8 @@ body { transition: background-color .2s ease, color .2s ease; }
 @media (max-width: 760px) {
   .px-pcts button, .px-tf button, .px-tabs button { min-height: 40px; }
 }
+details.resolve > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.resolve > summary::-webkit-details-marker { display: none; }
+details.resolve > summary::after { content: "+"; font-weight: 600; opacity: .7; }
+details.resolve[open] > summary::after { content: "−"; }
+details.resolve:not([open]) { gap: 0; }

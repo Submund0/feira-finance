@@ -16,7 +16,7 @@ export function RulesCard({ cfg }: { cfg: FeiraConfig }) {
   const { connection } = useConnection();
   const list = useMemo(() => {
     const out: [string, PublicKey][] = [];
-    if (cfg.kofre) out.push(["Kofre", cfg.kofre.programId]);
+    if (cfg.kofre) out.push(["Cofre", cfg.kofre.programId]);
     if (cfg.guardiao) out.push(["Guardião", cfg.guardiao.programId]);
     if (cfg.pools[0]) out.push(["Pools", cfg.pools[0].keys.programId]);
     const st = Object.values(cfg.stake)[0];

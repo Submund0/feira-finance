@@ -140,6 +140,96 @@
         "poolYes": "ANkicrwpVxLEfkieq5Hek4v211nzGNUzdzSWCPwvMvih",
         "poolNo": "PZPsTC1iFq3cXoWfy27vWRpHtUYk2Fhdq74CthsgHcs"
       }
+    },
+    "cs-major-g2-nip": {
+      "slug": "cs-major-g2-nip",
+      "marketId": "10209864242229151",
+      "question": "G2 vence a NIP nas quartas do Major de Singapura?",
+      "rules": "Quartas de final do PGL Major Singapore 2026 (CS2), melhor de 3, em 10/12/2026. SIM se a G2 vencer a série contra a Ninjas in Pyjamas; NÃO se a NIP vencer. Se a série não acontecer até 13/12/2026, dá NÃO. As negociações fecham às 6h de Brasília (9h UTC), no início da série.",
+      "source": "Resultado oficial da PGL (pglesports.com) e HLTV (hltv.org)",
+      "endTs": 1796893200,
+      "keys": {
+        "program": "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+        "market": "5nEi4DaVwpGueyguPWr9Mw7RfGomjzEGXoC3m4NreaDm",
+        "collateral": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+        "yesMint": "ELKRGYqRMgKv5i7ZEJYr9N992PcdzjpcwjLoiyUigv76",
+        "noMint": "AwDBsARAHyc1F97m6tggqsTMn971TGkaFzcb4ZuXL8Ze",
+        "vault": "FAcKj4ukUiMUNsbgibrfqxfiM35h8XR6KwsuStTMX7aV",
+        "poolYes": "F5FqDZzr438fpnGn73JQFPqEnjRaRnyPWq97R5HV4M53",
+        "poolNo": "6vRhxQgWASbrg8XmKZWsTgDjBJ6sGF93GQojQDcsTpq3"
+      }
+    },
+    "cs-major-navi-fut": {
+      "slug": "cs-major-navi-fut",
+      "marketId": "26125847714056732",
+      "question": "NAVI vence a FUT nas quartas do Major de Singapura?",
+      "rules": "Quartas de final do PGL Major Singapore 2026 (CS2), melhor de 3, em 10/12/2026. SIM se a Natus Vincere vencer a série contra a FUT Esports; NÃO se a FUT vencer. Se a série não acontecer até 13/12/2026, dá NÃO. As negociações fecham às 9h de Brasília (12h UTC), no início da série.",
+      "source": "Resultado oficial da PGL (pglesports.com) e HLTV (hltv.org)",
+      "endTs": 1796904000,
+      "keys": {
+        "program": "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+        "market": "3vjV3YA7x9oiWVac7AGhboSAwxh4YpsKBP6M9NNs8YAx",
+        "collateral": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+        "yesMint": "2k445Rpnwi189jpBaMw14SfoQ6YpgEKtzN1T8oTsa5Sz",
+        "noMint": "8iDLdWjZHbymT6EmTWtrZ2G4QgTYN68RHNwkLuQdWZxb",
+        "vault": "48BjGwnDtNNvRPkMbMNaF1eYbt2B9qXYWzWfggLXECXk",
+        "poolYes": "39xdgzpPuANYM1uSckeHb9LC4ajhQNWFESn5w6zYkRSq",
+        "poolNo": "89BJDm5ZSZPimQk6gaRXRAT8ECeggkVBxth2PbbYs2ss"
+      }
+    },
+    "cs-major-vitality-theone": {
+      "slug": "cs-major-vitality-theone",
+      "marketId": "51005975550944866",
+      "question": "Vitality vence a The One nas quartas do Major de Singapura?",
+      "rules": "Quartas de final do PGL Major Singapore 2026 (CS2), melhor de 3, em 11/12/2026. SIM se a Team Vitality vencer a série contra a The One (1win); NÃO se a The One vencer. Se a série não acontecer até 13/12/2026, dá NÃO. As negociações fecham às 6h de Brasília (9h UTC), no início da série.",
+      "source": "Resultado oficial da PGL (pglesports.com) e HLTV (hltv.org)",
+      "endTs": 1796979600,
+      "keys": {
+        "program": "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+        "market": "6Sy4WFvxkbBqKVwfGEDnVjxZSrAB76YdYyhS1MJT2HEo",
+        "collateral": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+        "yesMint": "8khiNbTwzBM2P13YTEtQfAaEkg35fKiCeic3nGk9Usfd",
+        "noMint": "6pSzWQ1hxXphgqmt1iVfXHfV6uWt2hDsa54jf7vKpXJV",
+        "vault": "8sB5KTRLoPLnkTgJ39vfsvwLnA5G86c1ELfGBZRtjSEQ",
+        "poolYes": "2zxz1koUpNiCr7qm1fJtmK8xPs5NKX4vZfJdgJnLB8Yw",
+        "poolNo": "FFyTwp8KGcgRVXtntznA5Q6UzHUR6donn6p1cXrzuJip"
+      }
+    },
+    "cs-major-furia-spirit": {
+      "slug": "cs-major-furia-spirit",
+      "marketId": "18998746954784087",
+      "question": "FURIA vence a Spirit nas quartas do Major de Singapura?",
+      "rules": "Quartas de final do PGL Major Singapore 2026 (CS2), melhor de 3, em 11/12/2026. SIM se a FURIA vencer a série contra a Team Spirit; NÃO se a Spirit vencer. Se a série não acontecer até 13/12/2026, dá NÃO. As negociações fecham às 9h de Brasília (12h UTC), no início da série.",
+      "source": "Resultado oficial da PGL (pglesports.com) e HLTV (hltv.org)",
+      "endTs": 1796990400,
+      "keys": {
+        "program": "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+        "market": "AskPxXebVGpEoLwMDtSswEjtsZYUK5kdYFAp3D4Du8R6",
+        "collateral": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+        "yesMint": "XtXatw9jVpsg4SQroWdpnsugCmA9ivo3oeooScVFZKs",
+        "noMint": "9oYg5tib49DU6WQWAB9iEdi4fujBbgwroFPyiEdrX2Tx",
+        "vault": "7cAfsLAbEWKqKffiaaVMQz2bet2UZgwgRgY1TVA5cxnQ",
+        "poolYes": "THhj6iVk9DymmetpRM4iZNrNEYJqMftWeEiZiGTRWpk",
+        "poolNo": "GT9eHJjc7LiXbPJxZnyRBKcS3ewJXkLtcLEsAAWvX9qU"
+      }
+    },
+    "cs-major-furia-campea": {
+      "slug": "cs-major-furia-campea",
+      "marketId": "43962514647770485",
+      "question": "FURIA campeã do Major de Singapura?",
+      "rules": "SIM se a FURIA for a campeã oficial do PGL Major Singapore 2026 (CS2); a grande final, melhor de 5, é em 13/12/2026. Qualquer outro campeão dá NÃO. As negociações fecham em 12/12/2026, às 23h59 de Brasília, antes da final.",
+      "source": "Resultado oficial da PGL (pglesports.com) e HLTV (hltv.org)",
+      "endTs": 1797130740,
+      "keys": {
+        "program": "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+        "market": "HoUsjjHTdCEUKvTwmnfjusbJeWHVoPeBdYwJqgtdN73A",
+        "collateral": "3emmSGcqQY43n5ZJaJK6WkAxvKNBEokCb6FDjMpbrFDm",
+        "yesMint": "EfCr7FVTk7vpoZw5jmiZfnViBZ2jsgf8S5KcuBzYqwd9",
+        "noMint": "4PVGxxnkvxMwxUbTPKU8sGZ4dZ2tzC9EU2STnVFT68YE",
+        "vault": "6pvjmr2fWux491XTCMt3wncKG2JEHFPyFMwJvFqP3oJi",
+        "poolYes": "EE7t5tQXUAaTzM66Q4idcqMBMXTK5N2iToneB8vbnziB",
+        "poolNo": "82aJLZvUAjSbhE6oYJbSj9cAK3T8Ye7zX7VtT6Q2S9Qv"
+      }
     }
   },
   "perps": {

@@ -90,7 +90,7 @@ Na Vercel, cadastre `COINGECKO_API_KEY` e `RPC_URL` em Settings → Environment 
 
 Testes contra os programas compilados: `SO_DIR=../nora-defi/build npm run test:perps` (56 verificações) e `npx tsx test/spot.test.ts` (32 verificações).
 
-## Kofre: cofre pós-quântico (`#/kofre`)
+## Cofre: cofre pós-quântico (`#/kofre`)
 
 Guarda USDC ou BRS num cofre que só abre com uma **assinatura Winternitz sobre SHA-256**, conferida na rede pelo programa `nora_kofre` (Lean 4). A chave do cofre fica com o usuário (24 palavras), não com a Feira.
 

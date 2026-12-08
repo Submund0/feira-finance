@@ -67,18 +67,18 @@ const ICONS: Record<Page, ReactNode> = {
 };
 /** Nome da página de pools em alta (antigo Radar), no menu e no título. */
 const RADAR_NAME = "Trending";
-const LABEL: Record<Page, string> = { swap: "Swap", pools: "Pools", stake: "Stake", mercados: "Prediction Markets", acoes: "Trade", radar: RADAR_NAME, perfil: "Portfolio", pulse: "Up or Down", kofre: "Kofre" };
+const LABEL: Record<Page, string> = { swap: "Swap", pools: "Pools", stake: "Stake", mercados: "Prediction Markets", acoes: "Trade", radar: RADAR_NAME, perfil: "Portfolio", pulse: "Up or Down", kofre: "Cofre" };
 /** Nomes curtos para a barra do celular (cabem 4 páginas + "Mais"). */
 const SHORT: Partial<Record<Page, string>> = { mercados: "Prediction" };
 const TITLE = (): Record<Page, string> => ({
   swap: tr("Trocar tokens", "Swap tokens"), pools: tr("Pools de liquidez", "Liquidity pools"), stake: "Stake", mercados: "Prediction Markets", acoes: "Trade", radar: RADAR_NAME, perfil: "Portfolio", pulse: tr("Sobe ou desce", "Up or Down"),
-  kofre: "Kofre",
+  kofre: "Cofre",
 });
 const SUB = (): Record<Page, string> => ({
   swap: tr("Troque SOL, USDC, BRS, BTC, ETH e ações tokenizadas na hora.", "Swap SOL, USDC, BRS, BTC, ETH and tokenized stocks instantly."),
   pools: tr("Deposite os dois tokens de um par e ganhe 0,30% de cada troca, proporcional à sua parte.", "Deposit both tokens of a pair and earn 0.30% of every swap, in proportion to your share."),
   stake: tr("Deixe o token parado aqui e receba recompensas por segundo, no mesmo token.", "Leave your tokens here and earn rewards every second, in the same token."),
-  mercados: tr("Brasil Markets: aposte SIM ou NÃO em fatos do Brasil. Cada ficha vencedora vale 1 USDC.", "Brasil Markets: bet YES or NO on Brazilian events. Each winning share pays 1 USDC."),
+  mercados: tr("Aposte SIM ou NÃO em jogos, economia e fatos do mundo. Cada ficha vencedora vale 1 USDC.", "Bet YES or NO on matches, the economy and world events. Each winning share pays 1 USDC."),
   radar: tr("Os pares e pools em alta na Solana agora: volume, variação, liquidez e alertas de risco.", "Trending pairs and pools on Solana right now: volume, price change, liquidity and risk alerts."),
   acoes: tr("Long e short em BTC, ETH, SOL e ações tokenizadas, com até 20x.", "Long and short BTC, ETH, SOL and tokenized stocks, up to 20x."),
   perfil: tr("Tudo o que é seu na Feira num lugar só: saldos, pools, stake, apostas e posições.", "Everything you hold on Feira in one place: balances, pools, stake, bets and positions."),
@@ -215,8 +215,8 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
       <button type="button" className="x welcome-x" aria-label={tr("Fechar", "Close")} onClick={closeWelcome}>×</button>
       <div>
         <h2 id="welcome-h" className="h-card">{tr("Bem-vindo à Feira Finance", "Welcome to Feira Finance")}</h2>
-        <p>{tr("Troque tokens, ganhe com pools e stake, opere long/short e aposte SIM ou NÃO em mercados de previsão, tudo na Solana. Contratos em Lean 4 com provas formais.",
-          "Swap tokens, earn with pools and stake, trade long/short and bet YES or NO on prediction markets, all on Solana. Programs written in Lean 4 with formal proofs.")}</p>
+        <p>{tr("Troque tokens, ganhe com pools e stake, opere long/short e aposte em mercados de previsão, tudo na Solana. Contratos em Lean 4 com provas formais.",
+          "Swap tokens, earn with pools and stake, trade long/short and bet on prediction markets, all on Solana. Programs written in Lean 4 with formal proofs.")}</p>
         <p className="small muted">{tr("Tudo na rede de teste (devnet), com tokens sem valor. Use a Phantom com o Modo Testnet ligado, na rede Solana Devnet.",
           "Everything runs on the test network (devnet) with tokens that have no value. Use Phantom with Testnet Mode on, on Solana Devnet.")}</p>
       </div>

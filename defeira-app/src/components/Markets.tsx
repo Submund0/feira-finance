@@ -19,7 +19,8 @@ interface Props { cfg: FeiraConfig; feira: ReturnType<typeof useFeira>; onTx: (l
 export function MarketsSection({ cfg, feira, onTx, prices }: Props) {
   const now = Date.now() / 1000;
   // Abertos em cima; os que já fecharam (resolvidos ou esperando o resultado) vão para o histórico, do mais recente ao mais antigo
-  const open = cfg.markets.filter((m) => m.endTs > now);
+  // Abertos: o que fecha primeiro vem primeiro
+  const open = cfg.markets.filter((m) => m.endTs > now).sort((a, b) => a.endTs - b.endTs);
   const past = cfg.markets.filter((m) => m.endTs <= now).sort((a, b) => b.endTs - a.endTs);
   return (
     <section id="mercados" className="stake-sec mk-layout" aria-label={tr("Mercados", "Markets")}>
@@ -62,8 +63,7 @@ function ResolutionBox({ cfg, def, m, compact }: { cfg: FeiraConfig; def: Market
       ? tr("Fechado. A Feira confere a fonte oficial e registra o resultado na rede.", "Closed. Feira checks the official source and records the result on-chain.")
       : tr("Aberto. Depois do fechamento, a Feira confere a fonte oficial e registra o resultado na rede.", "Open. After closing, Feira checks the official source and records the result on-chain.");
   return (
-    <div className={`resolve${compact ? " compact" : ""}`}>
-      {!compact && <h4 className="resolve-h">{tr("Como este mercado é resolvido", "How this market is resolved")}</h4>}
+    <Wrap compact={compact}>
       <dl className="kv small">
         <dt>{tr("Fonte oficial", "Official source")}</dt><dd>{mtext(def).source}</dd>
         <dt>{tr("Quem resolve", "Resolved by")}</dt>
@@ -76,7 +76,18 @@ function ResolutionBox({ cfg, def, m, compact }: { cfg: FeiraConfig; def: Market
             " program only accepts the result after closing, and only from this wallet. Each correct share pays 1 USDC; a wrong one pays zero.")}
         </p>
       )}
-    </div>
+    </Wrap>
+  );
+}
+
+/** No card do mercado: caixa que abre ao clicar (o título fica sempre à vista). No histórico: direto, sem caixa. */
+function Wrap({ compact, children }: { compact?: boolean; children: React.ReactNode }) {
+  if (compact) return <div className="resolve compact">{children}</div>;
+  return (
+    <details className="resolve">
+      <summary className="resolve-h">{tr("Como este mercado é resolvido", "How this market is resolved")}</summary>
+      {children}
+    </details>
   );
 }
 
@@ -155,6 +166,31 @@ const MARKET_EN: Record<string, { question: string; rules: string; source: strin
     question: "Will Palmeiras win the 2026 Copa do Brasil?",
     rules: "Single-match final against Grêmio on Dec 6, 2026, at Mané Garrincha (Brasília). The official champion counts, including extra time and penalties. Trading closes at 4 PM Brasília time, when the match starts.",
     source: "Official CBF result (cbf.com.br)",
+  },
+  "cs-major-g2-nip": {
+    question: "Will G2 beat NIP in the Singapore Major quarterfinals?",
+    rules: "PGL Major Singapore 2026 (CS2) quarterfinal, best of three, on Dec 10, 2026. YES if G2 win the series against Ninjas in Pyjamas; NO if NIP win. If the series isn't played by Dec 13, 2026, it resolves NO. Trading closes at 9:00 UTC (6 AM Brasília), when the series starts.",
+    source: "Official PGL result (pglesports.com) and HLTV (hltv.org)",
+  },
+  "cs-major-navi-fut": {
+    question: "Will NAVI beat FUT in the Singapore Major quarterfinals?",
+    rules: "PGL Major Singapore 2026 (CS2) quarterfinal, best of three, on Dec 10, 2026. YES if Natus Vincere win the series against FUT Esports; NO if FUT win. If the series isn't played by Dec 13, 2026, it resolves NO. Trading closes at 12:00 UTC (9 AM Brasília), when the series starts.",
+    source: "Official PGL result (pglesports.com) and HLTV (hltv.org)",
+  },
+  "cs-major-vitality-theone": {
+    question: "Will Vitality beat The One in the Singapore Major quarterfinals?",
+    rules: "PGL Major Singapore 2026 (CS2) quarterfinal, best of three, on Dec 11, 2026. YES if Team Vitality win the series against The One (1win); NO if The One win. If the series isn't played by Dec 13, 2026, it resolves NO. Trading closes at 9:00 UTC (6 AM Brasília), when the series starts.",
+    source: "Official PGL result (pglesports.com) and HLTV (hltv.org)",
+  },
+  "cs-major-furia-spirit": {
+    question: "Will FURIA beat Spirit in the Singapore Major quarterfinals?",
+    rules: "PGL Major Singapore 2026 (CS2) quarterfinal, best of three, on Dec 11, 2026. YES if FURIA win the series against Team Spirit; NO if Spirit win. If the series isn't played by Dec 13, 2026, it resolves NO. Trading closes at 12:00 UTC (9 AM Brasília), when the series starts.",
+    source: "Official PGL result (pglesports.com) and HLTV (hltv.org)",
+  },
+  "cs-major-furia-campea": {
+    question: "Will FURIA win the Singapore Major?",
+    rules: "YES if FURIA are the official champions of PGL Major Singapore 2026 (CS2); the best-of-five grand final is on Dec 13, 2026. Any other champion resolves NO. Trading closes on Dec 12, 2026, at 11:59 PM Brasília time, before the final.",
+    source: "Official PGL result (pglesports.com) and HLTV (hltv.org)",
   },
   "dolar-6": {
     question: "Will the US dollar be above R$ 6.00 at the end of 2026?",

@@ -12,8 +12,8 @@
 2. Press **"Pegar tokens de teste"** (get test tokens). You receive 100 tUSDC, 500 tBRS and a little devnet SOL for fees.
 3. **Trade** (`#/acoes`): open a long or short on SOL, BTC, ETH or a tokenized stock. You can pay with tBRS or SOL: the app swaps it in our pool inside the same transaction.
 4. **Prediction Markets** (`#/mercados`): buy YES or NO on "Will USD/BRL end 2026 above R$ 6.00?" in one transaction.
-5. **Kofre** (`#/kofre`): create a vault, put in 10 tUSDC and take out 5. The withdrawal is authorized by a Winternitz signature checked on-chain, and our server pays the fee.
-6. On the Kofre page, **"Quem pode mudar as regras?"** ("who can change the rules?") reads from chain who holds the upgrade key of each program.
+5. **Cofre** (`#/kofre`): create a vault, put in 10 tUSDC and take out 5. The withdrawal is authorized by a Winternitz signature checked on-chain, and our server pays the fee.
+6. On the Cofre page, **"Quem pode mudar as regras?"** ("who can change the rules?") reads from chain who holds the upgrade key of each program.
 
 The interface is in Portuguese. A short glossary: *Trocar* = swap · *Guardar / Tirar* = deposit / withdraw · *Cofre* = vault · *Chave-mestra* = upgrade authority · *SIM / NÃO* = YES / NO · *Pools de liquidez* = liquidity pools.
 
@@ -27,21 +27,21 @@ The interface is in Portuguese. A short glossary: *Trocar* = swap · *Guardar / 
 | Brasil Markets | PREDICT's deployed pm-AMM, `defeira-app/src/lib/predict.ts` | YES/NO markets on Brazilian events. Buying is MintPair + SwapYesNo in one transaction, and paying with SOL or BRS adds a swap in our pool to that same transaction |
 | AMM pools | `nora-defi/NoraDefi/Pool.lean` | x·y=k pools for USDC/BRS, SOL/USDC and SOL/BRS, with SPL LP tokens |
 | Staking | `nora-defi/NoraDefi/Stake.lean` | Stake SOL, USDC or BRS and earn rewards streamed per second |
-| Kofre | `nora-defi/NoraDefi/Kofre.lean` | Post-quantum vault: funds only move with a Winternitz signature over SHA-256 |
+| Cofre | `nora-defi/NoraDefi/Kofre.lean` | Post-quantum vault: funds only move with a Winternitz signature over SHA-256 |
 | Guardião | `nora-defi/NoraDefi/Guardiao.lean` | Post-quantum upgrade authority for the programs, including itself |
 | Trending | `defeira-app/src/components/Radar.tsx` | Trending Solana pools from CoinGecko's on-chain API, with risk alerts computed from that data |
-| Faucet and relayer | `defeira-app/server/faucet.mjs`, `defeira-app/server/kofre.mjs` | Test tokens on request, and a fee-paying relay for Kofre withdrawals |
+| Faucet and relayer | `defeira-app/server/faucet.mjs`, `defeira-app/server/kofre.mjs` | Test tokens on request, and a fee-paying relay for Cofre withdrawals |
 
 ## Built during the hackathon (December 1–8, 2026)
 
-- **New:** the perps program with its oracle, liquidations and internal audit; the stock and coin swap program; Kofre; Guardião; Brasil Markets on PREDICT's pm-AMM; the SOL pools and staking (new instances of the existing programs); paying with any token; the faucet; the CoinGecko integration; and the whole web app (`defeira-app`).
+- **New:** the perps program with its oracle, liquidations and internal audit; the stock and coin swap program; Cofre; Guardião; Brasil Markets on PREDICT's pm-AMM; the SOL pools and staking (new instances of the existing programs); paying with any token; the faucet; the CoinGecko integration; and the whole web app (`defeira-app`).
 - **Existed before (November 26, 2026) and unchanged since:** the AMM pool and staking programs (`Pool.lean`, `Stake.lean`) with their proofs, 54 Rust tests and the basic TypeScript client (`nora-defi/client/src/nora.ts`).
 
 ## Post-quantum security
 
 Solana wallets and program upgrade authorities sign with Ed25519, which a large quantum computer would break with Shor's algorithm. An upgrade authority is also a single key: whoever holds it can replace a program and drain it.
 
-**Kofre, the vault.** Funds sit in a token account owned by the PDA `["kofr", root]`. The program only releases them with a Winternitz one-time signature over SHA-256 (w = 256, 26 chains of 24-byte elements, 624-byte signature). No quantum shortcut is known for this: Grover only halves the security level.
+**Cofre, the vault.** Funds sit in a token account owned by the PDA `["kofr", root]`. The program only releases them with a Winternitz one-time signature over SHA-256 (w = 256, 26 chains of 24-byte elements, 624-byte signature). No quantum shortcut is known for this: Grover only halves the security level.
 
 - The signed message binds the program, the key root, the mint, the vault, the destination, the change account, the amount and a salt.
 - The instruction has no signer, so anyone can submit it. Our relayer pays the fee and cannot change anything.
@@ -58,16 +58,16 @@ Solana wallets and program upgrade authorities sign with Ed25519, which a large 
 
 | Program | Upgrade authority |
 |---|---|
-| Kofre, AMM pools, staking, perps, stock and coin swap, Guardião | Guardião PDA `CYMTGax2w8QuwkryfKBHXyYAYrYzkAWV7EGSu46ZxhnY` (post-quantum) |
+| Cofre, AMM pools, staking, perps, stock and coin swap, Guardião | Guardião PDA `CYMTGax2w8QuwkryfKBHXyYAYrYzkAWV7EGSu46ZxhnY` (post-quantum) |
 
 Perps and the swap were handed over on December 6 ([perps](https://explorer.solana.com/tx/Q7McQftQWSCWRcQt5Bbm9GFQzNSufCpwhjXk1jpH421zPoBrCCf4kUFCG635mm9nNJXVeep67dmpVDh5NbJbFhg?cluster=devnet), [swap](https://explorer.solana.com/tx/4guRmRuSYZuKUKJzoeSkzPUqZt9SihoVy94mH516CC419b1CDAfwkLCoKtr3j9dkJQEYfNJ2hx6r7g9TSVP1xg8S?cluster=devnet)). Only `NoraDefi/Pulse.lean`, which is not part of this submission, still uses the deploy wallet. The panel in the app always shows the current state, read live from chain.
 
 **Proof on devnet:**
 
-- [A user's first Kofre withdrawal](https://explorer.solana.com/tx/5quzaY9DLJ1BpKFgduEwquLy3foqyjdSt3cc5YDRDTeo3zMdVw8xTw5T9EotgJFj2SjfnYNmQLTvoNpEhhFwWroP?cluster=devnet): 10 tUSDC in the vault, 5 back to the user and 5 to the next key's vault.
-- [Guardião upgrades the Kofre program](https://explorer.solana.com/tx/34RCKENJYaDxDywFzyNN9PBj5saGStoDu9p5yNW3vbuGJrvj4vpKxSHKiWUDKogvquByKoAoKf48Aai7fXCRdGeA?cluster=devnet) with a post-quantum signature (341,254 compute units).
+- [A user's first Cofre withdrawal](https://explorer.solana.com/tx/5quzaY9DLJ1BpKFgduEwquLy3foqyjdSt3cc5YDRDTeo3zMdVw8xTw5T9EotgJFj2SjfnYNmQLTvoNpEhhFwWroP?cluster=devnet): 10 tUSDC in the vault, 5 back to the user and 5 to the next key's vault.
+- [Guardião upgrades the Cofre program](https://explorer.solana.com/tx/34RCKENJYaDxDywFzyNN9PBj5saGStoDu9p5yNW3vbuGJrvj4vpKxSHKiWUDKogvquByKoAoKf48Aai7fXCRdGeA?cluster=devnet) with a post-quantum signature (341,254 compute units).
 
-**Scope and credit.** Guardião protects the code of the programs, not every key around them. User wallets such as Phantom still sign with Ed25519, and so do the operational keys inside the programs: the perps oracle, the perps admin (it can replace the oracle key, pause markets and move the vault's free liquidity, never the traders' reserve), the swap desks' admin and the staking reward funder. Kofre uses the same signature family as the Solana Winternitz Vault by Dean Little. To our knowledge, Feira is the first DEX that protects both user funds and the upgrade key of its own programs with post-quantum signatures.
+**Scope and credit.** Guardião protects the code of the programs, not every key around them. User wallets such as Phantom still sign with Ed25519, and so do the operational keys inside the programs: the perps oracle, the perps admin (it can replace the oracle key, pause markets and move the vault's free liquidity, never the traders' reserve), the swap desks' admin and the staking reward funder. Cofre uses the same signature family as the Solana Winternitz Vault by Dean Little. To our knowledge, Feira is the first DEX that protects both user funds and the upgrade key of its own programs with post-quantum signatures.
 
 ## Machine-checked proofs
 
@@ -79,7 +79,7 @@ Perps and the swap were handed over on December 6 ([perps](https://explorer.sola
 | Stake | `accrual_never_overpays`, `fund_rate_solvent`, `accrual_bounded_by_period`, `recover_preserves_invariant`, plus 2 helper lemmas | For any set of stakers, the total paid never exceeds the rewards accrued; the admin only recovers what was never promised |
 | Perps | `settle_conserves`, `settle_out_le_gain`, `capGain_le_size`, `loss_bounded_by_collateral`, `vault_solvent`, `liquidation_conserves`, `open_keeps_reserve` | Closing and liquidating conserve money; a trader never loses more than the collateral; paying a profit never leaves the vault negative |
 | Spot | `buy_value_le_paid`, `sell_value_le_worth`, `fee_le_amount`, `round_trip_no_profit` | Rounding always favors the desk; buying and selling back never makes a profit |
-| Kofre | `wots_no_domination`, `cs_lt`, `cs_le`, `checksum_digit_drops`, `cs_bounded`, `work_eq`, `work_cap`, `split_conserves` | Forging a signature by walking hash chains forward would require inverting SHA-256; verification costs at most 2,805 hash steps; amount + change = vault balance |
+| Cofre | `wots_no_domination`, `cs_lt`, `cs_le`, `checksum_digit_drops`, `cs_bounded`, `work_eq`, `work_cap`, `split_conserves` | Forging a signature by walking hash chains forward would require inverting SHA-256; verification costs at most 2,805 hash steps; amount + change = vault balance |
 | Guardião | `seq_after_orders`, `root_after_order` | An accepted order can never be replayed; after an order, the key in force is the one that order signed |
 
 **Limit:** the proofs cover the mathematical model. The runtime computes the same functions with `mulDiv64`, whose 128-bit correctness is proven in lean-svm, but there is no end-to-end proof yet that links each on-chain handler to its model. Account checks (signers, owners, PDAs) are covered by tests, not proofs.
@@ -138,7 +138,7 @@ npx tsx test/perps.test.ts
 |---|---|---|
 | `defeira-app/test/perps.test.ts` | 56 | Perps, checking after every operation that the vault balance equals the pool plus traders' collateral |
 | `defeira-app/test/spot.test.ts` | 32 | Stock and coin swap |
-| `defeira-app/test/kofre.test.ts` | 27 | Kofre, including 12 attacks |
+| `defeira-app/test/kofre.test.ts` | 27 | Cofre, including 12 attacks |
 | `defeira-app/test/guardiao.test.ts` | 27 | Guardião with the real BPF Upgradeable Loader, including attacks and self-upgrade |
 | `defeira-app/test/actions.test.ts` | 20 | App transaction routes (pay with any token) |
 | `defeira-app/test/predict.test.ts` | 20 | Brasil Markets against PREDICT's real pm-AMM binary (dump it first, see below) |
