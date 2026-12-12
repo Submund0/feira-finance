@@ -39,4 +39,4 @@ for NAME in RPC_URL COINGECKO_API_KEY COINGECKO_PLAN FAUCET_SECRET_KEY ORACLE_SE
 done
 echo "== publicando (leva 1 a 2 minutos)"
 $V deploy --prod --yes
-echo "Pronto. Confira em https://defeira-app.vercel.app/api/health: RPC_URL precisa dar true (VITE_RPC_URL fica false, de propósito)."
+echo "Pronto. Confira em https://feirafinance-app.vercel.app/api/health: RPC_URL precisa dar true (VITE_RPC_URL fica false, de propósito)."

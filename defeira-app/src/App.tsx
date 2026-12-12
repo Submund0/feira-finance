@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider, WalletMultiButton, useWalletModal } from "@solana/wallet-adapter-react-ui";
@@ -8,23 +8,26 @@ import type { FeiraConfig, Sym } from "./lib/config";
 import { useFeira } from "./lib/useFeira";
 import type { TxResult } from "./lib/useFeira";
 import { Swap } from "./components/Swap";
-import { Pool } from "./components/Pool";
-import { StakeCard } from "./components/Stake";
-import { PulseSection } from "./components/Pulse";
-import { MarketsSection } from "./components/Markets";
 import { MarketStrip, RadarSection } from "./components/Radar";
-import { PerpsPage } from "./components/Perps";
-import { ProfilePage } from "./components/Profile";
-import { KofrePage } from "./components/Kofre";
 import { getPrices, useCoinGecko, compact } from "./lib/coingecko";
 import type { Prices } from "./lib/coingecko";
 import { useTheme } from "./lib/theme";
-import { useRoute, href } from "./lib/route";
+import { useRoute, href, GUIDE_FOR, guideHref } from "./lib/route";
 import type { Page } from "./lib/route";
 import { Toasts, Term } from "./components/ui";
 import { G } from "./lib/glossary";
 import type { Toast } from "./components/ui";
 import { loc, tr, usdSym, setLang, useLang } from "./lib/i18n";
+
+// Cada página (menos o Swap, que é a inicial) vira um arquivo separado, baixado só quando é aberta.
+const Pool = lazy(() => import("./components/Pool").then((m) => ({ default: m.Pool })));
+const StakeCard = lazy(() => import("./components/Stake").then((m) => ({ default: m.StakeCard })));
+const PulseSection = lazy(() => import("./components/Pulse").then((m) => ({ default: m.PulseSection })));
+const MarketsSection = lazy(() => import("./components/Markets").then((m) => ({ default: m.MarketsSection })));
+const PerpsPage = lazy(() => import("./components/Perps").then((m) => ({ default: m.PerpsPage })));
+const ProfilePage = lazy(() => import("./components/Profile").then((m) => ({ default: m.ProfilePage })));
+const KofrePage = lazy(() => import("./components/Kofre").then((m) => ({ default: m.KofrePage })));
+const GuidePage = lazy(() => import("./components/Guide").then((m) => ({ default: m.GuidePage })));
 
 const SLIPPAGES = [10, 50, 100, 300]; // bps
 /** Pulse (rodadas Up/Down) fora desta versão. O contrato continua na devnet; true para voltar. */
@@ -64,26 +67,30 @@ const ICONS: Record<Page, ReactNode> = {
   perfil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
   pulse: <path d="M3 12h4l3-7 4 14 3-7h4" />,
   kofre: <><rect x="3" y="4" width="18" height="15" rx="2" /><circle cx="12" cy="11.5" r="3.5" /><path d="M12 8v1.5M7 19v2M17 19v2" /></>,
+  guia: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5M9 7h6M9 11h6" /></>,
 };
 /** Nome da página de pools em alta (antigo Radar), no menu e no título. */
 const RADAR_NAME = "Trending";
-const LABEL: Record<Page, string> = { swap: "Swap", pools: "Pools", stake: "Stake", mercados: "Prediction Markets", acoes: "Trade", radar: RADAR_NAME, perfil: "Portfolio", pulse: "Up or Down", kofre: "Cofre" };
+const LABEL: Record<Page, string> = { swap: "Swap", pools: "Pools", stake: "Stake", mercados: "Prediction Markets", acoes: "Trade", radar: RADAR_NAME, perfil: "Portfolio", pulse: "Up or Down", kofre: "Cofre", guia: "Guia" };
+/** Nome no menu; o Guia muda com o idioma. */
+const label = (p: Page) => (p === "guia" ? tr("Guia", "Guide") : LABEL[p]);
 /** Nomes curtos para a barra do celular (cabem 4 páginas + "Mais"). */
 const SHORT: Partial<Record<Page, string>> = { mercados: "Prediction" };
 const TITLE = (): Record<Page, string> => ({
   swap: tr("Trocar tokens", "Swap tokens"), pools: tr("Pools de liquidez", "Liquidity pools"), stake: "Stake", mercados: "Prediction Markets", acoes: "Trade", radar: RADAR_NAME, perfil: "Portfolio", pulse: tr("Sobe ou desce", "Up or Down"),
-  kofre: "Cofre",
+  kofre: "Cofre", guia: tr("Guia da Feira", "Feira guide"),
 });
 const SUB = (): Record<Page, string> => ({
-  swap: tr("Troque SOL, USDC, BRS, BTC, ETH e ações tokenizadas na hora.", "Swap SOL, USDC, BRS, BTC, ETH and tokenized stocks instantly."),
-  pools: tr("Deposite os dois tokens de um par e ganhe 0,30% de cada troca, proporcional à sua parte.", "Deposit both tokens of a pair and earn 0.30% of every swap, in proportion to your share."),
-  stake: tr("Deixe o token parado aqui e receba recompensas por segundo, no mesmo token.", "Leave your tokens here and earn rewards every second, in the same token."),
+  swap: tr("Troque SOL, USDC, BRS e tokens de teste de BTC, ETH e ações, na hora.", "Swap SOL, USDC, BRS and test tokens for BTC, ETH and stocks, instantly."),
+  pools: tr("Deposite os dois tokens de um par e receba sua parte da taxa de cada troca. O valor da sua parte muda com o preço.", "Deposit both tokens of a pair and get your share of the fee on every swap. Your share's value moves with the price."),
+  stake: tr("Deixe o token aqui e receba recompensas a cada segundo, no mesmo token, enquanto houver um período de recompensas ativo. Retire quando quiser.", "Leave your tokens here and earn rewards every second, in the same token, while a reward period is active. Withdraw anytime."),
   mercados: tr("Aposte SIM ou NÃO em jogos, economia e fatos do mundo. Cada ficha vencedora vale 1 USDC.", "Bet YES or NO on matches, the economy and world events. Each winning share pays 1 USDC."),
   radar: tr("Os pares e pools em alta na Solana agora: volume, variação, liquidez e alertas de risco.", "Trending pairs and pools on Solana right now: volume, price change, liquidity and risk alerts."),
   acoes: tr("Long e short em BTC, ETH, SOL e ações tokenizadas, com até 20x.", "Long and short BTC, ETH, SOL and tokenized stocks, up to 20x."),
   perfil: tr("Tudo o que é seu na Feira num lugar só: saldos, pools, stake, apostas e posições.", "Everything you hold on Feira in one place: balances, pools, stake, bets and positions."),
   pulse: tr("O SOL sobe ou desce nos próximos 5 minutos? Preço da Pyth, prêmios em USDC.", "Will SOL go up or down in the next 5 minutes? Pyth price, prizes in USDC."),
   kofre: tr("Guarde USDC ou BRS num cofre resistente a computador quântico.", "Keep USDC or BRS in a quantum-resistant vault."),
+  guia: tr("O que cada função faz e como usar, passo a passo. Tudo na rede de teste, com tokens sem valor.", "What each feature does and how to use it, step by step. All on the test network, with tokens that have no value."),
 });
 
 /** No celular cabem 4 páginas na barra; o resto fica em "Mais". */
@@ -139,6 +146,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
     ...(cfg.markets.length ? (["mercados"] as Page[]) : []),
     "perfil",
     ...(cfg.kofre ? (["kofre"] as Page[]) : []),
+    "guia",
   ], [cfg]);
   const page = useRoute((p) => pages.includes(p));
   useEffect(() => { document.title = `${TITLE()[page]} · Feira Finance`; }, [page]);
@@ -215,8 +223,8 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
       <button type="button" className="x welcome-x" aria-label={tr("Fechar", "Close")} onClick={closeWelcome}>×</button>
       <div>
         <h2 id="welcome-h" className="h-card">{tr("Bem-vindo à Feira Finance", "Welcome to Feira Finance")}</h2>
-        <p>{tr("Troque tokens, ganhe com pools e stake, opere long/short e aposte em mercados de previsão, tudo na Solana. Contratos em Lean 4 com provas formais.",
-          "Swap tokens, earn with pools and stake, trade long/short and bet on prediction markets, all on Solana. Programs written in Lean 4 with formal proofs.")}</p>
+        <p>{tr("Troque tokens, ganhe com pools e stake, opere long/short e aposte em mercados de previsão, tudo na Solana. Contratos em Lean 4, com algumas regras provadas matematicamente.",
+          "Swap tokens, earn with pools and stake, trade long/short and bet on prediction markets, all on Solana. Programs written in Lean 4, with some rules mathematically proven.")}</p>
         <p className="small muted">{tr("Tudo na rede de teste (devnet), com tokens sem valor. Use a Phantom com o Modo Testnet ligado, na rede Solana Devnet.",
           "Everything runs on the test network (devnet) with tokens that have no value. Use Phantom with Testnet Mode on, on Solana Devnet.")}</p>
       </div>
@@ -228,6 +236,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
         )}
         <a className="btn secondary" href={href("swap")} onClick={closeWelcome}>{tr("2. Fazer um swap", "2. Make a swap")}</a>
         <a className="btn ghost" href={href("mercados")} onClick={closeWelcome}>{tr("3. Ver os mercados", "3. See the markets")}</a>
+        <a className="guide-link small" href={href("guia")} onClick={closeWelcome}>{tr("Primeira vez? Leia o guia passo a passo", "First time? Read the step-by-step guide")}</a>
       </div>
     </section>
   );
@@ -254,7 +263,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
           <nav aria-label={tr("Principal", "Main")} className="nav">
             {pages.map((p) => (
               <a key={p} href={href(p)} aria-current={page === p ? "page" : undefined}>
-                <Icon p={p} /><span>{LABEL[p]}</span>
+                <Icon p={p} /><span>{label(p)}</span>
               </a>
             ))}
           </nav>
@@ -282,12 +291,14 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
           <div>
             <h1 className="h-page">{TITLE()[page]}</h1>
             <p className="muted">{SUB()[page]}</p>
+            {GUIDE_FOR[page] && <a className="guide-link small" href={guideHref(GUIDE_FOR[page]!)}>{tr("Como usar esta página", "How to use this page")}</a>}
           </div>
           {kpi[page] && <div className="kpi">{kpi[page]}</div>}
         </div>}
 
         {banners}
 
+        <Suspense fallback={<p className="muted page-loading" role="status">{tr("Carregando…", "Loading…")}</p>}>
         {page === "swap" && (
           <div className="page-swap">
             <Swap cfg={cfg} feira={feira} slippageBps={slip} onSlippage={nextSlip} onTx={onTx} prices={prices} />
@@ -301,19 +312,22 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
                 <StakeCard key={s} cfg={cfg} feira={feira} label={s} onTx={onTx} />
               ))}
             </div>
-            <p className="note small stake-note">{tr("O APR fica alto porque ainda há pouco em stake nesta rede de teste: a recompensa do período é dividida entre quem está dentro, então ele cai à medida que mais gente coloca.", "The APR is high because little is staked on this test network yet: each period's reward is split among the stakers, so it drops as more people join.")}</p>
+            <p className="note small stake-note">{tr("O APR não é garantido: a recompensa do período é dividida entre todos que estão em stake, então ele cai quando entra mais gente, sobe quando sai e acaba no fim do período.", "The APR isn't guaranteed: each period's reward is split among everyone staking, so it drops when more people join, rises when people leave, and ends when the period ends.")}</p>
           </>
         )}
         {page === "mercados" && <MarketsSection cfg={cfg} feira={feira} onTx={onTx} prices={prices} />}
         {page === "radar" && <RadarSection />}
+        {page === "acoes" && <a className="guide-link small" href={guideHref("trade")}>{tr("Como usar esta página", "How to use this page")}</a>}
         {page === "acoes" && <PerpsPage cfg={cfg} feira={feira} onTx={onTx} />}
         {page === "perfil" && <ProfilePage cfg={cfg} feira={feira} onTx={onTx} prices={prices} />}
         {page === "pulse" && <PulseSection cfg={cfg} feira={feira} onTx={onTx} prices={prices} />}
         {page === "kofre" && <KofrePage cfg={cfg} feira={feira} onTx={onTx} />}
+        {page === "guia" && <GuidePage />}
+        </Suspense>
 
         <footer className="foot">
           <span>Feira Finance · {cfg.cluster === "mainnet-beta" ? "mainnet" : tr("protótipo na devnet da Solana · tokens de teste, sem valor", "prototype on Solana devnet · test tokens with no value")}</span>
-          <span>{tr("Contratos em Lean 4 com provas formais · mercados no ", "Programs in Lean 4 with formal proofs · markets on PREDICT's ")}<Term tip={G.pmamm()}>pm-AMM</Term>{tr(" da PREDICT · dados da CoinGecko API · sem auditoria externa", " · data from the CoinGecko API · no external audit")}</span>
+          <span>{tr("Contratos em Lean 4, com algumas regras provadas · mercados no ", "Programs in Lean 4, with some rules proven · markets on PREDICT's ")}<Term tip={G.pmamm()}>pm-AMM</Term>{tr(" da PREDICT · dados da CoinGecko API · sem auditoria externa", " · data from the CoinGecko API · no external audit")}</span>
           {feira.owner && cfg.testMints && <button type="button" className="link-btn" disabled={faucetBusy} onClick={getTestTokens}>{tr("Pegar tokens de teste", "Get test tokens")}</button>}
         </footer>
       </main>
@@ -321,7 +335,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
       <nav aria-label={tr("Principal (celular)", "Main (mobile)")} className="tabbar">
         {MOBILE_MAIN.filter((p) => pages.includes(p)).map((p) => (
           <a key={p} href={href(p)} aria-current={page === p ? "page" : undefined}>
-            <Icon p={p} /><span>{SHORT[p] ?? LABEL[p]}</span>
+            <Icon p={p} /><span>{SHORT[p] ?? label(p)}</span>
           </a>
         ))}
         <details className="more">
@@ -331,7 +345,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
           </summary>
           <div className="more-menu" onClick={(e) => (e.currentTarget.parentElement as HTMLDetailsElement).removeAttribute("open")}>
             {pages.filter((p) => !MOBILE_MAIN.includes(p)).map((p) => (
-              <a key={p} href={href(p)} aria-current={page === p ? "page" : undefined}><Icon p={p} /><span>{LABEL[p]}</span></a>
+              <a key={p} href={href(p)} aria-current={page === p ? "page" : undefined}><Icon p={p} /><span>{label(p)}</span></a>
             ))}
           </div>
         </details>

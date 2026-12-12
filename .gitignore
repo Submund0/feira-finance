@@ -11,3 +11,9 @@ target/
 pm-bin/
 local.json
 *.log
+
+# Ficam na pasta mas fora do GitHub
+_arquivo/
+ext/
+*.bak
+nora-defi/publicar/

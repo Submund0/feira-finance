@@ -50,7 +50,7 @@ export function RadarSection() {
           <a className="cg-attr" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Data by CoinGecko API</a>
         </div>
         {!data && !error && <p className="muted">{tr("Carregando…", "Loading…")}</p>}
-        {error && !data && <p className="muted">{tr("Dados indisponíveis: falta a chave da CoinGecko no servidor (veja o README) ou a API está fora.", "Data unavailable: the server is missing the CoinGecko key (see the README) or the API is down.")}</p>}
+        {error && !data && <p className="muted">{tr("Dados indisponíveis agora. Tente de novo em alguns minutos.", "Data unavailable right now. Try again in a few minutes.")}</p>}
         {rows.length > 0 && (
           <div className="table-wrap">
             <table className="radar">
@@ -77,7 +77,7 @@ export function RadarSection() {
             </table>
           </div>
         )}
-        <p className="note">{tr("Só informação: não é recomendação. Tokens do long tail podem perder quase todo o valor em minutos; os alertas vêm dos próprios números da pool (liquidez, idade, giro e variação).", "Information only, not a recommendation. Long-tail tokens can lose almost all their value in minutes; alerts come from the pool's own numbers (liquidity, age, turnover and price change).")}</p>
+        <p className="note">{tr("Só informação: não é recomendação. Estes tokens são da rede principal da Solana, com dinheiro de verdade, e não são negociados na Feira. Tokens pequenos e novos podem perder quase todo o valor em minutos; os alertas vêm dos próprios números da pool (liquidez, idade, giro e variação).", "Information only, not a recommendation. These tokens are on Solana mainnet, with real money, and are not traded on Feira. Small, new tokens can lose almost all their value in minutes; alerts come from the pool's own numbers (liquidity, age, turnover and price change).")}</p>
       </article>
     </section>
   );

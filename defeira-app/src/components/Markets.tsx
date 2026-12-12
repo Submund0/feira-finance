@@ -60,7 +60,7 @@ function ResolutionBox({ cfg, def, m, compact }: { cfg: FeiraConfig; def: Market
         {res?.time ? <> {tr("em", "on")} {when(res.time)}</> : null}
         {res ? <> · <a href={ex("tx", res.sig)} target="_blank" rel="noreferrer">{tr("ver a transação", "view transaction")}</a></> : null}</>
     : now >= def.endTs
-      ? tr("Fechado. A Feira confere a fonte oficial e registra o resultado na rede.", "Closed. Feira checks the official source and records the result on-chain.")
+      ? tr("Fechado. A Feira confere a fonte oficial e registra o resultado na rede. Se você acertar, o botão para resgatar aparece em “Mercados fechados”.", "Closed. Feira checks the official source and records the result on-chain. If you were right, the claim button shows up under “Closed markets”.")
       : tr("Aberto. Depois do fechamento, a Feira confere a fonte oficial e registra o resultado na rede.", "Open. After closing, Feira checks the official source and records the result on-chain.");
   return (
     <Wrap compact={compact}>
@@ -138,7 +138,7 @@ function HistoryRow({ cfg, def, feira, onTx }: { cfg: FeiraConfig; def: MarketDe
       </div>
       <p className="muted small">
         {tr("Fechou em", "Closed")} {closed}
-        {pot != null && <> · {tr("no cofre", "in vault")}: {fmt(pot, 6, 2)} USDC</>}
+        {pot != null && <> · {tr("guardado no mercado", "held by the market")}: {fmt(pot, 6, 2)} USDC</>}
         {" · "}<a href={`https://explorer.solana.com/address/${k.market.toBase58()}?cluster=${cluster}`} target="_blank" rel="noreferrer">{tr("ver na rede", "on-chain")}</a>
         {" · "}<button type="button" className="link-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{tr("Regras", "Rules")}</button>
       </p>
@@ -343,7 +343,7 @@ function MarketCard({ cfg, def, feira, onTx, prices }: { cfg: FeiraConfig; def: 
         <div className="row between small"><strong className="up-t">{tr("SIM", "YES")} {pctTxt(p)}</strong><strong className="down-t">{tr("NÃO", "NO")} {pctTxt(1 - p)}</strong></div>
       </div>
       <p className="muted small">
-        {m?.resolved ? <>{tr("Resolvido", "Resolved")}: <strong>{m.winningSide === 1 ? tr("SIM", "YES") : tr("NÃO", "NO")}</strong></> : now >= def.endTs ? tr("Negociação encerrada, aguardando o resultado oficial.", "Trading closed, awaiting the official result.") : <>{tr("Fecha em", "Closes")} {closes} ({tr("Brasília", "Brasília time")})</>}
+        {m?.resolved ? <>{tr("Resolvido", "Resolved")}: <strong>{m.winningSide === 1 ? tr("SIM", "YES") : tr("NÃO", "NO")}</strong></> : now >= def.endTs ? tr("Negociação encerrada, aguardando o resultado oficial.", "Trading closed, awaiting the official result.") : <>{tr("Fecha em", "Closes")} {closes} ({tr("Brasília", "Brasília time")}). {tr("Depois disso, não dá para comprar nem vender por aqui.", "After that, you can't buy or sell here.")}</>}
         {" · "}<button type="button" className="link-btn" aria-expanded={rules} onClick={() => setRules(!rules)}>{tr("Regras", "Rules")}</button>
       </p>
       {rules && <p className="note">{mtext(def).rules} {tr("Fonte", "Source")}: {mtext(def).source}.</p>}
@@ -385,7 +385,7 @@ function MarketCard({ cfg, def, feira, onTx, prices }: { cfg: FeiraConfig; def: 
             {payOptions.length > 1 ? <TokenSelect label={tr("Pagar com", "Pay with")} value={pay} options={payOptions} onChange={(s) => { setPay(s); setInput(""); }} /> : <span className="muted">USDC</span>}
           </div>
           {amount && q !== undefined && (
-            <p className="small">{q === null ? <span className="down-t">{quote?.busy ? tr("A devnet está limitando os pedidos. Espere uns segundos e mude o valor para cotar de novo.", "Devnet is rate-limiting requests. Wait a few seconds and change the amount to quote again.") : tr("Essa compra falharia agora (veja o console com F12).", "This purchase would fail right now (see the console with F12).")}</span>
+            <p className="small">{q === null ? <span className="down-t">{quote?.busy ? tr("A devnet está limitando os pedidos. Espere uns segundos e mude o valor para cotar de novo.", "Devnet is rate-limiting requests. Wait a few seconds and change the amount to quote again.") : tr("Essa compra falharia agora. Confira o saldo (e o SOL para a taxa) e tente de novo em alguns segundos.", "This purchase would fail right now. Check your balance (and SOL for the fee) and try again in a few seconds.")}</span>
               : <>{pay !== "USDC" && quote?.usdc !== undefined && <>{tr("Troca por", "Swaps for")} ~{fmt(quote.usdc, 6, 2)} USDC {tr("na pool da Feira", "in the Feira pool")} · </>}{tr("Você recebe", "You get")} <strong>{fmt(q, 6, 2)} {side === "yes" ? tr("SIM", "YES") : tr("NÃO", "NO")}</strong> · {tr("se acertar, recebe", "if right, you receive")} <strong className="accent">{fmt(q, 6, 2)} USDC</strong> ({tr("preço médio", "avg price")} {pctTxt(Number(quote?.usdc ?? amount) / Number(q))})</>}</p>
           )}
           <button type="button" className={`btn ${side === "yes" ? "up" : "down"}`} disabled={busy || (!!owner && (!amount || !!err || !q))} onClick={buy}>
@@ -398,8 +398,8 @@ function MarketCard({ cfg, def, feira, onTx, prices }: { cfg: FeiraConfig; def: 
           )}
           {owner && (bal.yes > 0n || bal.no > 0n) && (
             <div className="row gap">
-              {bal.yes > 0n && <button type="button" className="btn ghost grow" disabled={busy} onClick={() => sellAll("yes")}>{tr("Vender SIM", "Sell YES")}</button>}
-              {bal.no > 0n && <button type="button" className="btn ghost grow" disabled={busy} onClick={() => sellAll("no")}>{tr("Vender NÃO", "Sell NO")}</button>}
+              {bal.yes > 0n && <button type="button" className="btn ghost grow" disabled={busy} onClick={() => sellAll("yes")}>{tr("Vender todo o SIM", "Sell all YES")}</button>}
+              {bal.no > 0n && <button type="button" className="btn ghost grow" disabled={busy} onClick={() => sellAll("no")}>{tr("Vender todo o NÃO", "Sell all NO")}</button>}
             </div>
           )}
         </div>

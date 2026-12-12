@@ -153,7 +153,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
   const myOpen = positions.filter((x) => x.p.status === 1);
   const lines: ChartLine[] = useMemo(() => {
     const out: ChartLine[] = [];
-    if (price > 0) out.push({ price, title: "Rede", kind: "oracle" });
+    if (price > 0) out.push({ price, title: tr("Rede", "On-chain"), kind: "oracle" });
     for (const row of myOpen.filter((x) => x.market?.symbol === sel)) {
       out.push({ price: X.fromMicro(row.p.entry), title: `${row.p.side === X.LONG ? "Long" : "Short"} ${row.p.leverage}x`, kind: "entry" });
       if (vault) out.push({ price: X.liqPriceOf(vault, row.p, BigInt(nowS)), title: "Liq.", kind: "liq" });
@@ -229,7 +229,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
           </div>
           {bookTab === "cofre" ? (
             <div className="px-vault">
-              <p className="muted small">{tr("Sem livro de ofertas: você negocia contra o cofre da casa, no preço da rede, sem slippage.", "No order book: you trade against the house vault, at the on-chain price, with no slippage.")}</p>
+              <p className="muted small">{tr("Sem livro de ofertas: você negocia contra o cofre da casa, no preço publicado na rede. Se o preço andar mais de 0,5% contra você até a confirmação, a operação é recusada.", "No order book: you trade against the house vault, at the price posted on-chain. If the price moves more than 0.5% against you before confirmation, the trade is refused.")}</p>
               <Meter label={tr("Liquidez livre", "Free liquidity")} value={vault ? Number(free) / 1e6 : 0} total={vault ? Number(vault.pool) / 1e6 : 0} tone="accent" />
               {mk && <Meter label={`Long ${sel}`} value={Number(mk.longOI) / 1e6} total={Number(mk.maxOI) / 1e6} tone="up" />}
               {mk && <Meter label={`Short ${sel}`} value={Number(mk.shortOI) / 1e6} total={Number(mk.maxOI) / 1e6} tone="down" />}
@@ -295,7 +295,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
             <div className="kv-row"><dt>{tr("Margem depois da taxa", "Margin after fee")}</dt><dd>{q ? usd(Number(q.coll) / 1e6) : "—"}</dd></div>
             <div className="kv-row"><dt>{tr("Lucro máximo", "Max profit")}</dt><dd>{q ? usd(Number(q.maxProfit) / 1e6) : "—"}</dd></div>
             <div className="kv-row"><dt>{tr("Proteção de preço", "Price protection")}</dt><dd>{tr("0,5%", "0.5%")}</dd></div>
-            <div className="kv-row"><dt>{tr("Taxas", "Fees")}</dt><dd>{vault ? `${(vault.openBps / 100).toLocaleString(loc())}% ${tr("entrada", "open")} · ${(vault.closeBps / 100).toLocaleString(loc())}% ${tr("saída", "close")}${q ? ` · ${usd(Number(q.fee) / 1e6)} ${tr("agora", "now")}` : ""}` : "—"}</dd></div>
+            <div className="kv-row"><dt>{tr("Taxas", "Fees")}</dt><dd>{vault ? `${(vault.openBps / 100).toLocaleString(loc())}% ${tr("entrada", "open")} · ${(vault.closeBps / 100).toLocaleString(loc())}% ${tr("saída", "close")} ${tr("(do tamanho)", "(of size)")}${q ? ` · ${usd(Number(q.fee) / 1e6)} ${tr("agora", "now")}` : ""}` : "—"}</dd></div>
           </dl>
           <p className="note">{tr("Prejuízo nunca passa da ", "Losses never exceed your ")}<Term tip={G.margem()}>{tr("margem", "margin")}</Term>{tr("; lucro vai até o tamanho da posição. Tokens de teste, sem valor.", "; profit is capped at the position size. Test tokens with no value.")}</p>
         </aside>
@@ -390,7 +390,7 @@ function PositionsTable(props: TableProps & { mode: "posicoes" | "historico"; on
                   <td>
                     {stuck
                       ? <button type="button" className="btn secondary sm" disabled={!!busy} onClick={() => close(row, true)} title={tr("O oráculo está parado há dias: fecha pelo último preço publicado", "The oracle has been stalled for days: closes at the last posted price")}>{tr("Fechar pelo último preço", "Close at last price")}</button>
-                      : <button type="button" className="btn secondary sm" disabled={!!busy || !!qx?.liquidatable} onClick={() => close(row)}>{busy === row.address.toBase58() ? "…" : `${tr("Fechar", "Close")} · ${qx ? money(Number(qx.payout) / 1e6) : ""}`}</button>}
+                      : <button type="button" className="btn secondary sm" disabled={!!busy || !!qx?.liquidatable} title={qx?.liquidatable ? tr("A perda passou do limite: a posição pode ser liquidada a qualquer momento.", "The loss is past the limit: the position can be liquidated at any time.") : undefined} onClick={() => close(row)}>{busy === row.address.toBase58() ? "…" : `${tr("Fechar", "Close")} · ${qx ? money(Number(qx.payout) / 1e6) : ""}`}</button>}
                   </td>
                 </tr>
               );

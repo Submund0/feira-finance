@@ -65,13 +65,14 @@ export function RulesCard({ cfg }: { cfg: FeiraConfig }) {
         })}
       </ul>
       <p className="note">
-        <strong>Guardião:</strong> {tr("o código só muda com uma assinatura pós-quântica, e o Guardião governa a si mesmo.", "code only changes with a post-quantum signature, and the Guardião governs itself.")}{" "}
+        <strong>Guardião:</strong> {tr("o código só muda com uma assinatura pós-quântica, e o Guardião governa a si mesmo. Quem guarda a semente do Guardião (a equipe da Feira) ainda pode trocar o código, sem aviso prévio.", "code only changes with a post-quantum signature, and the Guardião governs itself. Whoever holds the Guardião's seed (the Feira team) can still replace the code, with no advance notice.")}{" "}
         {kinds?.includes("chave")
           ? <><strong>{tr("Chave comum", "Regular key")}:</strong> {tr("a carteira de deploy (Ed25519), como na maioria dos protocolos. Na devnet ela fica nos contratos que ainda podem receber correções; antes da mainnet, todos passam para o Guardião.", "the deploy wallet (Ed25519), as in most protocols. On devnet it stays on programs that may still get fixes; before mainnet, all move to the Guardião.")}</>
           : kinds && kinds.every((k) => k === "guardiao")
-            ? <>{tr("Nem a carteira de deploy consegue trocar o código de nenhum contrato. As chaves de operação (o oráculo e o admin do long/short) continuam comuns.", "Not even the deploy wallet can replace the code of any program. Operating keys (the oracle and the long/short admin) are still regular keys.")}</>
+            ? <>{tr("Nem a carteira de deploy consegue trocar o código de nenhum contrato. As chaves de operação (o oráculo, o admin do long/short, o admin dos balcões de ações e o admin do stake) continuam comuns.", "Not even the deploy wallet can replace the code of any program. Operating keys (the oracle, the long/short admin, the stock desks' admin and the staking admin) are still regular keys.")}</>
             : null}
       </p>
+      <p className="note">{tr("Os Prediction Markets usam o programa da PREDICT, que não é da Feira e não aparece nesta lista.", "Prediction Markets use PREDICT's program, which isn't Feira's and isn't in this list.")}</p>
     </aside>
   );
 }

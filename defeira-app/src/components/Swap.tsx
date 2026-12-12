@@ -146,7 +146,7 @@ function BaseSwap({ cfg, feira, slippageBps, onSlippage, onTx, prices, from, to,
     <section id="swap" className="card swap" aria-labelledby="swap-h">
       <div className="row between">
         <h2 id="swap-h" className="h-card">Swap</h2>
-        <button type="button" className="chip" onClick={onSlippage}>Slippage {pct(slippageBps / 10000, slippageBps % 100 ? 2 : 1)}</button>
+        <button type="button" className="chip" onClick={onSlippage} title={tr("Quanto o preço pode piorar até a troca ser cancelada. Toque para mudar: 0,1% · 0,5% · 1% · 3%.", "How much worse the price can get before the swap is cancelled. Tap to change: 0.1% · 0.5% · 1% · 3%.")}>Slippage {pct(slippageBps / 10000, slippageBps % 100 ? (slippageBps % 10 ? 2 : 1) : 0)}</button>
       </div>
 
       <div className="field">
@@ -179,7 +179,7 @@ function BaseSwap({ cfg, feira, slippageBps, onSlippage, onTx, prices, from, to,
 
       <dl className="kv small">
         <dt>{tr("Preço", "Price")}</dt><dd>{priceLine}</dd>
-        <dt>{tr("Impacto no preço", "Price impact")}</dt><dd className={q && q.impact > 0.03 ? "warn" : ""}>{q ? pct(q.impact) : "—"}</dd>
+        <dt>{tr("Impacto no preço (com taxa)", "Price impact (incl. fee)")}</dt><dd className={q && q.impact > 0.03 ? "warn" : ""}>{q ? pct(q.impact) : "—"}</dd>
         <dt>{tr("Taxa da pool", "Pool fee")}</dt><dd>{pool ? `${pct(pool.feeBps / 10000)}${q ? ` · ${fmt(q.fee, decIn)} ${from}` : ""}` : "—"}</dd>
         <dt>{tr("Mínimo recebido", "Minimum received")}</dt><dd>{q ? `${fmt(q.minOut, decOut)} ${to}` : "—"}</dd>
         {mkt && <><dt>{tr("Mercado", "Market")} <span className="muted">(CoinGecko)</span></dt><dd>1 {from} = {num(mkt, mkt < 1 ? 6 : 4)} {to}</dd></>}
@@ -260,7 +260,7 @@ function SpotSwap({ cfg, feira, slippageBps, onSlippage, onTx, from, to, setFrom
     <section id="swap" className="card swap" aria-labelledby="swap-h">
       <div className="row between">
         <h2 id="swap-h" className="h-card">Swap</h2>
-        <button type="button" className="chip" onClick={onSlippage}>Slippage {pct(slippageBps / 10000, slippageBps % 100 ? 2 : 1)}</button>
+        <button type="button" className="chip" onClick={onSlippage} title={tr("Quanto o preço pode piorar até a troca ser cancelada. Toque para mudar: 0,1% · 0,5% · 1% · 3%.", "How much worse the price can get before the swap is cancelled. Tap to change: 0.1% · 0.5% · 1% · 3%.")}>Slippage {pct(slippageBps / 10000, slippageBps % 100 ? (slippageBps % 10 ? 2 : 1) : 0)}</button>
       </div>
       <div className="field">
         <div className="row between muted small">

@@ -101,19 +101,24 @@ export function spotRoute(
   if (ta) {
     const p = prices[ta.symbol];
     if (!p) throw new Error(tr(`Sem preço para ${ta.symbol}`, `No price for ${ta.symbol}`));
-    const shown = S.quoteBuy(feeBps, scaleOf(ta), p, usdc).out;
+    // O balcão compra só com o USDC mínimo garantido do passo 1: é isso que a pessoa recebe (sobra USDC na carteira).
     const safe = S.quoteBuy(feeBps, scaleOf(ta), p, usdcMin).out;
     ixs.push(...buyIxs(cfg, ta, owner, usdcMin, S.withSlip(safe, slipBps)));
     oracle.push(ta.symbol); steps.push(tr(`compra ${ta.token} no balcão`, `buy ${ta.token} at the desk`));
-    return { ixs, out: shown, minOut: S.withSlip(safe, slipBps), fee: `${pctTxt(feeBps)} ${tr("no balcão", "at the desk")}`, oracle, steps };
+    // Vindo de SOL/BRS, a taxa da pool também entra na conta.
+    const fromPool = from !== "USDC" && isBase(cfg, from) ? poolFor(cfg, from, "USDC") : null;
+    const fromSt = fromPool ? pools[fromPool.id] : null;
+    const fee = `${fromSt ? `${pctTxt(fromSt.feeBps)} ${tr("na pool", "in the pool")} + ` : ""}${pctTxt(feeBps)} ${tr("no balcão", "at the desk")}`;
+    return { ixs, out: safe, minOut: S.withSlip(safe, slipBps), fee, oracle, steps };
   }
   if (!isBase(cfg, to)) throw new Error(tr("Token desconhecido", "Unknown token"));
   if (to === "USDC") return { ixs, out: usdc, minOut: usdcMin, fee: `${pctTxt(feeBps)} ${tr("no balcão", "at the desk")}`, oracle, steps };
   const pool = poolFor(cfg, "USDC", to);
   const st = pool ? pools[pool.id] : null;
   if (!pool || !st) throw new Error(tr(`Sem pool USDC/${to}`, `No USDC/${to} pool`));
-  const shown = nora.quoteSwap(st, pool.a === "USDC", usdc);
-  const minOut = nora.withSlippage(nora.quoteSwap(st, pool.a === "USDC", usdcMin), slipBps);
+  // A pool recebe só o USDC mínimo garantido da venda no balcão; o resto do USDC fica na carteira.
+  const shown = nora.quoteSwap(st, pool.a === "USDC", usdcMin);
+  const minOut = nora.withSlippage(shown, slipBps);
   ixs.push(...buildSwap(cfg, pool, owner, "USDC", usdcMin, minOut));
   steps.push(tr(`troca USDC → ${to} na pool`, `swap USDC → ${to} in the pool`));
   return { ixs, out: shown, minOut, fee: `${pctTxt(feeBps)} ${tr("no balcão", "at the desk")} + ${pctTxt(st.feeBps)} ${tr("na pool", "in the pool")}`, oracle, steps };

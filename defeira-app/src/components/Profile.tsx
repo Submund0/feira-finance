@@ -114,7 +114,7 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
         <ul className="legend">
           {view.parts.map((v, i) => <li key={i}><span className={`sw mix-${i}`} aria-hidden="true" />{labels[i]} <strong>{totalKnown ? usd(v) : "—"}</strong></li>)}
         </ul>
-        <p className="note">{tr("Valores em dólar pela CoinGecko (tBRS conta como real). Tokens de teste da devnet: não valem dinheiro de verdade.", "USD values from CoinGecko (tBRS counts as Brazilian real). Devnet test tokens: not worth real money.")}</p>
+        <p className="note">{tr("Valores em dólar pela CoinGecko (BRS conta como real). Apostas abertas e posições usam o preço de agora: são estimativas. O saldo do Cofre fica na página Cofre. Tokens de teste da devnet, sem valor real.", "USD values from CoinGecko (BRS counts as Brazilian real). Open bets and positions use current prices, so they're estimates. The Cofre balance is on the Cofre page. Devnet test tokens with no real value.")}</p>
       </article>
 
       <div className="profile-grid">
@@ -138,11 +138,11 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
 
         <article className="card">
           <div className="row between"><h3 className="h-token">{tr("Liquidez nas pools", "Pool liquidity")}</h3><a href={href("pools")} className="small">Pools →</a></div>
-          {view.lps.length === 0 ? <p className="muted small">{tr("Você ainda não colocou liquidez. Quem coloca ganha 0,30% de cada troca do par.", "You haven't added liquidity yet. Liquidity providers earn 0.30% of every swap in the pair.")}</p> : (
+          {view.lps.length === 0 ? <p className="muted small">{tr("Você ainda não colocou liquidez. Quem coloca recebe uma parte da taxa de cada troca do par.", "You haven't added liquidity yet. Liquidity providers get a share of the fee on every swap in the pair.")}</p> : (
             <ul className="hist">
               {view.lps.map((l) => (
                 <li key={l.id}>
-                  <span><strong>{l.a}/{l.b}</strong> <span className="muted small">{(l.share * 100).toLocaleString(loc(), { maximumFractionDigits: 2 })}% da pool</span></span>
+                  <span><strong>{l.a}/{l.b}</strong> <span className="muted small">{(l.share * 100).toLocaleString(loc(), { maximumFractionDigits: 2 })}% {tr("da pool", "of pool")}</span></span>
                   <span className="small">{fmt(l.amtA, data.decimals[l.a] ?? 6, 2)} {l.a} + {fmt(l.amtB, data.decimals[l.b] ?? 6, 2)} {l.b}</span>
                   <strong>{l.usd != null ? usd(l.usd) : "—"}</strong>
                 </li>
@@ -188,7 +188,7 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
 
       {cfg.perps && (
         <>
-          <div className="row between"><h3 className="h-sec">{tr("Long/short de ações", "Stock long/short")}</h3><a href={href("acoes")} className="small">Trade →</a></div>
+          <div className="row between"><h3 className="h-sec">{tr("Long/short (Trade)", "Long/short (Trade)")}</h3><a href={href("acoes")} className="small">Trade →</a></div>
           <Positions cfg={cfg} feira={feira} rows={perps.positions} markets={perps.markets} vault={perps.vault} onTx={onTx}
             refresh={perps.refresh} busy={busy} setBusy={setBusy} compact />
         </>

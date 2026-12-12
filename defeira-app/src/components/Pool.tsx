@@ -122,11 +122,11 @@ export function Pool({ cfg, feira, slippageBps, onTx }: Props) {
       </div>
       <dl className="kv">
         <dt>{tr("Preço", "Price")}</dt><dd>{pool ? `1 ${a} = ${num(nora.spotPrice(pool))} ${b}` : "—"}</dd>
-        <dt>{tr("Sua posição", "Your position")}</dt><dd>{owner ? `${fmt(lpBal, LP_DEC, 3)} LP · ${pct(share, share > 0 && share < 0.0001 ? 4 : 2)}` : "—"}</dd>
+        <dt title={tr("LP é o comprovante da sua parte na pool. Ao retirar, ele é queimado e você recebe os dois tokens.", "LP is the receipt for your share of the pool. When you withdraw, it's burned and you get both tokens back.")}>{tr("Sua posição", "Your position")}</dt><dd>{owner ? `${fmt(lpBal, LP_DEC, 3)} LP · ${pct(share, share > 0 && share < 0.0001 ? 4 : 2)}` : "—"}</dd>
         <dt>{tr("Seu valor", "Your value")}</dt><dd>{mine ? `${show(mine.outA, decA)} ${a} + ${show(mine.outB, decB)} ${b}` : "—"}</dd>
         {owner && lpBal > 0n && (
           <>
-            <dt title={tr("Sua parte dos 0,30% de cada troca desde que você entrou. Já está somada no Seu valor e sai junto quando você retira.", "Your share of the 0.30% fee on every swap since you joined. It's already included in Your value and comes out when you withdraw.")}>
+            <dt title={tr("Sua parte da taxa de cada troca desde que você entrou. Já está somada no Seu valor e sai junto quando você retira.", "Your share of the fee on every swap since you joined. It's already included in Your value and comes out when you withdraw.")}>
               {tr("Taxas ganhas", "Fees earned")}
             </dt>
             <dd className="accent">
@@ -185,7 +185,7 @@ export function Pool({ cfg, feira, slippageBps, onTx }: Props) {
         </div>
       )}
 
-      <p className="note">{tr("Contrato com provas formais em Lean: o k nunca diminui e nenhum depósito dilui quem já está na pool.", "Program with formal proofs in Lean: k never decreases and no deposit dilutes existing liquidity providers.")}</p>
+      <p className="note">{tr("Contrato com provas formais em Lean: numa troca, o produto das duas reservas nunca diminui, e um depósito novo nunca diminui o valor de cada cota de quem já está na pool. O valor da sua parte ainda muda com o preço entre os dois tokens.", "Program with formal proofs in Lean: a swap never lowers the product of the two reserves, and a new deposit never lowers the value of each share held by those already in the pool. Your share's value still moves with the price between the two tokens.")}</p>
     </section>
   );
 }

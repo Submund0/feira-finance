@@ -74,7 +74,7 @@ export function StakeCard({ cfg, feira, label, onTx }: Props) {
       </div>
       <dl className="kv">
         <dt>{tr("Total em stake", "Total staked")}</dt><dd>{s ? `${show(s.totalStaked)} ${label}` : "—"}</dd>
-        <dt>{tr("Recompensas", "Rewards")}</dt><dd>{s ? (active ? `${show(perDay, 4)} ${label}/${tr("dia até", "day until")} ${new Date(Number(s.periodEnd) * 1000).toLocaleDateString(loc())}` : tr("Período encerrado", "Period ended")) : "—"}</dd>
+        <dt title={tr("Recompensa da pool inteira, dividida entre todos que estão em stake, na proporção de cada um.", "Reward for the whole pool, split among everyone staking, in proportion to each stake.")}>{tr("Recompensa total da pool", "Total pool rewards")}</dt><dd>{s ? (active ? `${show(perDay, 4)} ${label}/${tr("dia até", "day until")} ${new Date(Number(s.periodEnd) * 1000).toLocaleDateString(loc())}` : tr("Período encerrado", "Period ended")) : "—"}</dd>
         <dt>{tr("Seu stake", "Your stake")}</dt><dd>{owner ? `${show(staked)} ${label}` : "—"}</dd>
         <dt>{tr("Para resgatar", "To claim")}</dt><dd className="accent">{owner ? `${fmt(view?.pending ?? 0n, dec, 6)} ${label}` : "—"}</dd>
       </dl>
@@ -103,7 +103,8 @@ export function StakeCard({ cfg, feira, label, onTx }: Props) {
               {busy ? tr("Confirmando…", "Confirming…") : err ?? (mode === "stake" ? tr("Colocar em stake", "Stake") : tr("Retirar do stake", "Unstake"))}
             </button>
           </div>
-          {mode === "stake" && !view?.position && <p className="note">{tr("Primeiro stake: cria sua conta de posição (custa ~0,0016 SOL de aluguel).", "First stake: creates your position account (costs ~0.0016 SOL in rent).")}</p>}
+          {mode === "stake" && !view?.position && <p className="note">{tr("Primeiro stake: cria sua conta de posição (custa ~0,0016 SOL de aluguel, que não volta).", "First stake: creates your position account (costs ~0.0016 SOL in rent, not refunded).")}</p>}
+          {mode === "unstake" && <p className="note">{tr("Sem prazo nem multa. Retirar não resgata as recompensas: elas continuam em Para resgatar.", "No lock-up or penalty. Unstaking doesn't claim your rewards: they stay in To claim.")}</p>}
         </div>
       )}
     </article>

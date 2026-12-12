@@ -45,7 +45,7 @@ export function KofrePage({ cfg, feira, onTx }: Props) {
       : (
         <article className="card">
           <h2 className="h-card">{tr("Crie seu cofre", "Create your vault")}</h2>
-          <p className="note">{tr("É de graça e leva um segundo. Para tirar dinheiro, o cofre usa uma chave própria, guardada neste navegador, e não a da sua carteira.", "It's free and takes a second. To withdraw, the vault uses its own key, stored in this browser, not your wallet's key.")}</p>
+          <p className="note">{tr("É de graça e leva um segundo. Para tirar dinheiro, o cofre usa uma chave própria, guardada neste navegador, e não a da sua carteira. Em outro navegador ou aparelho, você vai precisar das 24 palavras.", "It's free and takes a second. To withdraw, the vault uses its own key, stored in this browser, not your wallet's key. In another browser or device, you'll need the 24 words.")}</p>
           <button type="button" className="btn primary big" onClick={k.create}>{tr("Criar meu cofre", "Create my vault")}</button>
           <button type="button" className="link-btn" onClick={() => setRestoring(true)}>{tr("Já tenho as 24 palavras de um cofre", "I already have the 24 words of a vault")}</button>
         </article>
@@ -83,10 +83,10 @@ function Backup({ seed, onDone, onCancel }: { seed: Uint8Array; onDone: () => vo
   return (
     <div className="panel">
       <h3 className="h-token">{tr("Antes de guardar: anote suas 24 palavras", "Before saving: write down your 24 words")}</h3>
-      <p className="note">{tr("Elas são a chave do cofre. Se você trocar de aparelho ou limpar o navegador, é com elas que o dinheiro volta. Ninguém mais tem uma cópia, nem a Feira.", "They are the vault's key. If you switch devices or clear your browser, they are how your money comes back. Nobody else has a copy, not even Feira.")}</p>
+      <p className="note">{tr("Elas são a chave do cofre. Se você trocar de aparelho ou limpar o navegador, é com elas que o dinheiro volta. Ninguém mais tem uma cópia, nem a Feira. Sem elas, o dinheiro fica preso para sempre. Anote no papel; não tire print nem guarde em nuvem ou mensagem. Elas não são a frase da sua Phantom.", "They are the vault's key. If you switch devices or clear your browser, they are how your money comes back. Nobody else has a copy, not even Feira. Without them, the money is locked forever. Write them on paper; no screenshots, cloud or messages. They are not your Phantom phrase.")}</p>
       <ol className="words" aria-label={tr("As 24 palavras do cofre", "The vault's 24 words")}>{words.map((w, i) => <li key={i}>{w}</li>)}</ol>
       <div className="row gap flexwrap">
-        <button type="button" className="btn secondary" onClick={copy}>{copied ? "Copiadas" : "Copiar"}</button>
+        <button type="button" className="btn secondary" onClick={copy}>{copied ? tr("Copiadas", "Copied") : tr("Copiar", "Copy")}</button>
         <button type="button" className="btn secondary" onClick={download}>{tr("Baixar arquivo", "Download file")}</button>
       </div>
       <label className="check">
@@ -111,6 +111,7 @@ function Restore({ onRestore, onCancel }: { onRestore: (s: Uint8Array) => void; 
       <label htmlFor="k-restore" className="muted small">{tr("Suas 24 palavras, na ordem", "Your 24 words, in order")}</label>
       <textarea id="k-restore" className="input" rows={4} value={text} spellCheck={false} autoComplete="off" autoCapitalize="none"
         placeholder={tr("palavra1 palavra2 palavra3 …", "word1 word2 word3 …")} onChange={(e) => { setText(e.target.value); setErr(null); }} />
+      <p className="note">{tr("Digite as palavras só aqui, no site oficial da Feira. Ninguém da Feira vai pedir estas palavras. Não use a frase da Phantom.", "Type the words only here, on Feira's official site. Nobody from Feira will ask for these words. Don't use your Phantom phrase.")}</p>
       {err && <p className="note warn" role="alert">{err}</p>}
       <div className="row gap">
         <button type="button" className="btn ghost" onClick={onCancel}>{tr("Voltar", "Back")}</button>
@@ -158,7 +159,7 @@ function Pending({ v, busy, onSend }: { v: KofreView; busy: boolean; onSend: () 
   const p = v.pending!;
   return (
     <div className="banner k-pending" role="status">
-      <p><strong>{tr(`Seu saque de ${fmt(BigInt(p.amount), v.decimals)} ${v.sym} está a caminho.`, `Your withdrawal of ${fmt(BigInt(p.amount), v.decimals)} ${v.sym} is on its way.`)}</strong> {tr("O app tenta de novo sozinho; se demorar, toque abaixo.", "The app retries on its own; if it takes a while, tap below.")}</p>
+      <p><strong>{tr(`Seu saque de ${fmt(BigInt(p.amount), v.decimals)} ${v.sym} está a caminho.`, `Your withdrawal of ${fmt(BigInt(p.amount), v.decimals)} ${v.sym} is on its way.`)}</strong> {tr("O app tenta de novo sozinho; se demorar, toque abaixo. Até ele confirmar, guardar e tirar deste token ficam pausados.", "The app retries on its own; if it takes a while, tap below. Until it confirms, saving and withdrawing this token are paused.")}</p>
       <button type="button" className="btn primary" disabled={busy} onClick={onSend}>{busy ? tr("Enviando…", "Sending…") : tr("Tentar de novo", "Try again")}</button>
     </div>
   );
@@ -191,7 +192,7 @@ function Actions({ feira, k, v, onTx }: { feira: ReturnType<typeof useFeira>; k:
   async function withdraw() {
     if (!amount || !dstOwner) return;
     const r = await k.withdraw(v.sym, amount, dstOwner);
-    onTx(other ? `Enviado do cofre: ${fmt(amount, v.decimals)} ${v.sym}` : `Tirado do cofre: ${fmt(amount, v.decimals)} ${v.sym}`, r);
+    onTx(`${other ? tr("Enviado do cofre", "Sent from vault") : tr("Tirado do cofre", "Withdrawn from vault")}: ${fmt(amount, v.decimals)} ${v.sym}`, r);
     if (r.ok) { setInput(""); setStep("form"); setOther(false); setDstText(""); }
   }
   function primary() {
@@ -252,7 +253,7 @@ function Actions({ feira, k, v, onTx }: { feira: ReturnType<typeof useFeira>; k:
       <button type="button" className="btn primary big" disabled={!amount || !!err || busy} onClick={primary}>
         {busy ? (mode === "in" ? tr("Confirmando…", "Confirming…") : tr("Tirando…", "Withdrawing…")) : err ?? label}
       </button>
-      <p className="note">{mode === "in" ? tr("A carteira pede uma aprovação, como num envio comum.", "Your wallet asks for one approval, like a normal transfer.") : tr("Sem taxa e sem abrir a carteira: a Feira paga o envio.", "No fee and no wallet popup: Feira pays for the transaction.")}</p>
+      <p className="note">{mode === "in" ? tr("A carteira pede uma aprovação, como num envio comum.", "Your wallet asks for one approval, like a normal transfer.") : tr("Normalmente sem taxa e sem abrir a carteira: a Feira paga o envio. Se o servidor estiver fora, a carteira pede aprovação.", "Usually no fee and no wallet popup: Feira pays for the transaction. If the server is down, your wallet asks for approval.")}</p>
     </div>
   );
 }
@@ -265,7 +266,7 @@ function More({ cfg, k, v }: { cfg: FeiraConfig; k: Kofre; v: KofreView | null }
     <details className="k-details">
       <summary>{tr("Mais opções", "More options")}</summary>
       <div className="row gap flexwrap">
-        <button type="button" className="btn ghost sm" onClick={() => setShowWords((x) => !x)}>{showWords ? tr("Esconder as 24 palavras", "Hide the 24 words") : tr("Ver as 24 palavras", "Show the 24 words")}</button>
+        <button type="button" className="btn ghost sm" onClick={() => setShowWords((x) => !x)} title={tr("Confira se ninguém está vendo e se a tela não está sendo compartilhada.", "Make sure nobody is watching and your screen isn't being shared.")}>{showWords ? tr("Esconder as 24 palavras", "Hide the 24 words") : tr("Ver as 24 palavras", "Show the 24 words")}</button>
         {!confirmForget
           ? <button type="button" className="btn ghost sm" onClick={() => setConfirmForget(true)}>{tr("Tirar o cofre deste navegador", "Remove the vault from this browser")}</button>
           : <>
@@ -274,6 +275,7 @@ function More({ cfg, k, v }: { cfg: FeiraConfig; k: Kofre; v: KofreView | null }
               <button type="button" className="btn ghost sm" onClick={() => setConfirmForget(false)}>{tr("Cancelar", "Cancel")}</button>
             </>}
       </div>
+      {showWords && k.seed && <p className="note warn">{tr("Confira se ninguém está vendo e se a tela não está sendo compartilhada.", "Make sure nobody is watching and your screen isn't being shared.")}</p>}
       {showWords && k.seed && <ol className="words">{K.seedToWords(k.seed).map((w, i) => <li key={i}>{w}</li>)}</ol>}
       <dl className="kv small">
         {v && <><dt>{tr("Conta do cofre", "Vault account")}</dt><dd><a href={explorer(cfg, v.vaultAta.toBase58())} target="_blank" rel="noreferrer">{short(v.vaultAta.toBase58())}</a> · nº {v.head}</dd></>}
@@ -299,7 +301,7 @@ function HowItWorks() {
         <dl className="kv small">
           <dt>{tr("Assinatura", "Signature")}</dt><dd><Term tip={G.winternitz()}>Winternitz</Term> {tr("(w = 256) sobre SHA-256, 624 bytes", "(w = 256) over SHA-256, 624 bytes")}</dd>
           <dt>{tr("Contrato", "Program")}</dt><dd>{tr("Lean 4, 5,8 KB, ~310 mil CU por saque", "Lean 4, 5.8 KB, ~310k CU per withdrawal")}</dd>
-          <dt>{tr("Provado em Lean", "Proved in Lean")}</dt><dd>{tr("o checksum impede falsificar, o trabalho é limitado e o saque conserva o saldo", "the checksum prevents forgery, work is bounded and withdrawals conserve the balance")}</dd>
+          <dt>{tr("Provado em Lean", "Proved in Lean")}</dt><dd>{tr("no modelo matemático (não no código compilado): falsificar andando para a frente nas correntes exigiria inverter o SHA-256, o trabalho tem teto e valor + troco = saldo", "in the mathematical model (not the compiled code): forging by walking the chains forward would require inverting SHA-256, work is capped and amount + change = balance")}</dd>
           <dt>{tr("Segurança", "Security")}</dt><dd>{tr("192 bits; ~96 contra quântico (Grover). A quebra do Ed25519 (Shor) não afeta", "192 bits; ~96 against quantum (Grover). Breaking Ed25519 (Shor) doesn't affect it")}</dd>
         </dl>
         <p className="note">{tr("Protótipo na devnet, sem auditoria externa. Protege o que está dentro do cofre; o resto da carteira continua Ed25519.", "Devnet prototype, no external audit. It protects what's inside the vault; the rest of your wallet is still Ed25519.")}</p>
