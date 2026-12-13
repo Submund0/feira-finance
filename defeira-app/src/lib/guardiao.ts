@@ -9,6 +9,7 @@
 import { PublicKey, SystemProgram, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, TransactionInstruction } from "@solana/web3.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import * as K from "./kofre";
+import { findPda } from "./pda";
 
 export const LOADER_V3 = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
 export const GUARD = { STATE_SIZE: 96, IX_SIZE: 666, CU: 700_000 } as const;
@@ -33,8 +34,8 @@ const u64le = (n: bigint) => { const b = new Uint8Array(8); new DataView(b.buffe
 const u32le = (n: number) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; };
 
 export const guardPda = (programId: PublicKey, state: PublicKey) =>
-  PublicKey.findProgramAddressSync([Buffer.from("gard"), state.toBuffer()], programId);
-export const programDataOf = (program: PublicKey) => PublicKey.findProgramAddressSync([program.toBuffer()], LOADER_V3)[0];
+  findPda([Buffer.from("gard"), state.toBytes()], programId);
+export const programDataOf = (program: PublicKey) => findPda([program.toBytes()], LOADER_V3)[0];
 /** Raiz da chave nº `seq` do Guardião `state`. */
 export const guardRoot = (seed: Uint8Array, state: PublicKey, seq: number) => K.rootOf(seed, state, seq);
 

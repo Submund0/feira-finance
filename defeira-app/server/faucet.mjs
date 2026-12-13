@@ -13,7 +13,7 @@ import path from "node:path";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction,
-} from "@solana/spl-token";
+} from "./token.mjs";
 
 export const GRANT = { usdc: 100, brs: 500, sol: 0.02 };    // por pedido
 const BELOW = { usdc: 25, brs: 125, sol: 0.01 };             // só manda se o saldo estiver abaixo disso
@@ -95,7 +95,7 @@ export async function faucetHandler(req, res, env = process.env) {
     try { user = new PublicKey(String(address ?? "")); } catch { return reply(res, 400, { error: "Endereço de carteira inválido." }); }
     if (!PublicKey.isOnCurve(user.toBytes())) return reply(res, 400, { error: "Use o endereço de uma carteira normal." });
 
-    const faucet = Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64")));
+    const faucet = await Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64")));
     const conn = new Connection(rpc, "confirmed");
     const read = async (pk) => {
       const a = await conn.getAccountInfo(pk, "confirmed");
@@ -110,8 +110,8 @@ export async function faucetHandler(req, res, env = process.env) {
     lastByIp.set(ip, Date.now());
     const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
     const tx = new Transaction({ feePayer: faucet.publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
-    tx.sign(faucet);
-    const raw = tx.serialize();
+    await tx.sign(faucet);
+    const raw = await tx.serialize();
     const sig = await withTimeout(conn.sendRawTransaction(raw, { maxRetries: 3 }), 8_000, "RPC sem resposta");
     try { await confirmPolling(conn, raw, sig); }
     catch { return reply(res, 502, { error: "A transação do faucet não confirmou. Tente de novo em instantes.", sig }); }

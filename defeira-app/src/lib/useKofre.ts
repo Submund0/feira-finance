@@ -9,10 +9,11 @@
  * mostra se a chave atual já assinou algo.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useConnection, useWallet } from "@solana/wallet-adapter";
 import { ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
-import type { TransactionInstruction } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
+import { toJson } from "./json";
+import type { Blockhash, TransactionInstruction } from "@solana/web3.js";
+import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction } from "./token";
 import * as K from "./kofre";
 import type { FeiraConfig, Sym } from "./config";
 import type { useFeira, TxResult } from "./useFeira";
@@ -36,7 +37,7 @@ function readStore(key: string): Stored | null {
   try { const s = localStorage.getItem(key); return s ? (JSON.parse(s) as Stored) : null; } catch { return null; }
 }
 function writeStore(key: string, v: Stored | null) {
-  try { if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); } catch { /* sem armazenamento: segue só na memória */ }
+  try { if (v) localStorage.setItem(key, toJson(v)); else localStorage.removeItem(key); } catch { /* sem armazenamento: segue só na memória */ }
 }
 
 /** Erros do Kofre e da rede em português. */
@@ -133,7 +134,7 @@ export function useKofre(cfg: FeiraConfig, feira: ReturnType<typeof useFeira>) {
             amount: rec.amount.toString(), salt: rec.salt.toString(),
             iters: K.itersOf(K.digitsOf(K.messageDigest(programId!, v.root, mint, rec.vaultTok, rec.dst, rec.change, rec.amount, rec.salt))),
             data: Buffer.from(data).toString("base64"), keys: ixKeys.map((k) => k.toBase58()), nextPda: next.pda.toBase58(),
-            at: (tx.blockTime ?? 0) * 1000, sig: sigs[i].signature,
+            at: Number(tx.blockTime ?? 0) * 1000, sig: sigs[i].signature,
           },
         };
       }
@@ -237,7 +238,7 @@ export function useKofre(cfg: FeiraConfig, feira: ReturnType<typeof useFeira>) {
       const t0 = Date.now();
       while (Date.now() - t0 < 90_000) {
         const s = (await connection.getSignatureStatuses([sig])).value[0];
-        if (s?.err) return { ok: false, sig, error: explainKofre(JSON.stringify(s.err)) };
+        if (s?.err) return { ok: false, sig, error: explainKofre(toJson(s.err)) };
         if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) return { ok: true, sig };
         if ((await connection.getBlockHeight("confirmed")) > lastValidBlockHeight) return { ok: false, sig, error: explainKofre("expirou") };
         await sleep(1200);
@@ -322,8 +323,9 @@ export function useKofre(cfg: FeiraConfig, feira: ReturnType<typeof useFeira>) {
       if (!dst && pend.dstOwner) creates.push(createAssociatedTokenAccountIdempotentInstruction(owner, plan.dst, new PublicKey(pend.dstOwner), t.mint, t.program));
       const cu = ComputeBudgetProgram.setComputeUnitLimit({ units: K.KOFRE.CU });
       let ixs = [cu, ...creates, plan.ix];
-      const fits = (() => {
-        try { new Transaction({ feePayer: owner, recentBlockhash: PublicKey.default.toBase58() }).add(...ixs).serialize({ requireAllSignatures: false, verifySignatures: false }); return true; }
+      // web3.js 3: serialize() é assíncrono e recusa (rejeita) transação acima de 1232 bytes
+      const fits = await (async () => {
+        try { await new Transaction({ feePayer: owner, recentBlockhash: "11111111111111111111111111111111" as Blockhash }).add(...ixs).serialize({ requireAllSignatures: false, verifySignatures: false }); return true; }
         catch { return false; }
       })();
       if (!fits) {

@@ -13,8 +13,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
-  TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction,
-} from "@solana/spl-token";
+  TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createPda,
+} from "./token.mjs";
 
 export const KOFRE_IX_SIZE = 674;
 export const KOFRE_CU = 600_000;
@@ -47,7 +47,7 @@ export async function planRelay({ cfg, relayer, body, exists }) {
   if (!allowed.includes(mint.toBase58())) throw fail(400, "tx", "Este servidor só paga saques de tUSDC e tBRS.");
   // o PDA tem de sair da raiz e do bump da própria instrução, e o cofre e o troco são as ATAs dos PDAs
   let expectPda;
-  try { expectPda = PublicKey.createProgramAddressSync([Buffer.from("kofr"), data.subarray(2, 34), Buffer.from([data[1]])], programId); }
+  try { expectPda = createPda([Buffer.from("kofr"), data.subarray(2, 34), Buffer.from([data[1]])], programId); }
   catch { throw fail(400, "tx", "Raiz ou bump do cofre inválidos."); }
   if (!expectPda.equals(pda)) throw fail(400, "tx", "A conta do cofre não confere com a raiz.");
   if (!getAssociatedTokenAddressSync(mint, pda, true, tokenProgram).equals(vaultTok)) throw fail(400, "tx", "A conta do cofre não é a do app.");
@@ -80,7 +80,7 @@ export function explainRelay(logs = [], err = null) {
   if (/custom program error: 0x3$/m.test(l)) return "A assinatura não confere com este cofre.";
   if (/arithmetic overflow/i.test(l)) return "O cofre não tem saldo para esse valor (o saque talvez já tenha sido feito).";
   if (/insufficient funds/i.test(l)) return "Saldo insuficiente.";
-  return "A rede recusou o saque" + (err ? ` (${JSON.stringify(err).slice(0, 80)})` : "") + ".";
+  return "A rede recusou o saque" + (err ? ` (${JSON.stringify(err, (_k, x) => (typeof x === "bigint" ? Number(x) : x)).slice(0, 80)})` : "") + ".";
 }
 
 let cfgCache = null;
@@ -117,7 +117,7 @@ export async function kofreHandler(req, res, env = process.env) {
     if (Date.now() - hourStart > 3_600_000) { hourStart = Date.now(); hourCount = 0; }
     if (hourCount >= MAX_PER_HOUR) return reply(res, 429, { error: "O servidor atingiu o limite de saques desta hora.", kind: "server" });
 
-    const relayer = Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64")));
+    const relayer = await Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64")));
     const conn = new Connection(rpc, "confirmed");
     const body = await readBody(req);
     const exists = async (pk) => !!(await withTimeout(conn.getAccountInfo(pk, "confirmed"), 6_000, "RPC sem resposta"));
@@ -126,15 +126,15 @@ export async function kofreHandler(req, res, env = process.env) {
 
     const { blockhash, lastValidBlockHeight } = await withTimeout(conn.getLatestBlockhash("confirmed"), 6_000, "RPC sem resposta");
     const tx = new Transaction({ feePayer: relayer.publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
-    tx.sign(relayer);
+    await tx.sign(relayer);
     const sim = await withTimeout(conn.simulateTransaction(tx), 10_000, "RPC sem resposta");
     if (sim.value.err) return reply(res, 400, { error: explainRelay(sim.value.logs ?? [], sim.value.err), kind: "tx" });
     hourCount++;
-    const raw = tx.serialize();
+    const raw = await tx.serialize();
     const sig = await withTimeout(conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 3 }), 8_000, "RPC sem resposta");
     try { await confirmPolling(conn, raw, sig, 25_000); }
     catch { return reply(res, 502, { error: "O saque foi enviado mas não confirmou a tempo. O app confere sozinho.", kind: "server", sig }); }
-    return reply(res, 200, { ok: true, sig, cu: sim.value.unitsConsumed ?? null });
+    return reply(res, 200, { ok: true, sig, cu: sim.value.unitsConsumed == null ? null : Number(sim.value.unitsConsumed) });
   } catch (e) {
     console.error("kofre", e?.message ?? e);
     const msg = String(e?.message ?? e).replace(/https?:\/\/\S+/g, "[rpc]").replace(/api[-_]?key=\S+/gi, "api-key=[oculto]").slice(0, 200);

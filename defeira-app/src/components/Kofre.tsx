@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useWalletModal } from "@solana/wallet-adapter";
 import type { FeiraConfig } from "../lib/config";
 import type { useFeira, TxResult } from "../lib/useFeira";
 import { useKofre, KOFRE_SYMS } from "../lib/useKofre";

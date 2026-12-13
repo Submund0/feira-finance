@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
+import { useConnection } from "@solana/wallet-adapter";
 import type { PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
+import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction } from "./token";
 import * as S from "./spot";
 import * as nora from "./nora";
 import type { FeiraConfig, SpotAsset, Sym } from "./config";
 import { poolFor } from "./config";
 import { buildSwap, payWithUsdc, tokenAccount } from "./actions";
 import { loc, tr } from "./i18n";
+import { asBuf } from "./pda";
 
 export const assetAta = (a: SpotAsset, owner: PublicKey) => getAssociatedTokenAddressSync(a.keys.assetMint, owner, true, a.keys.tokenProgram);
 export const scaleOf = (a: SpotAsset) => 10n ** BigInt(a.decimals);
@@ -31,7 +32,7 @@ export function useSpot(cfg: FeiraConfig, owner: PublicKey | null, everyMs = 15_
       if (!alive.current) return;
       const step = owner ? 4 : 3;
       const b: Record<string, bigint> = {}, d: Record<string, DeskLive> = {};
-      const amt = (x: { data: Buffer } | null) => (x && x.data.length >= 72 ? x.data.readBigUInt64LE(64) : 0n);
+      const amt = (x: { data: Uint8Array } | null) => (x && x.data.length >= 72 ? asBuf(x.data).readBigUInt64LE(64) : 0n);
       assets.forEach((a, i) => {
         const desk = infos[i * step];
         const st = desk ? S.decodeDesk(desk.data) : null;

@@ -1,5 +1,5 @@
 /**
- * Ponte entre o LiteSVM 1.x (que usa @solana/kit e carrega sBPF v3) e o @solana/web3.js v1
+ * Ponte entre o LiteSVM 1.x (que usa @solana/kit e carrega sBPF v3) e o @solana/web3.js v3
  * que o cliente usa. Mantém a mesma "cara" da API antiga: PublicKey, Buffer e Transaction
  * do web3.js entram, e as transações são convertidas para o formato do kit pelos bytes.
  */
@@ -43,16 +43,16 @@ export class LiteSVM {
     this.setAccount(NATIVE, { data: d, owner: new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), lamports: this.minimumBalanceForRentExemption(82n) });
   }
   /** Simula sem gravar; devolve as contas pedidas como ficariam depois (ou null se falhar). */
-  simulate(tx: Transaction, read: PublicKey[]): (Uint8Array | null)[] | null {
-    const bytes = tx.serialize({ requireAllSignatures: true, verifySignatures: false });
+  async simulate(tx: Transaction, read: PublicKey[]): Promise<(Uint8Array | null)[] | null> {
+    const bytes = await tx.serialize({ requireAllSignatures: true, verifySignatures: false });
     const r = this.inner.simulateTransaction(decoder.decode(bytes) as any);
     if (r instanceof FailedTransactionMetadata) return null;
     const post = r.postAccounts();
     return read.map((pk) => { const a = post.find((x: any) => x.address === pk.toBase58()); return a ? (a as any).data : null; });
   }
   /** Recebe uma Transaction do web3.js já assinada. */
-  sendTransaction(tx: Transaction): TransactionMetadata | FailedTransactionMetadata {
-    const bytes = tx.serialize({ requireAllSignatures: true, verifySignatures: false });
+  async sendTransaction(tx: Transaction): Promise<TransactionMetadata | FailedTransactionMetadata> {
+    const bytes = await tx.serialize({ requireAllSignatures: true, verifySignatures: false });
     return this.inner.sendTransaction(decoder.decode(bytes) as any);
   }
 }

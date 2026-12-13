@@ -9,7 +9,7 @@ import { AccountMeta, ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, T
 import {
   TOKEN_PROGRAM_ID, MINT_SIZE, createInitializeMint2Instruction, createMintToInstruction,
   getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction,
-} from "@solana/spl-token";
+} from "../src/lib/token";
 import * as fs from "fs";
 import * as path from "path";
 import * as K from "../src/lib/kofre";
@@ -23,23 +23,23 @@ let passed = 0;
 const ok = (c: boolean, m: string) => { if (!c) { console.error("  [FALHOU] " + m); process.exit(1); } passed++; console.log("  [OK] " + m); };
 
 const svm = new LiteSVM();
-const admin = Keypair.generate(), user = Keypair.generate(), relayer = Keypair.generate(), thief = Keypair.generate();
+const admin = (await Keypair.generate()), user = (await Keypair.generate()), relayer = (await Keypair.generate()), thief = (await Keypair.generate());
 for (const k of [admin, user, relayer, thief]) svm.airdrop(k.publicKey, 50_000_000_000n);
 const rent = (n: number) => Number(svm.minimumBalanceForRentExemption(BigInt(n)));
 const bal = (ta: PublicKey) => { const a = svm.getAccount(ta); return a ? Buffer.from(a.data).readBigUInt64LE(64) : 0n; };
 const exists = (pk: PublicKey) => !!svm.getAccount(pk);
 
-function send(ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) {
+async function send(ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) {
   svm.expireBlockhash();
   const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: svm.latestBlockhash() }).add(...ixs);
-  tx.sign(payer, ...signers.filter((s) => !s.publicKey.equals(payer.publicKey)));
-  const size = tx.serialize({ requireAllSignatures: true, verifySignatures: false }).length;
-  const r = svm.sendTransaction(tx);
+  await tx.sign(payer, ...signers.filter((s) => !s.publicKey.equals(payer.publicKey)));
+  const size = (await tx.serialize({ requireAllSignatures: true, verifySignatures: false })).length;
+  const r = await svm.sendTransaction(tx);
   if (r instanceof FailedTransactionMetadata) return { ok: false, err: errText(r.err()), logs: r.meta().logs(), cu: Number(r.meta().computeUnitsConsumed()), size };
   return { ok: true, cu: Number(r.computeUnitsConsumed()), size, logs: r.logs() };
 }
-const must = (ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) => {
-  const r = send(ixs, signers, payer);
+const must = async (ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) => {
+  const r = await send(ixs, signers, payer);
   if (!r.ok) { console.error((r as any).err, (r as any).logs?.slice(-8)); throw new Error("tx falhou"); }
   return r;
 };
@@ -60,23 +60,23 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
 };
 
 (async () => {
-  const kofreId = Keypair.generate().publicKey;
+  const kofreId = (await Keypair.generate()).publicKey;
   svm.addProgram(kofreId, fs.readFileSync(path.join(SO_DIR, "nora_kofre.so")));
-  const mkMint = (dec: number) => {
-    const m = Keypair.generate();
-    must([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: m.publicKey, lamports: rent(MINT_SIZE), space: MINT_SIZE, programId: TOKEN_PROGRAM_ID }),
+  const mkMint = async (dec: number) => {
+    const m = (await Keypair.generate());
+    await must([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: m.publicKey, lamports: rent(MINT_SIZE), space: MINT_SIZE, programId: TOKEN_PROGRAM_ID }),
       createInitializeMint2Instruction(m.publicKey, dec, admin.publicKey, null, TOKEN_PROGRAM_ID)], [m], admin);
     return m.publicKey;
   };
-  const ata = (mint: PublicKey, owner: PublicKey, amt = 0n) => {
+  const ata = async (mint: PublicKey, owner: PublicKey, amt = 0n) => {
     const a = getAssociatedTokenAddressSync(mint, owner, true, TOKEN_PROGRAM_ID);
     const ixs = [createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, a, owner, mint, TOKEN_PROGRAM_ID)];
     if (amt) ixs.push(createMintToInstruction(mint, a, admin.publicKey, amt, [], TOKEN_PROGRAM_ID));
-    must(ixs, [], admin); return a;
+    await must(ixs, [], admin); return a;
   };
-  const usdc = mkMint(6), brs = mkMint(6);
-  const userUsdc = ata(usdc, user.publicKey, 1_000n * U), userBrs = ata(brs, user.publicKey, 1_000n * U);
-  const thiefUsdc = ata(usdc, thief.publicKey);
+  const usdc = await mkMint(6), brs = await mkMint(6);
+  const userUsdc = await ata(usdc, user.publicKey, 1_000n * U), userBrs = await ata(brs, user.publicKey, 1_000n * U);
+  const thiefUsdc = await ata(usdc, thief.publicKey);
   const seed = K.newSeed();
   const V = (mint: PublicKey, n: number, s = seed) => K.vaultOf(kofreId, s, mint, n, TOKEN_PROGRAM_ID);
   const deposit = (mint: PublicKey, n: number, amt: bigint, s = seed) =>
@@ -118,7 +118,7 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
 
   console.log("\n== Depósito e saque parcial ==");
   const v0 = V(usdc, 0), v1 = V(usdc, 1), v2 = V(usdc, 2), v3 = V(usdc, 3);
-  deposit(usdc, 0, 100n * U);
+  await deposit(usdc, 0, 100n * U);
   ok(bal(v0.ata) === 100n * U && bal(userUsdc) === 900n * U, "Depósito: 100 USDC na conta de token do PDA ['kofr', raiz nº0] (um envio comum de token)");
 
   const p0 = plan(usdc, 0, 30n * U, userUsdc);
@@ -127,7 +127,7 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
     const rec = K.recoverPlan({ programId: kofreId, seed, mint: usdc, index: 0, data: p0.ix.data, keys: p0.ix.keys.map((k) => k.pubkey) });
     ok(!!rec && rec.genuine && rec.amount === 30n * U && rec.dst.equals(userUsdc) && rec.change.equals(v1.ata), "Recuperar o plano a partir dos bytes enviados: é desta semente, 30 USDC para o usuário, troco para o cofre nº1");
   }
-  const r0 = withdraw(p0, relayer);
+  const r0 = await withdraw(p0, relayer);
   if (!r0.ok) console.error((r0 as any).err, (r0 as any).logs?.slice(-10));
   cus.push(r0.cu);
   ok(r0.ok && bal(userUsdc) === 930n * U && bal(v0.ata) === 0n && bal(v1.ata) === 70n * U,
@@ -135,41 +135,41 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
 
   console.log("\n== Ataques ==");
   {
-    const r = withdraw(p0, thief);
+    const r = await withdraw(p0, thief);
     ok(!r.ok && bal(v1.ata) === 70n * U && bal(userUsdc) === 930n * U && why(r) === "cofre sem saldo para esse valor", `Réplica do mesmo saque: falha e nada mexe (${why(r)})`);
   }
   const p1 = plan(usdc, 1, 20n * U, userUsdc);
   const intact = () => bal(v1.ata) === 70n * U && bal(thiefUsdc) === 0n && bal(userUsdc) === 930n * U;
   {
-    const r = withdraw(p1, thief, tamper(p1, { data: (d) => { d[50 + 300] ^= 1; } }));
+    const r = await withdraw(p1, thief, tamper(p1, { data: (d) => { d[50 + 300] ^= 1; } }));
     ok(!r.ok && intact() && why(r) === "raiz não bate", `Assinatura com 1 bit trocado: recusada (${why(r)})`);
   }
   {
     let amt = 70n * U;
     while (K.itersOf(K.digitsOf(K.messageDigest(kofreId, v1.root, usdc, v1.ata, userUsdc, v2.ata, amt, p1.salt))) > K.KOFRE.MAX_ITERS) amt++;
-    const r = withdraw(p1, thief, tamper(p1, { data: (d) => d.writeBigUInt64LE(amt, 34) }));
+    const r = await withdraw(p1, thief, tamper(p1, { data: (d) => d.writeBigUInt64LE(amt, 34) }));
     ok(!r.ok && intact() && why(r) === "raiz não bate", `Mesma assinatura com o valor trocado (20 → ${Number(amt) / 1e6}): recusada (${why(r)})`);
   }
   {
     let s2 = p1.salt + 1n;
     while (K.itersOf(K.digitsOf(K.messageDigest(kofreId, v1.root, usdc, v1.ata, userUsdc, v2.ata, p1.amount, s2))) > K.KOFRE.MAX_ITERS) s2++;
-    const r = withdraw(p1, thief, tamper(p1, { data: (d) => d.writeBigUInt64LE(s2, 42) }));
+    const r = await withdraw(p1, thief, tamper(p1, { data: (d) => d.writeBigUInt64LE(s2, 42) }));
     ok(!r.ok && intact() && why(r) === "raiz não bate", `Mesma assinatura com outro sal: recusada (${why(r)})`);
   }
   {
     const salt = grind(v1.root, v1.ata, thiefUsdc, v2.ata, p1.amount);
-    const r = withdraw(p1, thief, tamper(p1, { keys: (k) => { k[3].pubkey = thiefUsdc; }, data: (d) => d.writeBigUInt64LE(salt, 42) }));
+    const r = await withdraw(p1, thief, tamper(p1, { keys: (k) => { k[3].pubkey = thiefUsdc; }, data: (d) => d.writeBigUInt64LE(salt, 42) }));
     ok(!r.ok && intact() && why(r) === "raiz não bate", `Front-run trocando o destino pela conta do ladrão: recusado (${why(r)})`);
   }
   {
     const salt = grind(v1.root, v1.ata, userUsdc, thiefUsdc, p1.amount);
-    const r = withdraw(p1, thief, tamper(p1, { keys: (k) => { k[4].pubkey = thiefUsdc; }, data: (d) => d.writeBigUInt64LE(salt, 42) }));
+    const r = await withdraw(p1, thief, tamper(p1, { keys: (k) => { k[4].pubkey = thiefUsdc; }, data: (d) => d.writeBigUInt64LE(salt, 42) }));
     ok(!r.ok && intact() && why(r) === "raiz não bate", `Front-run trocando o troco pela conta do ladrão: recusado (${why(r)})`);
   }
   {
     const digits = K.digitsOf(K.messageDigest(kofreId, v1.root, usdc, v1.ata, userUsdc, v2.ata, p1.amount, p1.salt));
     const other = K.signDigits(seed, usdc, 9, digits); // mesma semente, chave nº9
-    const r = withdraw(p1, thief, tamper(p1, { data: (d) => d.set(other, 50) }));
+    const r = await withdraw(p1, thief, tamper(p1, { data: (d) => d.set(other, 50) }));
     ok(!r.ok && intact() && why(r) === "raiz não bate", `Assinatura certa da mensagem, mas feita pela chave nº9 (outro cofre da mesma semente): recusada (${why(r)})`);
   }
   {
@@ -177,7 +177,7 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
     const salt = grind(v1.root, v1.ata, thiefUsdc, v2.ata, 70n * U);
     const digits = K.digitsOf(K.messageDigest(kofreId, v1.root, usdc, v1.ata, thiefUsdc, v2.ata, 70n * U, salt));
     const sig = K.signDigits(fake, usdc, 1, digits);
-    const r = withdraw(p1, thief, tamper(p1, { data: (d) => { d.writeBigUInt64LE(70n * U, 34); d.writeBigUInt64LE(salt, 42); d.set(sig, 50); }, keys: (k) => { k[3].pubkey = thiefUsdc; } }));
+    const r = await withdraw(p1, thief, tamper(p1, { data: (d) => { d.writeBigUInt64LE(70n * U, 34); d.writeBigUInt64LE(salt, 42); d.set(sig, 50); }, keys: (k) => { k[3].pubkey = thiefUsdc; } }));
     ok(!r.ok && intact() && why(r) === "raiz não bate", `Ladrão assina com a própria semente fingindo a raiz do cofre nº1: recusado (${why(r)})`);
   }
   {
@@ -192,23 +192,23 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
       { pubkey: fv.pda, isSigner: false, isWritable: false }, { pubkey: usdc, isSigner: false, isWritable: false },
       { pubkey: v1.ata, isSigner: false, isWritable: true }, { pubkey: thiefUsdc, isSigner: false, isWritable: true },
       { pubkey: fv1.ata, isSigner: false, isWritable: true }, { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false } ] });
-    const r = bare(ix);
+    const r = await bare(ix);
     ok(!r.ok && intact() && why(r) === "o token recusou: dono errado", `Assinatura válida do cofre do ladrão apontando para a conta do cofre nº1: passa no hash, mas o token recusa (${why(r)})`);
   }
   {
     const other = [255, 254, 253, 252].find((b) => b !== p1.ix.data[1])!;
-    const r = withdraw(p1, thief, tamper(p1, { data: (d) => { d[1] = other; } }));
+    const r = await withdraw(p1, thief, tamper(p1, { data: (d) => { d[1] = other; } }));
     ok(!r.ok && intact() && why(r) !== "SEM CU", `Bump trocado: recusado (${why(r)})`);
   }
   {
-    deposit(brs, 0, 50n * U);
+    await deposit(brs, 0, 50n * U);
     const vb0 = V(brs, 0), vb1 = V(brs, 1);
     const salt = grind(v1.root, vb0.ata, userBrs, vb1.ata, p1.amount, brs);
-    const r = bare(tamper(p1, { keys: (k) => { k[1].pubkey = brs; k[2].pubkey = vb0.ata; k[3].pubkey = userBrs; k[4].pubkey = vb1.ata; }, data: (d) => d.writeBigUInt64LE(salt, 42) }));
+    const r = await bare(tamper(p1, { keys: (k) => { k[1].pubkey = brs; k[2].pubkey = vb0.ata; k[3].pubkey = userBrs; k[4].pubkey = vb1.ata; }, data: (d) => d.writeBigUInt64LE(salt, 42) }));
     ok(!r.ok && intact() && bal(vb0.ata) === 50n * U && why(r) === "raiz não bate", `Assinatura do cofre de USDC usada no cofre de BRS: recusada (${why(r)})`);
   }
   {
-    const r = bare(tamper(p1, { keys: (k) => { k[4].pubkey = k[3].pubkey; } }));
+    const r = await bare(tamper(p1, { keys: (k) => { k[4].pubkey = k[3].pubkey; } }));
     ok(!r.ok && intact() && why(r) === "contas repetidas", `Destino e troco na mesma conta: recusado (${why(r)})`);
   }
 
@@ -220,7 +220,7 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
     const same = Buffer.from(p1r.ix.data).equals(Buffer.from(p1.ix.data)) && p1r.nextPda.equals(p1.nextPda) && p1r.change.equals(p1.change)
       && p1r.ix.keys.every((k, i) => k.pubkey.equals(p1.ix.keys[i].pubkey) && k.isWritable === p1.ix.keys[i].isWritable && k.isSigner === p1.ix.keys[i].isSigner);
     ok(same && saved.dstOwner === user.publicKey.toBase58(), "Plano salvo como texto e lido de volta: mesmos bytes, mesmas contas, mesmo troco (é o que o botão \"Enviar de novo\" usa)");
-    const r = withdraw(p1r, user);
+    const r = await withdraw(p1r, user);
     if (!r.ok) console.error((r as any).err, (r as any).logs?.slice(-10));
     cus.push(r.cu);
     ok(r.ok && bal(userUsdc) === 950n * U && bal(v1.ata) === 0n && bal(v2.ata) === 50n * U,
@@ -229,18 +229,18 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
   {
     // Alguém deposita 1 centavo no cofre nº2 antes do saque "tudo": o troco vai para o cofre nº3
     const p2 = plan(usdc, 2, 50n * U, userUsdc);
-    must([createMintToInstruction(usdc, v2.ata, admin.publicKey, 10_000n, [], TOKEN_PROGRAM_ID)], [], admin);
-    const r = withdraw(p2, relayer);
+    await must([createMintToInstruction(usdc, v2.ata, admin.publicKey, 10_000n, [], TOKEN_PROGRAM_ID)], [], admin);
+    const r = await withdraw(p2, relayer);
     cus.push(r.cu);
     ok(r.ok && bal(userUsdc) === 1000n * U && bal(v2.ata) === 0n && bal(v3.ata) === 10_000n,
       "Saque de tudo com 1 centavo depositado por terceiro no meio do caminho: 50 → usuário, o centavo vai ao cofre nº3 (a conta do troco é criada no mesmo envio)");
   }
   {
     // Saque com destino novo (conta criada no mesmo envio) e sem troco
-    const friend = Keypair.generate().publicKey;
+    const friend = (await Keypair.generate()).publicKey;
     const friendUsdc = getAssociatedTokenAddressSync(usdc, friend, true, TOKEN_PROGRAM_ID);
     const p3 = plan(usdc, 3, 10_000n, friendUsdc);
-    const r = send(K.withdrawIxs(p3, user.publicKey, TOKEN_PROGRAM_ID, friend), [], user);
+    const r = await send(K.withdrawIxs(p3, user.publicKey, TOKEN_PROGRAM_ID, friend), [], user);
     cus.push(r.cu);
     ok(r.ok && bal(friendUsdc) === 10_000n && bal(v3.ata) === 0n && r.size <= 1232,
       `Saque para uma carteira nova (cria a conta dela no mesmo envio): ${r.size} de 1232 bytes`);
@@ -249,10 +249,10 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
   console.log("\n== Teto de trabalho e custo ==");
   {
     const s2 = K.newSeed();
-    deposit(usdc, 0, 10n * U, s2);
+    await deposit(usdc, 0, 10n * U, s2);
     let salt = 0n, pl = plan(usdc, 0, 1n * U, userUsdc, { seed: s2, salt, maxIters: 1e9 });
     while (pl.iters <= K.KOFRE.MAX_ITERS) { salt++; pl = plan(usdc, 0, 1n * U, userUsdc, { seed: s2, salt, maxIters: 1e9 }); }
-    const r = withdraw(pl, user);
+    const r = await withdraw(pl, user);
     ok(!r.ok && bal(V(usdc, 0, s2).ata) === 10n * U && why(r) === "acima do teto de passos", `Assinatura válida mas com ${pl.iters} passos de hash (acima de ${K.KOFRE.MAX_ITERS}): recusada antes de gastar o hash (${r.cu.toLocaleString("pt-BR")} CU)`);
   }
   {
@@ -266,10 +266,10 @@ const why = (r: { ok: boolean; logs?: string[] }) => {
   }
   {
     const s3 = K.newSeed();
-    deposit(usdc, 0, 10n * U, s3);
+    await deposit(usdc, 0, 10n * U, s3);
     let pl = plan(usdc, 0, 1n * U, userUsdc, { seed: s3 });
     while (pl.iters !== 2805) pl = plan(usdc, 0, 1n * U, userUsdc, { seed: s3 });
-    const r = withdraw(pl, user);
+    const r = await withdraw(pl, user);
     if (!r.ok) console.error((r as any).err, (r as any).logs?.slice(-10));
     cus.push(r.cu);
     const prog = Number(((r.logs ?? []).find((x) => x.includes(kofreId.toBase58()) && /consumed/.test(x)) ?? "").match(/consumed (\d+)/)?.[1] ?? 0);

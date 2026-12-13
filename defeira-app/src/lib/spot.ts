@@ -3,6 +3,7 @@
  * (ações e moedas de teste) pelo preço do oráculo, lido da conta de mercado do long/short.
  */
 import { Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
+import { findPda, asBuf } from "./pda";
 
 export const DESK_SIZE = 296;
 const u8 = (v: number) => Buffer.from([v]);
@@ -14,7 +15,7 @@ const key = (d: Buffer, o: number) => new PublicKey(d.subarray(o, o + 32));
 type Rent = (n: number) => Promise<number> | number;
 
 export function spotPda(programId: PublicKey, desk: PublicKey): [PublicKey, number] {
-  return PublicKey.findProgramAddressSync([Buffer.from("spot"), desk.toBuffer()], programId);
+  return findPda([Buffer.from("spot"), desk.toBytes()], programId);
 }
 
 export interface DeskKeys {
@@ -27,7 +28,8 @@ export interface DeskState {
   usdcMint: PublicKey; assetMint: PublicKey; usdcVault: PublicKey; assetVault: PublicKey; pdaAuth: PublicKey;
   market: PublicKey; maxPriceAge: bigint; scale: bigint; volume: bigint; trades: bigint;
 }
-export function decodeDesk(d: Buffer): DeskState {
+export function decodeDesk(raw: Uint8Array): DeskState {
+  const d = asBuf(raw);
   if (d.length !== DESK_SIZE || d[0] !== 1) throw new Error("não é um balcão de swap");
   return {
     bump: d[1], assetDecimals: d[2], paused: d[3] === 1, feeBps: d.readUInt16LE(4), admin: key(d, 8),
@@ -59,9 +61,9 @@ export async function buildInitDesk(p: {
   programId: PublicKey; admin: PublicKey; usdcMint: PublicKey; assetMint: PublicKey; market: PublicKey; tokenProgram: PublicKey;
   rent: Rent; feeBps?: number; maxPriceAge?: number;
 }) {
-  const desk = Keypair.generate(), usdcVault = Keypair.generate(), assetVault = Keypair.generate();
+  const desk = await Keypair.generate(), usdcVault = await Keypair.generate(), assetVault = await Keypair.generate();
   const [pdaAuth, bump] = spotPda(p.programId, desk.publicKey);
-  const { createInitializeAccount3Instruction } = await import("@solana/spl-token");
+  const { createInitializeAccount3Instruction } = await import("./token");
   const tokRent = await p.rent(165);
   const tokAcc = (kp: Keypair, mint: PublicKey) => [
     SystemProgram.createAccount({ fromPubkey: p.admin, newAccountPubkey: kp.publicKey, lamports: tokRent, space: 165, programId: p.tokenProgram }),

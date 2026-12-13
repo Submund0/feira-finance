@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { withTimeout, confirmPolling, sanitize } from "./oracle.mjs";
+import { asBuf } from "./token.mjs";
 
 const MARKET_SIZE = 216, ROUND_SIZE = 128;
 export const RESERVE_LAMPORTS = 50_000_000; // 0,05 SOL ficam sempre para o oráculo de preços
@@ -24,21 +25,21 @@ function loadPulse() {
   return cfgCache.pulse;
 }
 
-function ctx(env) {
+async function ctx(env) {
   const secret = env.ORACLE_SECRET_KEY;
   const rpc = env.RPC_URL || env.VITE_RPC_URL;
   if (!secret || !rpc) throw Object.assign(new Error("Pulse sem keeper neste servidor (falta ORACLE_SECRET_KEY ou RPC_URL)."), { status: 503 });
   if (/mainnet/i.test(rpc)) throw Object.assign(new Error("Pulse de teste não roda na mainnet."), { status: 403 });
-  return { payer: Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64"))), conn: new Connection(rpc, "confirmed"), p: loadPulse() };
+  return { payer: await Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64"))), conn: new Connection(rpc, "confirmed"), p: loadPulse() };
 }
 
 /* ---------- Leitura das contas (mesmos layouts de src/lib/pulse.ts) ---------- */
-export const decodeMarket = (d) => ({
+export const decodeMarket = (raw, d = asBuf(raw)) => ({
   duration: d.readBigUInt64LE(168), maxDelay: d.readBigUInt64LE(176), nextOpen: d.readBigUInt64LE(192),
   roundCount: d.readBigUInt64LE(200), paused: d[208] === 1,
 });
-export const decodeRound = (d) => ({ status: d[1], id: d.readBigUInt64LE(40), lockTime: d.readBigUInt64LE(56), closeTime: d.readBigUInt64LE(64), expo: d.readInt32LE(88) });
-export const readPyth = (d) => ({ expo: d.readInt32LE(89), publishTime: d.readBigInt64LE(93) });
+export const decodeRound = (raw, d = asBuf(raw)) => ({ status: d[1], id: d.readBigUInt64LE(40), lockTime: d.readBigUInt64LE(56), closeTime: d.readBigUInt64LE(64), expo: d.readInt32LE(88) });
+export const readPyth = (raw, d = asBuf(raw)) => ({ expo: d.readInt32LE(89), publishTime: d.readBigInt64LE(93) });
 
 /**
  * O que fazer agora (função pura, testada): mesma regra do keeper de terminal (scripts/pulse.ts).
@@ -75,15 +76,15 @@ export function pulseIx(p, kind, round, payer) {
 async function sendTx(conn, payer, ixs, signers = []) {
   const { blockhash, lastValidBlockHeight } = await withTimeout(conn.getLatestBlockhash("confirmed"), 6_000, "RPC sem resposta");
   const tx = new Transaction({ feePayer: payer.publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
-  tx.sign(payer, ...signers);
-  const raw = tx.serialize();
+  await tx.sign(payer, ...signers);
+  const raw = await tx.serialize();
   const sig = await withTimeout(conn.sendRawTransaction(raw, { maxRetries: 2 }), 8_000, "RPC sem resposta");
   await confirmPolling(conn, raw, sig, 15_000);
   return sig;
 }
 
 async function tickNow(env) {
-  const { payer, conn, p } = ctx(env);
+  const { payer, conn, p } = await ctx(env);
   const market = new PublicKey(p.market), price = new PublicKey(p.price), program = new PublicKey(p.program);
   const [mInfo, pyInfo] = await withTimeout(conn.getMultipleAccountsInfo([market, price], "confirmed"), 8_000, "RPC sem resposta");
   if (!mInfo || mInfo.data.length !== MARKET_SIZE) throw new Error("mercado Pulse não encontrado");
@@ -105,7 +106,7 @@ async function tickNow(env) {
     const bal = await withTimeout(conn.getBalance(payer.publicKey, "confirmed"), 5_000, "RPC sem resposta");
     const rent = await conn.getMinimumBalanceForRentExemption(ROUND_SIZE);
     if (bal - rent > RESERVE_LAMPORTS) {
-      const round = Keypair.generate();
+      const round = await Keypair.generate();
       try {
         await sendTx(conn, payer, [
           SystemProgram.createAccount({ fromPubkey: payer.publicKey, newAccountPubkey: round.publicKey, lamports: rent, space: ROUND_SIZE, programId: program }),

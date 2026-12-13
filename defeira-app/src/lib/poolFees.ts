@@ -10,7 +10,7 @@
  * A entrada vem do histórico da sua conta de LP na rede (depósitos e retiradas), sem nada salvo no navegador.
  */
 import { PublicKey, type Connection, type ParsedTransactionWithMeta } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "./token";
 import type { PoolState } from "./nora";
 
 export interface LpEvent { lp: bigint; a: bigint; b: bigint }

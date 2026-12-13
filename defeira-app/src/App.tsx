@@ -1,8 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
-import { WalletModalProvider, WalletMultiButton, useWalletModal } from "@solana/wallet-adapter-react-ui";
-import "./wallet-adapter.css";
+import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter";
+import { WalletModalProvider, WalletMultiButton, useWalletModal } from "@solana/wallet-adapter";
+import "@solana/wallet-adapter/styles.css";
 import { loadConfig } from "./lib/config";
 import type { FeiraConfig, Sym } from "./lib/config";
 import { useFeira } from "./lib/useFeira";
@@ -49,7 +49,7 @@ export default function App() {
       // Pelo /api/rpc não há websocket: as confirmações de transação escutam o websocket público da devnet
       wsEndpoint: /\/api\/rpc$/.test(cfg.rpc) ? "wss://api.devnet.solana.com" : undefined,
     }}>
-      <WalletProvider wallets={[]} autoConnect>
+      <WalletProvider chain={cfg.cluster === "mainnet-beta" ? "solana:mainnet" : "solana:devnet"} autoConnect>
         <WalletModalProvider>
           <Feira key={lang} cfg={cfg} />
         </WalletModalProvider>

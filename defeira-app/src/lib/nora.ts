@@ -1,7 +1,7 @@
 /**
  * Cliente TypeScript dos programas nora-defi (pool USDC/BRS + stake).
  *
- * Funciona com @solana/web3.js v1 e @solana/spl-token. Ele não depende de Connection:
+ * Funciona com @solana/web3.js v3 (instruções de token em ./token). Ele não depende de Connection:
  * os builders devolvem instruções e signers, e quem chama envia pela rede (devnet/mainnet)
  * ou por LiteSVM (testes). Cópia de nora-defi/client/src/nora.ts. O layout de contas e dados espelha NoraDefi/Pool.lean e
  * NoraDefi/Stake.lean.
@@ -14,9 +14,9 @@ import {
   MINT_SIZE,
   createInitializeMint2Instruction,
   createInitializeAccount3Instruction,
-  unpackMint,
-  getAccountLenForMint,
-} from "@solana/spl-token";
+  tokenAccountLenForMint,
+} from "./token";
+import { findPda, asBuf } from "./pda";
 
 // ───────────────────────────── constantes ─────────────────────────────
 
@@ -41,22 +41,23 @@ const w = (pubkey: PublicKey, isSigner = false) => ({ pubkey, isSigner, isWritab
 const r = (pubkey: PublicKey, isSigner = false) => ({ pubkey, isSigner, isWritable: false });
 
 /** Dono (programa de token) de um mint, a partir do AccountInfo dele. */
-export function tokenProgramOf(mintInfo: AccountInfo<Buffer>): PublicKey {
+export function tokenProgramOf(mintInfo: AccountInfo<Uint8Array>): PublicKey {
   if (mintInfo.owner.equals(TOKEN_PROGRAM_ID)) return TOKEN_PROGRAM_ID;
   if (mintInfo.owner.equals(TOKEN_2022_PROGRAM_ID)) return TOKEN_2022_PROGRAM_ID;
   throw new Error(`conta ${mintInfo.owner.toBase58()} não é um mint SPL`);
 }
 
 /** Tamanho correto de uma token account para este mint (Token-2022 com extensões precisa de mais espaço). */
-export function tokenAccountSpace(mint: PublicKey, mintInfo: AccountInfo<Buffer>): number {
+export function tokenAccountSpace(mint: PublicKey, mintInfo: AccountInfo<Uint8Array>): number {
   const prog = tokenProgramOf(mintInfo);
-  return getAccountLenForMint(unpackMint(mint, mintInfo, prog));
+  void mint; void prog;
+  return tokenAccountLenForMint(mintInfo);
 }
 
 // ═══════════════════════════════ POOL ═══════════════════════════════
 
 export function poolPda(programId: PublicKey, pool: PublicKey): [PublicKey, number] {
-  return PublicKey.findProgramAddressSync([Buffer.from("pool"), pool.toBuffer()], programId);
+  return findPda([Buffer.from("pool"), pool.toBytes()], programId);
 }
 
 export interface PoolState {
@@ -74,7 +75,8 @@ export interface PoolState {
   pdaAuth: PublicKey;
 }
 
-export function decodePool(data: Buffer): PoolState {
+export function decodePool(raw: Uint8Array): PoolState {
+  const data = asBuf(raw);
   if (data.length !== POOL_SIZE) throw new Error("conta não é uma pool nora");
   return {
     initialized: data[0] === 1,
@@ -114,17 +116,17 @@ export interface PoolKeys {
 export async function buildCreatePool(params: {
   programId: PublicKey;
   payer: PublicKey;
-  mintA: PublicKey; mintAInfo: AccountInfo<Buffer>;
-  mintB: PublicKey; mintBInfo: AccountInfo<Buffer>;
+  mintA: PublicKey; mintAInfo: AccountInfo<Uint8Array>;
+  mintB: PublicKey; mintBInfo: AccountInfo<Uint8Array>;
   feeBps: number;
   lpDecimals?: number;
   rent: RentFn;
 }): Promise<{ instructions: TransactionInstruction[]; signers: Keypair[]; keys: PoolKeys }> {
   const { programId, payer, mintA, mintB, feeBps, rent } = params;
-  const poolKp = Keypair.generate();
-  const vaultAKp = Keypair.generate();
-  const vaultBKp = Keypair.generate();
-  const lpKp = Keypair.generate();
+  const poolKp = await Keypair.generate();
+  const vaultAKp = await Keypair.generate();
+  const vaultBKp = await Keypair.generate();
+  const lpKp = await Keypair.generate();
   const [pdaAuth, bump] = poolPda(programId, poolKp.publicKey);
   const tokA = tokenProgramOf(params.mintAInfo);
   const tokB = tokenProgramOf(params.mintBInfo);
@@ -253,7 +255,7 @@ export function spotPrice(s: PoolState): number {
 // ═══════════════════════════════ STAKE ═══════════════════════════════
 
 export function stakePda(programId: PublicKey, pool: PublicKey): [PublicKey, number] {
-  return PublicKey.findProgramAddressSync([Buffer.from("stak"), pool.toBuffer()], programId);
+  return findPda([Buffer.from("stak"), pool.toBytes()], programId);
 }
 
 export interface StakePoolState {
@@ -276,7 +278,8 @@ export interface StakePoolState {
   minStake: bigint;
 }
 
-export function decodeStakePool(d: Buffer): StakePoolState {
+export function decodeStakePool(raw: Uint8Array): StakePoolState {
+  const d = asBuf(raw);
   if (d.length !== STAKE_POOL_SIZE) throw new Error("conta não é uma stake pool nora");
   return {
     initialized: d[0] === 1, bump: d[1], decimals: d[2],
@@ -289,7 +292,8 @@ export function decodeStakePool(d: Buffer): StakePoolState {
 
 export interface PositionState { initialized: boolean; owner: PublicKey; pool: PublicKey; amount: bigint; rewardDebt: bigint; pending: bigint }
 
-export function decodePosition(d: Buffer): PositionState {
+export function decodePosition(raw: Uint8Array): PositionState {
+  const d = asBuf(raw);
   if (d.length !== POSITION_SIZE) throw new Error("conta não é uma posição nora");
   return {
     initialized: d[0] === 1, owner: rdKey(d, 8), pool: rdKey(d, 40),
@@ -328,14 +332,14 @@ export interface StakeKeys {
 export async function buildCreateStakePool(params: {
   programId: PublicKey;
   admin: PublicKey;
-  mint: PublicKey; mintInfo: AccountInfo<Buffer>;
+  mint: PublicKey; mintInfo: AccountInfo<Uint8Array>;
   minStake: bigint;
   rent: RentFn;
 }): Promise<{ instructions: TransactionInstruction[]; signers: Keypair[]; keys: StakeKeys }> {
   const { programId, admin, mint, rent } = params;
-  const poolKp = Keypair.generate();
-  const sv = Keypair.generate();
-  const rv = Keypair.generate();
+  const poolKp = await Keypair.generate();
+  const sv = await Keypair.generate();
+  const rv = await Keypair.generate();
   const [pdaAuth, bump] = stakePda(programId, poolKp.publicKey);
   const tok = tokenProgramOf(params.mintInfo);
   const space = tokenAccountSpace(mint, params.mintInfo);
@@ -368,7 +372,7 @@ export function fundIx(k: StakeKeys, admin: PublicKey, adminSrc: PublicKey, amou
 
 /** Cria e inicializa a conta de posição de um usuário. Signers: owner + position devolvido. */
 export async function buildCreatePosition(k: StakeKeys, owner: PublicKey, rent: RentFn): Promise<{ instructions: TransactionInstruction[]; position: Keypair }> {
-  const pos = Keypair.generate();
+  const pos = await Keypair.generate();
   return {
     position: pos,
     instructions: [

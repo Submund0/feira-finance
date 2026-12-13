@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useConnection, useWallet } from "@solana/wallet-adapter";
 import { PublicKey, Transaction, TransactionInstruction, Keypair } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "./token";
 import * as nora from "./nora";
 import type { FeiraConfig, Sym } from "./config";
 import { tokenAccount } from "./actions";
+import { asBuf } from "./pda";
+import { toJson } from "./json";
 import { tr } from "./i18n";
 
 export interface StakeView {
@@ -56,7 +58,7 @@ export function useFeira(cfg: FeiraConfig) {
       for (const s of stakeSyms) { const a = infos[i++]; if (a) stakeStates[s] = nora.decodeStakePool(a.data); }
       const decimals: FeiraState["decimals"] = { SOL: 9 };
       for (const s of cfg.symbols) { const a = infos[i++]; if (a) decimals[s] = a.data[44]; }
-      const amount = (a: (typeof infos)[number]) => (a && a.data.length >= 72 ? a.data.readBigUInt64LE(64) : 0n);
+      const amount = (a: (typeof infos)[number]) => (a && a.data.length >= 72 ? asBuf(a.data).readBigUInt64LE(64) : 0n);
       const bal: FeiraState["bal"] = {};
       const lp: FeiraState["lp"] = {};
       if (owner) {
@@ -114,7 +116,7 @@ export function useFeira(cfg: FeiraConfig) {
         const tx = new Transaction({ feePayer: owner, blockhash, lastValidBlockHeight }).add(...ixs);
         const sig = await wallet.sendTransaction(tx, connection, { signers, preflightCommitment: "confirmed" });
         const conf = await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
-        if (conf.value.err) return { ok: false, sig, error: explain(JSON.stringify(conf.value.err)) };
+        if (conf.value.err) return { ok: false, sig, error: explain(toJson(conf.value.err)) };
         await refresh();
         return { ok: true, sig };
       } catch (e: unknown) {

@@ -3,6 +3,7 @@
  * Layouts e instruções espelham o .lean. Preços em micro-USD (6 casas), valores em unidades do USDC.
  */
 import { Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
+import { findPda, asBuf } from "./pda";
 
 export const VAULT_SIZE = 224;
 export const MARKET_SIZE = 96;
@@ -40,7 +41,7 @@ export const toMicro = (usd: number) => BigInt(Math.round(usd * 1e6));
 export const fromMicro = (x: bigint) => Number(x) / 1e6;
 
 export function perpPda(programId: PublicKey, vault: PublicKey): [PublicKey, number] {
-  return PublicKey.findProgramAddressSync([Buffer.from("perp"), vault.toBuffer()], programId);
+  return findPda([Buffer.from("perp"), vault.toBytes()], programId);
 }
 
 export interface VaultState {
@@ -49,7 +50,8 @@ export interface VaultState {
   pool: bigint; collTotal: bigint; reserved: bigint; maxPriceAge: bigint;
   borrowBpd: number; liqBps: number; liqRewardBps: number; maxMoveBps: number; minCollateral: bigint; emergencyAge: bigint;
 }
-export function decodeVault(d: Buffer): VaultState {
+export function decodeVault(raw: Uint8Array): VaultState {
+  const d = asBuf(raw);
   if (d.length !== VAULT_SIZE || d[0] !== 1) throw new Error("não é um cofre de perps");
   return {
     bump: d[1], decimals: d[2], openBps: d.readUInt16LE(4), closeBps: d.readUInt16LE(6),
@@ -64,7 +66,8 @@ export interface MarketState {
   maxLeverage: number; paused: boolean; vault: PublicKey; symbol: string;
   price: bigint; priceTime: bigint; longOI: bigint; shortOI: bigint; maxOI: bigint; opened: bigint;
 }
-export function decodeMarket(d: Buffer): MarketState {
+export function decodeMarket(raw: Uint8Array): MarketState {
+  const d = asBuf(raw);
   if (d.length !== MARKET_SIZE || d[0] !== 1) throw new Error("não é um mercado de perps");
   return {
     maxLeverage: d[1], paused: d[2] === 1, vault: key(d, 8), symbol: d.subarray(40, 48).toString("ascii").replace(/\0+$/, ""),
@@ -77,7 +80,8 @@ export interface PositionState {
   status: number; side: number; leverage: number; owner: PublicKey; market: PublicKey;
   collateral: bigint; size: bigint; entry: bigint; openTime: bigint; exit: bigint; payout: bigint;
 }
-export function decodePosition(d: Buffer): PositionState {
+export function decodePosition(raw: Uint8Array): PositionState {
+  const d = asBuf(raw);
   if (d.length !== POSITION_SIZE || d[0] === 0) throw new Error("não é uma posição");
   return {
     status: d[0], side: d[1], leverage: d[2], owner: key(d, 8), market: key(d, 40),
@@ -149,9 +153,9 @@ export async function buildInitVault(p: {
   openBps?: number; closeBps?: number; liqBps?: number; liqRewardBps?: number; maxMoveBps?: number; borrowBpd?: number;
   maxPriceAge?: number; minCollateral?: bigint; emergencyAge?: number;
 }) {
-  const vault = Keypair.generate(), vaultToken = Keypair.generate();
+  const vault = await Keypair.generate(), vaultToken = await Keypair.generate();
   const [pdaAuth, bump] = perpPda(p.programId, vault.publicKey);
-  const { createInitializeAccount3Instruction } = await import("@solana/spl-token");
+  const { createInitializeAccount3Instruction } = await import("./token");
   const data = Buffer.concat([
     u8(0), u8(bump), u16(p.openBps ?? 10), u16(p.closeBps ?? 10), u16(p.liqBps ?? 250), u16(p.liqRewardBps ?? 10),
     u16(p.maxMoveBps ?? 2000), u16(p.borrowBpd ?? 2), u64(p.maxPriceAge ?? 30), u64(p.minCollateral ?? 1_000_000n), u64(p.emergencyAge ?? 259200),
@@ -173,7 +177,7 @@ export async function buildInitVault(p: {
 }
 
 export async function buildInitMarket(k: PerpsKeys, admin: PublicKey, symbol: string, maxLev: number, maxOI: bigint, price: bigint, rent: Rent) {
-  const market = Keypair.generate();
+  const market = await Keypair.generate();
   return {
     market,
     instructions: [
@@ -196,7 +200,7 @@ export const setPriceIx = (k: PerpsKeys, oracle: PublicKey, market: PublicKey, p
   new TransactionInstruction({ programId: k.programId, keys: [r(oracle, true), r(k.vault), w(market)], data: Buffer.concat([u8(4), u64(price)]) });
 
 export async function buildOpen(k: PerpsKeys, owner: PublicKey, market: PublicKey, src: PublicKey, side: number, lev: number, amount: bigint, limitPrice: bigint, rent: Rent) {
-  const position = Keypair.generate();
+  const position = await Keypair.generate();
   return {
     position,
     instructions: [

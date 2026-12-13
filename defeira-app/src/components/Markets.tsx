@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useConnection } from "@solana/wallet-adapter";
+import { useWalletModal } from "@solana/wallet-adapter";
 import * as M from "../lib/predict";
 import type { FeiraConfig, MarketDef, Sym } from "../lib/config";
 import { poolFor } from "../lib/config";

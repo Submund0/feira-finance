@@ -15,7 +15,7 @@ import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/w
 import {
   TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, getAssociatedTokenAddressSync,
   createAssociatedTokenAccountIdempotentInstruction, createMintToInstruction,
-} from "@solana/spl-token";
+} from "../src/lib/token";
 import { getTransactionDecoder } from "@solana/kit";
 import bs58 from "bs58";
 import * as fs from "fs";
@@ -40,9 +40,9 @@ const decoder = getTransactionDecoder();
 const base = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "devnet.json"), "utf8"));
 const USDC = new PublicKey(base.mints.usdc), BRS = new PublicKey(base.mints.brs);
 const TP = { USDC: TOKEN_PROGRAM_ID, BRS: TOKEN_2022_PROGRAM_ID } as const;
-const kofreId = Keypair.generate().publicKey;
+const kofreId = (await Keypair.generate()).publicKey;
 svm.addProgram(kofreId, fs.readFileSync(path.join(SO_DIR, "nora_kofre.so")));
-const admin = Keypair.generate(), user = Keypair.generate(), friend = Keypair.generate().publicKey;
+const admin = (await Keypair.generate()), user = (await Keypair.generate()), friend = (await Keypair.generate()).publicKey;
 svm.airdrop(admin.publicKey, 10_000_000_000n);
 svm.airdrop(user.publicKey, 10_000_000_000n);
 function mintAt(addr: PublicKey, owner: PublicKey) {
@@ -53,16 +53,16 @@ function mintAt(addr: PublicKey, owner: PublicKey) {
   svm.setAccount(addr, { data: d, owner, lamports: svm.minimumBalanceForRentExemption(82n) });
 }
 mintAt(USDC, TP.USDC); mintAt(BRS, TP.BRS);
-function adminSend(ixs: any[]) {
+async function adminSend(ixs: any[]) {
   svm.expireBlockhash();
   const tx = new Transaction({ feePayer: admin.publicKey, recentBlockhash: svm.latestBlockhash() }).add(...ixs);
-  tx.sign(admin);
-  const r = svm.sendTransaction(tx);
+  await tx.sign(admin);
+  const r = await svm.sendTransaction(tx);
   if (r instanceof FailedTransactionMetadata) throw new Error(errText(r.err()) + " " + r.meta().logs().join("\n"));
 }
 const userAta = { USDC: getAssociatedTokenAddressSync(USDC, user.publicKey, false, TP.USDC), BRS: getAssociatedTokenAddressSync(BRS, user.publicKey, false, TP.BRS) };
-adminSend([createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, userAta.USDC, user.publicKey, USDC, TP.USDC), createMintToInstruction(USDC, userAta.USDC, admin.publicKey, 500n * U, [], TP.USDC)]);
-adminSend([createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, userAta.BRS, user.publicKey, BRS, TP.BRS), createMintToInstruction(BRS, userAta.BRS, admin.publicKey, 500n * U, [], TP.BRS)]);
+await adminSend([createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, userAta.USDC, user.publicKey, USDC, TP.USDC), createMintToInstruction(USDC, userAta.USDC, admin.publicKey, 500n * U, [], TP.USDC)]);
+await adminSend([createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, userAta.BRS, user.publicKey, BRS, TP.BRS), createMintToInstruction(BRS, userAta.BRS, admin.publicKey, 500n * U, [], TP.BRS)]);
 const bal = (ta: PublicKey) => { const a = svm.getAccount(ta); return a ? Buffer.from(a.data).readBigUInt64LE(64) : 0n; };
 
 interface Rec { slot: number; bytes: Uint8Array; logs: string[]; cu: number; t: number }
@@ -84,7 +84,7 @@ function processRaw(bytes: Uint8Array): { ok: true; sig: string } | { ok: false;
 }
 let walletCalls = 0;
 let relayMode: "up" | "down" = "up";
-const relayer = Keypair.generate();
+const relayer = (await Keypair.generate());
 svm.airdrop(relayer.publicKey, 10_000_000_000n);
 /** /api/kofre: o mesmo código do servidor (planRelay), com a "rede" LiteSVM e a carteira do relayer. */
 async function relayHandler(body: any) {
@@ -94,8 +94,8 @@ async function relayHandler(body: any) {
     const { ixs } = await planRelay({ cfg: cfgR, relayer: relayer.publicKey, body, exists: async (pk: PublicKey) => !!svm.getAccount(pk) });
     svm.expireBlockhash();
     const tx = new Transaction({ feePayer: relayer.publicKey, recentBlockhash: svm.latestBlockhash() }).add(...ixs);
-    tx.sign(relayer);
-    const r = processRaw(tx.serialize());
+    await tx.sign(relayer);
+    const r = await processRaw(await tx.serialize());
     if (!r.ok) return { status: 400, body: { error: explainRelay((r as any).error.split(" | "), null), kind: "tx" } };
     return { status: 200, body: { ok: true, sig: r.sig } };
   } catch (e: any) {
@@ -107,7 +107,7 @@ function signAndSend(arr: number[]) {
   if (failNext) { failNext = false; return { error: "User rejected the request." }; }
   const vt = VersionedTransaction.deserialize(Uint8Array.from(arr));
   vt.sign([user]);
-  const r = processRaw(vt.serialize());
+  const r = await processRaw(await vt.serialize());
   return r.ok ? { signature: Array.from(vt.signatures[0]) } : { error: r.error };
 }
 const unknown = new Set<string>();

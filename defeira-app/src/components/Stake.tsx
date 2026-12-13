@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useConnection } from "@solana/wallet-adapter";
+import { useWalletModal } from "@solana/wallet-adapter";
 import * as nora from "../lib/nora";
 import type { FeiraConfig, Sym } from "../lib/config";
 import type { useFeira, TxResult } from "../lib/useFeira";
@@ -47,7 +47,7 @@ export function StakeCard({ cfg, feira, label, onTx }: Props) {
     let r: TxResult | null = null;
     let title = "";
     if (kind === "stake" && amount) {
-      const st = await buildStake(cfg, label, owner, view?.position?.address ?? null, amount, (n) => connection.getMinimumBalanceForRentExemption(n));
+      const st = await buildStake(cfg, label, owner, view?.position?.address ?? null, amount, (n) => connection.getMinimumBalanceForRentExemption(n).then(Number));
       r = await send(st.ixs, st.signers);
       title = tr(`Stake de ${fmt(amount, dec)} ${label}`, `Staked ${fmt(amount, dec)} ${label}`);
     } else if (kind === "unstake" && amount && view?.position) {

@@ -11,7 +11,8 @@ import { ComputeBudgetProgram, PublicKey, SystemProgram, SYSVAR_RENT_PUBKEY, Tra
 import type { AccountInfo } from "@solana/web3.js";
 import {
   TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction,
-} from "@solana/spl-token";
+} from "./token";
+import { findPda, asBuf } from "./pda";
 
 export const PM_AMM_PROGRAM = new PublicKey("8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj");
 export const TOKEN_METADATA_PROGRAM = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
@@ -32,7 +33,7 @@ const u16 = (v: number) => { const b = Buffer.alloc(2); b.writeUInt16LE(v); retu
 const str = (s: string) => { const b = Buffer.from(s, "utf8"); return Buffer.concat([Buffer.from(Uint32Array.of(b.length).buffer), b]); };
 const w = (pubkey: PublicKey, isSigner = false) => ({ pubkey, isSigner, isWritable: true });
 const r = (pubkey: PublicKey) => ({ pubkey, isSigner: false, isWritable: false });
-const pda = (seeds: Buffer[], prog = PM_AMM_PROGRAM) => PublicKey.findProgramAddressSync(seeds, prog)[0];
+const pda = (seeds: Uint8Array[], prog = PM_AMM_PROGRAM) => findPda(seeds, prog)[0];
 
 export function marketPda(marketId: bigint, prog = PM_AMM_PROGRAM) { return pda([Buffer.from("market"), u64(marketId)], prog); }
 
@@ -42,11 +43,11 @@ export interface PmKeys {
 }
 export function deriveKeys(marketId: bigint, collateral: PublicKey, prog = PM_AMM_PROGRAM): PmKeys {
   const market = marketPda(marketId, prog);
-  const s = (n: string) => pda([Buffer.from(n), market.toBuffer()], prog);
+  const s = (n: string) => pda([Buffer.from(n), market.toBytes()], prog);
   return { program: prog, market, collateral, yesMint: s("yes_mint"), noMint: s("no_mint"), vault: s("vault"), poolYes: s("pool_yes"), poolNo: s("pool_no") };
 }
-const metadataPda = (mint: PublicKey) => pda([Buffer.from("metadata"), TOKEN_METADATA_PROGRAM.toBuffer(), mint.toBuffer()], TOKEN_METADATA_PROGRAM);
-export const lpPda = (k: PmKeys, owner: PublicKey) => pda([Buffer.from("lp"), k.market.toBuffer(), owner.toBuffer()], k.program);
+const metadataPda = (mint: PublicKey) => pda([Buffer.from("metadata"), TOKEN_METADATA_PROGRAM.toBytes(), mint.toBytes()], TOKEN_METADATA_PROGRAM);
+export const lpPda = (k: PmKeys, owner: PublicKey) => pda([Buffer.from("lp"), k.market.toBytes(), owner.toBytes()], k.program);
 
 /** Números de ponto fixo I80F48 (48 bits fracionários), como o programa grava. */
 const fx = (d: Buffer, o: number) => Number(d.readBigUInt64LE(o) + (d.readBigUInt64LE(o + 8) << 64n)) / 2 ** 48;
@@ -57,7 +58,8 @@ export interface MarketState {
   lZero: number; reserveYes: number; reserveNo: number; totalLpShares: number;
   resolved: boolean; winningSide: 0 | 1 | 2; name: string; initialPrice: number;
 }
-export function decodeMarket(d: Buffer): MarketState {
+export function decodeMarket(raw: Uint8Array): MarketState {
+  const d = asBuf(raw);
   if (d.length !== MARKET_SIZE || d.subarray(0, 8).toString("hex") !== MARKET_DISC) throw new Error("não é um mercado pm-AMM (layout atual)");
   const key = (o: number) => new PublicKey(d.subarray(o, o + 32));
   return {
@@ -208,4 +210,4 @@ export function sellIxs(k: PmKeys, owner: PublicKey, side: "yes" | "no", swapIn:
   return [cuLimit(800_000), swapIx(k, owner, side === "yes" ? YES_TO_NO : NO_TO_YES, swapIn, minSwapOut), redeemPairIx(k, owner, redeem)];
 }
 
-export const tokenAmount = (info: AccountInfo<Buffer> | null | undefined) => (info && info.data.length >= 72 ? info.data.readBigUInt64LE(64) : 0n);
+export const tokenAmount = (info: AccountInfo<Uint8Array> | null | undefined) => (info && info.data.length >= 72 ? asBuf(info.data).readBigUInt64LE(64) : 0n);

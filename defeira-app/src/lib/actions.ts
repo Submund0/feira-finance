@@ -10,7 +10,7 @@ import { PublicKey, SystemProgram, TransactionInstruction, Keypair } from "@sola
 import {
   TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction,
   createSyncNativeInstruction, createCloseAccountInstruction,
-} from "@solana/spl-token";
+} from "./token";
 import * as nora from "./nora";
 import type { FeiraConfig, PoolDef, Sym } from "./config";
 import { poolFor } from "./config";

@@ -19,7 +19,9 @@ export async function findResolution(connection: Connection, market: PublicKey, 
     const tx = txs[i];
     const signer = tx?.transaction.message.accountKeys.find((k) => k.signer)?.pubkey;
     if (tx && signer?.equals(authority)) {
-      const r = { sig: sigs[i].signature, time: tx.blockTime ?? sigs[i].blockTime ?? null };
+      // web3.js 3: blockTime vem como bigint (JSON.stringify não aceita bigint)
+      const bt = tx.blockTime ?? sigs[i].blockTime;
+      const r = { sig: sigs[i].signature, time: bt == null ? null : Number(bt) };
       try { localStorage.setItem(key, JSON.stringify(r)); } catch { /* sem storage */ }
       return r;
     }

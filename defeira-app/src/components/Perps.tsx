@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useConnection } from "@solana/wallet-adapter";
+import { useWalletModal } from "@solana/wallet-adapter";
 import type { PublicKey } from "@solana/web3.js";
 import * as X from "../lib/perps";
 import type { FeiraConfig, Sym } from "../lib/config";
@@ -143,7 +143,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
     const p = fp.prices[sel];
     const limit = side === X.LONG ? (p * (10000n + SLIP)) / 10000n : (p * (10000n - SLIP)) / 10000n;
     const b = await X.buildOpen(pp.keys, owner, meta.market, tokenAccount(cfg, "USDC", owner), side, levNow, plan.usdcMin, limit,
-      (n) => connection.getMinimumBalanceForRentExemption(n));
+      (n) => connection.getMinimumBalanceForRentExemption(n).then(Number));
     const r = await send([...plan.ixs, ...b.instructions], [b.position]);
     setBusy(null);
     onTx(`${side === X.LONG ? "Long" : "Short"} ${levNow}x ${tr("em", "on")} ${meta.name} ${tr("com", "with")} ${fmt(plan.usdcMin, 6, 2)} ${tr("USDC de margem", "USDC margin")}`, r);

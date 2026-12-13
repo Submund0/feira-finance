@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useConnection } from "@solana/wallet-adapter";
+import { useWalletModal } from "@solana/wallet-adapter";
 import * as nora from "../lib/nora";
 import { poolFor } from "../lib/config";
 import type { FeiraConfig, Sym } from "../lib/config";

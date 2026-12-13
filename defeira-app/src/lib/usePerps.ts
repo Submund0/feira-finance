@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
+import { useConnection } from "@solana/wallet-adapter";
 import type { Connection, PublicKey } from "@solana/web3.js";
 import * as X from "./perps";
 import type { FeiraConfig, StockMarket } from "./config";

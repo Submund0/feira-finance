@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useConnection } from "@solana/wallet-adapter";
+import { useWalletModal } from "@solana/wallet-adapter";
 import * as M from "../lib/predict";
 import * as X from "../lib/perps";
 import * as nora from "../lib/nora";

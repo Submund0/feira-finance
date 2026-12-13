@@ -14,11 +14,12 @@
 import { ComputeBudgetProgram, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction,
-} from "@solana/spl-token";
+} from "./token";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { entropyToMnemonic, mnemonicToEntropy, validateMnemonic } from "@scure/bip39";
 import { wordlist as pt } from "@scure/bip39/wordlists/portuguese.js";
 import { tr } from "./i18n";
+import { findPda } from "./pda";
 
 export const KOFRE = { N: 24, MSG: 24, L: 26, MAX_ITERS: 3000, IX_SIZE: 674, CU: 600_000 } as const;
 const enc = new TextEncoder();
@@ -64,7 +65,7 @@ export function rootOf(seed: Uint8Array, mint: PublicKey, index: number): Uint8A
 }
 
 export function vaultPda(programId: PublicKey, root: Uint8Array): [PublicKey, number] {
-  return PublicKey.findProgramAddressSync([Buffer.from("kofr"), Buffer.from(root)], programId);
+  return findPda([Buffer.from("kofr"), Buffer.from(root)], programId);
 }
 
 /** Endereços do cofre nº `index` de um token: raiz, PDA e conta de token (ATA do PDA). */

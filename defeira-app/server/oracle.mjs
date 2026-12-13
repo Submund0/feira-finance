@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Connection, Keypair, PublicKey, Transaction, ComputeBudgetProgram, TransactionInstruction } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
+import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, asBuf } from "./token.mjs";
 import { cgProxy } from "./cg.mjs";
 
 const MIN_GAP_S = 10;
@@ -39,12 +39,12 @@ function setPriceIx(p, oracle, market, price) {
   });
 }
 
-function ctx(env) {
+async function ctx(env) {
   const secret = env.ORACLE_SECRET_KEY;
   const rpc = env.RPC_URL || env.VITE_RPC_URL;
   if (!secret || !rpc) throw Object.assign(new Error("Oráculo desligado neste servidor (falta ORACLE_SECRET_KEY ou RPC_URL)."), { status: 503 });
   if (/mainnet/i.test(rpc)) throw Object.assign(new Error("Oráculo de teste não roda na mainnet."), { status: 403 });
-  return { oracle: Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64"))), conn: new Connection(rpc, "confirmed"), p: loadPerps() };
+  return { oracle: await Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64"))), conn: new Connection(rpc, "confirmed"), p: loadPerps() };
 }
 
 /** Preço novo respeitando o limite de variação por atualização do contrato. */
@@ -87,17 +87,17 @@ export function refreshPrices(env, symbols) {
 
 async function refreshNow(env, symbols) {
   {
-    const { oracle, conn, p } = ctx(env);
+    const { oracle, conn, p } = await ctx(env);
     const markets = p.markets.filter((m) => !symbols?.length || symbols.includes(m.symbol));
     const vaultInfo = await conn.getAccountInfo(new PublicKey(p.vault), "confirmed");
-    const maxMoveBps = vaultInfo.data.readUInt16LE(206);
+    const maxMoveBps = asBuf(vaultInfo.data).readUInt16LE(206);
     const infos = await conn.getMultipleAccountsInfo(markets.map((m) => new PublicKey(m.market)), "confirmed");
     const now = BigInt(Math.floor(Date.now() / 1000));
     const ids = markets.map((m) => m.cg).join(",");
     const cg = JSON.parse((await cgProxy("simple/price", `ids=${ids}&vs_currencies=usd&include_last_updated_at=true`, env)).body);
     const ixs = [], out = {};
     markets.forEach((m, i) => {
-      const d = infos[i]?.data;
+      const d = infos[i] ? asBuf(infos[i].data) : null;
       if (!d || d.length !== MARKET_SIZE) return;
       const oldP = d.readBigUInt64LE(48), t = d.readBigUInt64LE(56);
       const q = cg[m.cg];
@@ -114,8 +114,8 @@ async function refreshNow(env, symbols) {
     if (ixs.length) {
       const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
       const tx = new Transaction({ feePayer: oracle.publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
-      tx.sign(oracle);
-      const raw = tx.serialize();
+      await tx.sign(oracle);
+      const raw = await tx.serialize();
       sig = await withTimeout(conn.sendRawTransaction(raw, { maxRetries: 3 }), 8_000, "RPC sem resposta");
       await confirmPolling(conn, raw, sig);
     }
@@ -125,6 +125,7 @@ async function refreshNow(env, symbols) {
 
 /* Mesma aritmética do contrato, para achar posições liquidáveis */
 export function exitState(vault, pos, price, now) {
+  vault = asBuf(vault); pos = asBuf(pos);
   const side = pos[1], coll = pos.readBigUInt64LE(72), size = pos.readBigUInt64LE(80), entry = pos.readBigUInt64LE(88), opened = pos.readBigUInt64LE(96);
   const ceil = (a, b) => (a + b - 1n) / b;
   let gain = 0n, loss = 0n;
@@ -144,11 +145,11 @@ export function liquidateEligible(env) {
   return withTimeout(liquidateNow(env), 45_000, "a liquidação demorou demais");
 }
 async function liquidateNow(env) {
-  const { oracle, conn, p } = ctx(env);
+  const { oracle, conn, p } = await ctx(env);
   await refreshPrices(env).catch(() => null);
   const program = new PublicKey(p.program);
   const [vaultInfo, ...mInfos] = await conn.getMultipleAccountsInfo([new PublicKey(p.vault), ...p.markets.map((m) => new PublicKey(m.market))], "confirmed");
-  const price = new Map(p.markets.map((m, i) => [m.market, mInfos[i] ? mInfos[i].data.readBigUInt64LE(48) : 0n]));
+  const price = new Map(p.markets.map((m, i) => [m.market, mInfos[i] ? asBuf(mInfos[i].data).readBigUInt64LE(48) : 0n]));
   const open = await conn.getProgramAccounts(program, { commitment: "confirmed", filters: [{ dataSize: POSITION_SIZE }, { memcmp: { offset: 0, bytes: "2" } }] }); // status 1
   const now = BigInt(Math.floor(Date.now() / 1000));
   const mint = new PublicKey(p.mint), tokProg = new PublicKey(p.tokenProgram);
@@ -172,8 +173,8 @@ async function liquidateNow(env) {
         createAssociatedTokenAccountIdempotentInstruction(oracle.publicKey, dst, oracle.publicKey, mint, tokProg),
         new TransactionInstruction({ programId: program, keys, data: u8(7) }),
       );
-      tx.sign(oracle);
-      const raw = tx.serialize();
+      await tx.sign(oracle);
+      const raw = await tx.serialize();
       const sig = await withTimeout(conn.sendRawTransaction(raw, { maxRetries: 2 }), 8_000, "RPC sem resposta");
       await confirmPolling(conn, raw, sig);
       done.push(a.pubkey.toBase58());

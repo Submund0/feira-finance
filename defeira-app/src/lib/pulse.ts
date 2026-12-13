@@ -3,7 +3,7 @@
  * Layouts e instruções espelham o .lean; sem rede (quem chama envia).
  */
 import { PublicKey, SystemProgram, TransactionInstruction, Keypair } from "@solana/web3.js";
-import type { AccountInfo } from "@solana/web3.js";
+import { findPda, asBuf } from "./pda";
 
 export const MARKET_SIZE = 216;
 export const ROUND_SIZE = 128;
@@ -24,7 +24,7 @@ const r = (pubkey: PublicKey, isSigner = false) => ({ pubkey, isSigner, isWritab
 const key = (d: Buffer, o: number) => new PublicKey(d.subarray(o, o + 32));
 
 export function pulsePda(programId: PublicKey, market: PublicKey): [PublicKey, number] {
-  return PublicKey.findProgramAddressSync([Buffer.from("puls"), market.toBuffer()], programId);
+  return findPda([Buffer.from("puls"), market.toBytes()], programId);
 }
 
 export interface MarketState {
@@ -32,7 +32,8 @@ export interface MarketState {
   admin: PublicKey; vault: PublicKey; treasury: PublicKey; pdaAuth: PublicKey; feedId: string;
   duration: bigint; maxDelay: bigint; minBet: bigint; nextOpen: bigint; roundCount: bigint; paused: boolean;
 }
-export function decodeMarket(d: Buffer): MarketState {
+export function decodeMarket(raw: Uint8Array): MarketState {
+  const d = asBuf(raw);
   if (d.length !== MARKET_SIZE || d[0] !== 1) throw new Error("não é um mercado Pulse");
   return {
     bump: d[1], decimals: d[2], feeBps: d.readUInt16LE(4),
@@ -49,7 +50,8 @@ export interface RoundState {
   lockPrice: bigint; closePrice: bigint; expo: number;
   up: bigint; down: bigint; fee: bigint; pool: bigint;
 }
-export function decodeRound(d: Buffer): RoundState {
+export function decodeRound(raw: Uint8Array): RoundState {
+  const d = asBuf(raw);
   if (d.length !== ROUND_SIZE || d[0] !== 1) throw new Error("não é uma rodada Pulse");
   return {
     status: d[1], result: d[2], market: key(d, 8), id: d.readBigUInt64LE(40),
@@ -60,7 +62,8 @@ export function decodeRound(d: Buffer): RoundState {
 }
 
 export interface TicketState { side: number; claimed: boolean; owner: PublicKey; round: PublicKey; amount: bigint }
-export function decodeTicket(d: Buffer): TicketState {
+export function decodeTicket(raw: Uint8Array): TicketState {
+  const d = asBuf(raw);
   if (d.length !== TICKET_SIZE || d[0] !== 1) throw new Error("não é um bilhete Pulse");
   return { side: d[1], claimed: d[2] === 1, owner: key(d, 8), round: key(d, 40), amount: d.readBigUInt64LE(72) };
 }
@@ -85,8 +88,8 @@ export function payoutMultiplier(round: RoundState, side: number, feeBps: number
 }
 
 /** Preço da Pyth (PriceUpdateV2) para exibição. */
-export function readPythPrice(info: AccountInfo<Buffer> | { data: Buffer }) {
-  const d = info.data;
+export function readPythPrice(info: { data: Uint8Array }) {
+  const d = asBuf(info.data);
   return { price: d.readBigInt64LE(73), expo: d.readInt32LE(89), publishTime: d.readBigInt64LE(93) };
 }
 export const priceToNumber = (p: bigint, expo: number) => Number(p) * 10 ** expo;
@@ -98,9 +101,9 @@ export async function buildCreateMarket(p: {
   feedIdHex: string; priceAccount: PublicKey; feeBps: number; durationSecs: number; maxDelaySecs: number; minBet: bigint;
   rent: (n: number) => Promise<number> | number;
 }) {
-  const market = Keypair.generate(), vault = Keypair.generate();
+  const market = await Keypair.generate(), vault = await Keypair.generate();
   const [pdaAuth, bump] = pulsePda(p.programId, market.publicKey);
-  const { createInitializeAccount3Instruction } = await import("@solana/spl-token");
+  const { createInitializeAccount3Instruction } = await import("./token");
   const feed = Buffer.from(p.feedIdHex.replace(/^0x/, ""), "hex");
   if (feed.length !== 32) throw new Error("feedId precisa ter 32 bytes");
   const ixs = [
@@ -118,7 +121,7 @@ export async function buildCreateMarket(p: {
 }
 
 export async function buildStartRound(k: PulseKeys, payer: PublicKey, rent: (n: number) => Promise<number> | number) {
-  const round = Keypair.generate();
+  const round = await Keypair.generate();
   return {
     round,
     instructions: [
@@ -129,7 +132,7 @@ export async function buildStartRound(k: PulseKeys, payer: PublicKey, rent: (n: 
 }
 
 export async function buildBet(k: PulseKeys, owner: PublicKey, round: PublicKey, ownerSrc: PublicKey, side: number, amount: bigint, rent: (n: number) => Promise<number> | number) {
-  const ticket = Keypair.generate();
+  const ticket = await Keypair.generate();
   return {
     ticket,
     instructions: [

@@ -5,7 +5,7 @@ import path from "node:path";
 export default async function handler(req, res) {
   const out = { devnetJson: fs.existsSync(path.join(process.cwd(), "public", "devnet.json")), env: {}, modules: {} };
   for (const n of ["VITE_RPC_URL", "RPC_URL", "COINGECKO_API_KEY", "COINGECKO_PLAN", "FAUCET_SECRET_KEY", "ORACLE_SECRET_KEY", "PULSE_KEEPER"]) out.env[n] = !!process.env[n];
-  const mods = { cg: () => import("../server/cg.mjs"), oracle: () => import("../server/oracle.mjs"), faucet: () => import("../server/faucet.mjs"), pulse: () => import("../server/pulse.mjs"), kofre: () => import("../server/kofre.mjs"), rpc: () => import("../server/rpc.mjs"), web3: () => import("@solana/web3.js"), splToken: () => import("@solana/spl-token") };
+  const mods = { cg: () => import("../server/cg.mjs"), oracle: () => import("../server/oracle.mjs"), faucet: () => import("../server/faucet.mjs"), pulse: () => import("../server/pulse.mjs"), kofre: () => import("../server/kofre.mjs"), rpc: () => import("../server/rpc.mjs"), web3: () => import("@solana/web3.js"), token: () => import("../server/token.mjs") };
   for (const [k, f] of Object.entries(mods)) {
     try { await f(); out.modules[k] = "ok"; } catch (e) { out.modules[k] = String(e?.message ?? e).replace(/https?:\/\/\S+/g, "[url]").slice(0, 300); }
   }

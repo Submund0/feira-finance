@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
+import { useConnection } from "@solana/wallet-adapter";
 import { PublicKey } from "@solana/web3.js";
 import type { FeiraConfig } from "../lib/config";
 import { LOADER_V3 } from "../lib/guardiao";

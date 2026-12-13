@@ -1,4 +1,5 @@
 import { Connection, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
+import type { Blockhash } from "@solana/web3.js";
 
 /** Simula as instruções na rede (sem assinar nem gravar) e devolve o saldo de token de cada conta
  *  pedida depois da execução. null = a transação falharia. É a cotação exata do pm-AMM. */
@@ -7,7 +8,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function simulateBalances(conn: Connection, payer: PublicKey, ixs: TransactionInstruction[], read: PublicKey[]): Promise<bigint[] | null> {
   // replaceRecentBlockhash: a rede coloca um blockhash válido, então não gastamos uma chamada buscando um
-  const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: "11111111111111111111111111111111", instructions: ixs }).compileToV0Message();
+  const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: "11111111111111111111111111111111" as Blockhash, instructions: ixs }).compileToV0Message();
   let res;
   for (let i = 0; ; i++) {
     try {

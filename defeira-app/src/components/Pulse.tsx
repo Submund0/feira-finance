@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useConnection } from "@solana/wallet-adapter";
+import { useWalletModal } from "@solana/wallet-adapter";
 import { PublicKey } from "@solana/web3.js";
 import * as P from "../lib/pulse";
 import type { FeiraConfig, Sym } from "../lib/config";
@@ -53,7 +53,7 @@ export function PulseSection({ cfg, feira, onTx, prices }: Props) {
       if (Date.now() - lastSkew.current > 120_000) {
         const slot = await connection.getSlot("confirmed");
         const bt = await connection.getBlockTime(slot);
-        if (bt) { setSkew(bt - Date.now() / 1000); lastSkew.current = Date.now(); }
+        if (bt) { setSkew(Number(bt) - Date.now() / 1000); lastSkew.current = Date.now(); }
       }
     } catch (e) { console.error("pulse", e); }
   }, [connection, k, owner]);
@@ -99,7 +99,7 @@ export function PulseSection({ cfg, feira, onTx, prices }: Props) {
     setBusy(side === P.UP ? "up" : "down");
     if (!payPlan) return;
     // Em SOL/BRS: troca na pool da Feira e aposta o mínimo garantido de USDC, na mesma transação
-    const b = await P.buildBet(k, owner, open.pk, tokenAccount(cfg, "USDC", owner), side, payPlan.usdcMin, (n) => connection.getMinimumBalanceForRentExemption(n));
+    const b = await P.buildBet(k, owner, open.pk, tokenAccount(cfg, "USDC", owner), side, payPlan.usdcMin, (n) => connection.getMinimumBalanceForRentExemption(n).then(Number));
     const r = await send([...payPlan.ixs, ...b.instructions], [b.ticket]);
     setBusy(null);
     onTx(`Aposta de ${fmt(payPlan.usdcMin, 6, 2)} USDC em ${side === P.UP ? "SOBE" : "DESCE"}`, r);

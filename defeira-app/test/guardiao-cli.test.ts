@@ -26,22 +26,22 @@ const ok = (c: boolean, m: string) => { if (!c) { console.error("  [FALHOU] " + 
 
 // ---------- a "rede": LiteSVM + RPC + WebSocket ----------
 const svm = new LiteSVM();
-const admin = Keypair.generate();
+const admin = (await Keypair.generate());
 svm.airdrop(admin.publicKey, 1_000_000_000_000n);
 const rent = (n: number) => Number(svm.minimumBalanceForRentExemption(BigInt(n)));
 const recs = new Map<string, { slot: number; bytes: Uint8Array; logs: string[]; cu: number }>();
 let slot = 1000;
 /** Como na rede, cada transação confirmada cai num slot novo (o instalador recusa duas mudanças no mesmo slot). */
 const tick = () => { const c = svm.getClock(); svm.setClock(new Clock(c.slot + 1n, c.epochStartTimestamp, c.epoch, c.leaderScheduleEpoch, c.unixTimestamp + 1n)); slot++; };
-function adminSend(ixs: any[], signers: Keypair[] = []) {
+async function adminSend(ixs: any[], signers: Keypair[] = []) {
   svm.expireBlockhash();
   const tx = new Transaction({ feePayer: admin.publicKey, recentBlockhash: svm.latestBlockhash() }).add(...ixs);
-  tx.sign(admin, ...signers);
-  const r = svm.sendTransaction(tx);
+  await tx.sign(admin, ...signers);
+  const r = await svm.sendTransaction(tx);
   if (r instanceof FailedTransactionMetadata) throw new Error(errText(r.err()) + " " + r.meta().logs().join("\n"));
   tick();
 }
-function rpc(q: any): any {
+async function rpc(q: any): any {
   const res = (result: any) => ({ jsonrpc: "2.0", id: q.id, result });
   const ctx = { slot };
   const enc = (k: string) => {
@@ -59,7 +59,7 @@ function rpc(q: any): any {
     case "sendTransaction": {
       const bytes = Buffer.from(q.params[0], q.params[1]?.encoding === "base64" ? "base64" : undefined as any);
       const tx = Transaction.from(bytes);
-      const r = svm.sendTransaction(tx);
+      const r = await svm.sendTransaction(tx);
       if (r instanceof FailedTransactionMetadata) {
         const logs = r.meta().logs() as string[];
         return { jsonrpc: "2.0", id: q.id, error: { code: -32002, message: "Transaction simulation failed: " + errText(r.err()), data: { err: errText(r.err()), logs } } };
@@ -91,9 +91,9 @@ function rpc(q: any): any {
 const server = http.createServer((req, resp) => {
   let body = "";
   req.on("data", (c) => (body += c));
-  req.on("end", () => {
+  req.on("end", async () => {
     const q = JSON.parse(body);
-    const out = Array.isArray(q) ? q.map(rpc) : rpc(q);
+    const out = Array.isArray(q) ? q.map(rpc) : await rpc(q);
     resp.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(out));
   });
 });
@@ -119,20 +119,20 @@ const server = http.createServer((req, resp) => {
   const v1 = fs.readFileSync(so("nora_kofre.so")), v2 = fs.readFileSync(so("nora_spot.so")), v3 = fs.readFileSync(so("nora_guardiao.so"));
 
   // programa publicado do jeito comum, SEM folga (como o `solana program deploy`), com a carteira de deploy como dona
-  const prog = Keypair.generate();
+  const prog = (await Keypair.generate());
   {
-    const buf = Keypair.generate();
-    adminSend([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: buf.publicKey, lamports: rent(G.BUFFER_HEADER + v1.length), space: G.BUFFER_HEADER + v1.length, programId: G.LOADER_V3 }),
+    const buf = (await Keypair.generate());
+    await adminSend([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: buf.publicKey, lamports: rent(G.BUFFER_HEADER + v1.length), space: G.BUFFER_HEADER + v1.length, programId: G.LOADER_V3 }),
       G.loader.initializeBuffer(buf.publicKey, admin.publicKey)], [buf]);
-    for (let off = 0; off < v1.length; off += 900) adminSend([G.loader.write(buf.publicKey, admin.publicKey, off, v1.subarray(off, off + 900))]);
-    adminSend([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: prog.publicKey, lamports: rent(36), space: 36, programId: G.LOADER_V3 }),
+    for (let off = 0; off < v1.length; off += 900) await adminSend([G.loader.write(buf.publicKey, admin.publicKey, off, v1.subarray(off, off + 900))]);
+    await adminSend([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: prog.publicKey, lamports: rent(36), space: 36, programId: G.LOADER_V3 }),
       G.loader.deploy(admin.publicKey, prog.publicKey, buf.publicKey, admin.publicKey, v1.length)], [prog]);
   }
   // Guardião (o .so de verdade) e o estado dele, com a semente no arquivo, como o `init` deixa
-  const gId = Keypair.generate().publicKey;
+  const gId = (await Keypair.generate()).publicKey;
   svm.addProgram(gId, v3);
-  const state = Keypair.generate(), seed = K.newSeed();
-  adminSend(G.initIxs({ programId: gId, payer: admin.publicKey, state: state.publicKey, seed, lamports: rent(G.GUARD.STATE_SIZE) }), [state]);
+  const state = (await Keypair.generate()), seed = K.newSeed();
+  await adminSend(G.initIxs({ programId: gId, payer: admin.publicKey, state: state.publicKey, seed, lamports: rent(G.GUARD.STATE_SIZE) }), [state]);
   const [pda] = G.guardPda(gId, state.publicKey);
   fs.mkdirSync(path.join(dir, "keys"));
   const seedFile = path.join(dir, "keys", "guardiao-seed.json");

@@ -9,7 +9,7 @@ import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction 
 import {
   TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, MINT_SIZE, createInitializeMint2Instruction, createMintToInstruction,
   getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction,
-} from "@solana/spl-token";
+} from "../src/lib/token";
 import * as fs from "fs";
 import * as path from "path";
 import * as K from "../src/lib/kofre";
@@ -24,38 +24,38 @@ let passed = 0;
 const ok = (c: boolean, m: string) => { if (!c) { console.error("  [FALHOU] " + m); process.exit(1); } passed++; console.log("  [OK] " + m); };
 
 const svm = new LiteSVM();
-const admin = Keypair.generate(), user = Keypair.generate(), relayer = Keypair.generate();
+const admin = (await Keypair.generate()), user = (await Keypair.generate()), relayer = (await Keypair.generate());
 for (const k of [admin, user, relayer]) svm.airdrop(k.publicKey, 10_000_000_000n);
 const rent = (n: number) => Number(svm.minimumBalanceForRentExemption(BigInt(n)));
 const bal = (ta: PublicKey) => { const a = svm.getAccount(ta); return a ? Buffer.from(a.data).readBigUInt64LE(64) : 0n; };
 const lamports = (pk: PublicKey) => svm.getAccount(pk)?.lamports ?? 0n;
-function send(ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) {
+async function send(ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) {
   svm.expireBlockhash();
   const tx = new Transaction({ feePayer: payer.publicKey, recentBlockhash: svm.latestBlockhash() }).add(...ixs);
-  tx.sign(payer, ...signers.filter((s) => !s.publicKey.equals(payer.publicKey)));
-  const r = svm.sendTransaction(tx);
+  await tx.sign(payer, ...signers.filter((s) => !s.publicKey.equals(payer.publicKey)));
+  const r = await svm.sendTransaction(tx);
   if (r instanceof FailedTransactionMetadata) return { ok: false, err: errText(r.err()), logs: r.meta().logs() as string[] };
   return { ok: true, logs: r.logs() as string[] };
 }
-const must = (ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) => {
-  const r = send(ixs, signers, payer);
+const must = async (ixs: TransactionInstruction[], signers: Keypair[], payer: Keypair) => {
+  const r = await send(ixs, signers, payer);
   if (!r.ok) { console.error(r.err, r.logs?.slice(-8)); throw new Error("tx falhou"); }
 };
 const exists = async (pk: PublicKey) => !!svm.getAccount(pk);
 
 (async () => {
-  const kofreId = Keypair.generate().publicKey;
+  const kofreId = (await Keypair.generate()).publicKey;
   svm.addProgram(kofreId, fs.readFileSync(path.join(SO_DIR, "nora_kofre.so")));
-  const mkMint = (prog: PublicKey) => {
-    const m = Keypair.generate();
-    must([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: m.publicKey, lamports: rent(MINT_SIZE), space: MINT_SIZE, programId: prog }),
+  const mkMint = async (prog: PublicKey) => {
+    const m = (await Keypair.generate());
+    await must([SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: m.publicKey, lamports: rent(MINT_SIZE), space: MINT_SIZE, programId: prog }),
       createInitializeMint2Instruction(m.publicKey, 6, admin.publicKey, null, prog)], [m], admin);
     return m.publicKey;
   };
-  const usdc = mkMint(TOKEN_PROGRAM_ID), brs = mkMint(TOKEN_2022_PROGRAM_ID), other = mkMint(TOKEN_PROGRAM_ID);
+  const usdc = await mkMint(TOKEN_PROGRAM_ID), brs = await mkMint(TOKEN_2022_PROGRAM_ID), other = await mkMint(TOKEN_PROGRAM_ID);
   const TP = (m: PublicKey) => (m.equals(brs) ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID);
   const ata = (m: PublicKey, o: PublicKey) => getAssociatedTokenAddressSync(m, o, true, TP(m));
-  for (const m of [usdc, brs, other]) must([createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, ata(m, user.publicKey), user.publicKey, m, TP(m)),
+  for (const m of [usdc, brs, other]) await must([createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, ata(m, user.publicKey), user.publicKey, m, TP(m)),
     createMintToInstruction(m, ata(m, user.publicKey), admin.publicKey, 1000n * U, [], TP(m))], [], admin);
   const cfg = { kofre: { program: kofreId.toBase58() }, mints: { usdc: usdc.toBase58(), brs: brs.toBase58() } };
   const seed = K.newSeed();
@@ -68,17 +68,17 @@ const exists = async (pk: PublicKey) => !!svm.getAccount(pk);
   };
 
   console.log("\n== Saque pago pelo servidor ==");
-  deposit(usdc, 0, 100n * U);
+  await deposit(usdc, 0, 100n * U);
   const p0 = K.planWithdraw({ programId: kofreId, seed, index: 0, mint: usdc, tokenProgram: TOKEN_PROGRAM_ID, dst: ata(usdc, user.publicKey), amount: 40n * U });
   {
     const before = lamports(user.publicKey);
     const { ixs } = await relay(body(p0, user.publicKey));
-    const r = send(ixs!, [], relayer);
+    const r = await send(ixs!, [], relayer);
     const v1 = K.vaultOf(kofreId, seed, usdc, 1, TOKEN_PROGRAM_ID).ata;
     ok(r.ok && bal(ata(usdc, user.publicKey)) === 940n * U && bal(v1) === 60n * U && lamports(user.publicKey) === before,
       "O servidor paga a taxa e a conta do troco; o dono não assina nada e não gasta SOL: 40 voltam, 60 vão para o cofre nº1");
     const again = await relay(body(p0, user.publicKey));
-    const r2 = send(again.ixs!, [], relayer);
+    const r2 = await send(again.ixs!, [], relayer);
     ok(!r2.ok && /saldo/.test(explainRelay(r2.logs, null)), `Reenviar o mesmo saque depois que entrou: a rede recusa ("${explainRelay(r2.logs, null)}")`);
   }
 
@@ -89,10 +89,10 @@ const exists = async (pk: PublicKey) => !!svm.getAccount(pk);
     ["dados cortados", { ...good, data: Buffer.from(good.data, "base64").subarray(0, 600).toString("base64") }],
     ["outra instrução (op ≠ 1)", { ...good, data: (() => { const d = Buffer.from(good.data, "base64"); d[0] = 2; return d.toString("base64"); })() }],
     ["token fora da lista (só tUSDC e tBRS)", { ...good, keys: good.keys.map((k, i) => (i === 1 ? other.toBase58() : k)) }],
-    ["PDA que não sai da raiz e do bump", { ...good, keys: good.keys.map((k, i) => (i === 0 ? Keypair.generate().publicKey.toBase58() : k)) }],
-    ["conta do cofre que não é a ATA do PDA", { ...good, keys: good.keys.map((k, i) => (i === 2 ? Keypair.generate().publicKey.toBase58() : k)) }],
-    ["troco que não é a ATA do próximo cofre", { ...good, nextPda: Keypair.generate().publicKey.toBase58() }],
-    ["destino que não é a conta da carteira informada", { ...good, dstOwner: Keypair.generate().publicKey.toBase58() }],
+    ["PDA que não sai da raiz e do bump", { ...good, keys: (await Promise.all(good.keys.map(async (k, i) => (i === 0 ? (await Keypair.generate()).publicKey.toBase58() : k)))) }],
+    ["conta do cofre que não é a ATA do PDA", { ...good, keys: (await Promise.all(good.keys.map(async (k, i) => (i === 2 ? (await Keypair.generate()).publicKey.toBase58() : k)))) }],
+    ["troco que não é a ATA do próximo cofre", { ...good, nextPda: (await Keypair.generate()).publicKey.toBase58() }],
+    ["destino que não é a conta da carteira informada", { ...good, dstOwner: (await Keypair.generate()).publicKey.toBase58() }],
     ["programa de token desconhecido", { ...good, keys: good.keys.map((k, i) => (i === 5 ? SystemProgram.programId.toBase58() : k)) }],
     ["lixo", { data: "xx", keys: ["a"], nextPda: "b" }],
   ];
@@ -106,27 +106,27 @@ const exists = async (pk: PublicKey) => !!svm.getAccount(pk);
   }
   {
     // adulterar destino num pedido bem formado: o servidor aceita o formato, mas o contrato recusa (assinatura)
-    const evil = Keypair.generate().publicKey;
+    const evil = (await Keypair.generate()).publicKey;
     const tampered = { ...good, keys: good.keys.map((k, i) => (i === 3 ? ata(usdc, evil).toBase58() : k)), dstOwner: evil.toBase58() };
     const { ixs } = await relay(tampered);
-    const r = send(ixs!, [], relayer);
+    const r = await send(ixs!, [], relayer);
     ok(!r.ok && bal(K.vaultOf(kofreId, seed, usdc, 1, TOKEN_PROGRAM_ID).ata) === 60n * U, `Pedido no formato certo mas com o destino trocado: o contrato recusa ("${explainRelay(r.logs, null)}")`);
   }
   {
     const { ixs } = await relay(good);
-    const r = send(ixs!, [], relayer);
+    const r = await send(ixs!, [], relayer);
     ok(r.ok && bal(ata(usdc, user.publicKey)) === 950n * U, "O pedido verdadeiro passa logo depois");
   }
 
   console.log("\n== BRS (Token-2022) para uma carteira nova ==");
   {
-    deposit(brs, 0, 50n * U);
-    const friend = Keypair.generate().publicKey;
+    await deposit(brs, 0, 50n * U);
+    const friend = (await Keypair.generate()).publicKey;
     const p = K.planWithdraw({ programId: kofreId, seed, index: 0, mint: brs, tokenProgram: TOKEN_2022_PROGRAM_ID, dst: ata(brs, friend), amount: 20n * U });
     const { ixs } = await relay(body(p, friend));
     const tx = new Transaction({ feePayer: relayer.publicKey, recentBlockhash: svm.latestBlockhash() }).add(...ixs!);
-    const size = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).length;
-    const r = send(ixs!, [], relayer);
+    const size = (await tx.serialize({ requireAllSignatures: false, verifySignatures: false })).length;
+    const r = await send(ixs!, [], relayer);
     ok(r.ok && bal(ata(brs, friend)) === 20n * U && size <= 1232, `20 tBRS para uma carteira sem conta de tBRS: o servidor cria a conta e paga (${size} de 1232 bytes)`);
   }
   console.log(`\n${passed} verificações passaram.`);
