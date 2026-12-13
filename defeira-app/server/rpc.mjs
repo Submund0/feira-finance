@@ -5,6 +5,11 @@
 const PUBLIC_DEVNET = "https://api.devnet.solana.com";
 const MAX_BATCH = 25;
 const MAX_BODY = 256 * 1024;
+// Limite por IP, contando cada pedido de um lote: ninguém queima os créditos do RPC chamando em loop.
+// O app usa bem menos que isso (atualiza a cada 20 s). Fica na memória de cada instância do servidor.
+const PER_MIN = 600;
+const TIMEOUT_MS = 15_000;
+const hits = new Map(); // ip -> [início da janela, pedidos]
 
 const ALLOWED = new Set([
   "getAccountInfo", "getMultipleAccounts", "getBalance", "getTokenAccountBalance", "getTokenAccountsByOwner",
@@ -52,11 +57,21 @@ export async function rpcHandler(req, res, env) {
 
   const list = Array.isArray(payload) ? payload : [payload];
   if (!list.length || list.length > MAX_BATCH) return send(res, 400, { jsonrpc: "2.0", id: null, error: { code: -32600, message: `De 1 a ${MAX_BATCH} pedidos por vez.` } });
+  const ip = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
+  const now = Date.now();
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v[0] > 60_000) hits.delete(k);
+  const h = hits.get(ip) ?? [now, 0];
+  if (now - h[0] > 60_000) { h[0] = now; h[1] = 0; }
+  h[1] += list.length; hits.set(ip, h);
+  if (h[1] > PER_MIN) {
+    res.setHeader("retry-after", String(Math.max(1, Math.ceil((h[0] + 60_000 - now) / 1000))));
+    return send(res, 429, { jsonrpc: "2.0", id: null, error: { code: -32005, message: "Muitos pedidos: espere um pouco." } });
+  }
   const bad = list.find((x) => !x || typeof x.method !== "string" || !ALLOWED.has(x.method));
   if (bad) return send(res, 403, { jsonrpc: "2.0", id: bad?.id ?? null, error: { code: -32601, message: `Método não liberado: ${String(bad?.method).slice(0, 40)}` } });
 
   try {
-    const r = await fetch(upstream, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    const r = await fetch(upstream, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(TIMEOUT_MS) });
     const text = await r.text();
     res.statusCode = r.status;
     res.setHeader("content-type", "application/json; charset=utf-8");

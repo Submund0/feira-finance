@@ -2,13 +2,14 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react
 import type { ReactNode } from "react";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider, WalletMultiButton, useWalletModal } from "@solana/wallet-adapter-react-ui";
-import "@solana/wallet-adapter-react-ui/styles.css";
+import "./wallet-adapter.css";
 import { loadConfig } from "./lib/config";
 import type { FeiraConfig, Sym } from "./lib/config";
 import { useFeira } from "./lib/useFeira";
 import type { TxResult } from "./lib/useFeira";
 import { Swap } from "./components/Swap";
 import { MarketStrip, RadarSection } from "./components/Radar";
+import { PageBoundary } from "./components/PageBoundary";
 import { getPrices, useCoinGecko, compact } from "./lib/coingecko";
 import type { Prices } from "./lib/coingecko";
 import { useTheme } from "./lib/theme";
@@ -298,6 +299,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
 
         {banners}
 
+        <PageBoundary key={page}>
         <Suspense fallback={<p className="muted page-loading" role="status">{tr("Carregando…", "Loading…")}</p>}>
         {page === "swap" && (
           <div className="page-swap">
@@ -324,6 +326,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
         {page === "kofre" && <KofrePage cfg={cfg} feira={feira} onTx={onTx} />}
         {page === "guia" && <GuidePage />}
         </Suspense>
+        </PageBoundary>
 
         <footer className="foot">
           <span>Feira Finance · {cfg.cluster === "mainnet-beta" ? "mainnet" : tr("protótipo na devnet da Solana · tokens de teste, sem valor", "prototype on Solana devnet · test tokens with no value")}</span>
