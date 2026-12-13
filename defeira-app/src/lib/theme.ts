@@ -7,7 +7,7 @@ const current = (): Theme => (document.documentElement.dataset.theme === "light"
 
 function apply(t: Theme) {
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#F5F6F2" : "#0B0F14");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#FFFFFF" : "#23163A");
 }
 
 /** Tema claro/escuro: começa no do sistema, segue o sistema até a pessoa escolher, e lembra a escolha. */

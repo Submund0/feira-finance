@@ -66,47 +66,55 @@ export function StakeCard({ cfg, feira, label, onTx }: Props) {
     if (r.ok) { setInput(""); setMode("none"); }
   }
 
+  const hasApr = active && !!s && s.totalStaked > 0n;
   return (
-    <article className="card stake" aria-labelledby={`stake-${label}`}>
-      <div className="row between">
-        <h3 id={`stake-${label}`} className="h-token">{label}</h3>
-        <span className="apr">{active && s && s.totalStaked > 0n ? pct(apr, apr > 100 ? 0 : 2) : "—"}<span className="muted small"> APR</span></span>
-      </div>
-      <dl className="kv">
-        <dt>{tr("Total em stake", "Total staked")}</dt><dd>{s ? `${show(s.totalStaked)} ${label}` : "—"}</dd>
-        <dt title={tr("Recompensa da pool inteira, dividida entre todos que estão em stake, na proporção de cada um.", "Reward for the whole pool, split among everyone staking, in proportion to each stake.")}>{tr("Recompensa total da pool", "Total pool rewards")}</dt><dd>{s ? (active ? `${show(perDay, 4)} ${label}/${tr("dia até", "day until")} ${new Date(Number(s.periodEnd) * 1000).toLocaleDateString(loc())}` : tr("Período encerrado", "Period ended")) : "—"}</dd>
-        <dt>{tr("Seu stake", "Your stake")}</dt><dd>{owner ? `${show(staked)} ${label}` : "—"}</dd>
-        <dt>{tr("Para resgatar", "To claim")}</dt><dd className="accent">{owner ? `${fmt(view?.pending ?? 0n, dec, 6)} ${label}` : "—"}</dd>
-      </dl>
+    <article className={`banca stake${mode !== "none" ? " aberta" : ""}`} aria-labelledby={`stake-${label}`}>
+      {/* a banquinha: sanefa e toldo com borda em ondas, estacas e balcão (só desenho) */}
+      <div className="banca-toldo" aria-hidden="true" />
+      <div className="banca-corpo">
+        <div className="card stk-card">
+          <div className="stk-head">
+            <h3 id={`stake-${label}`} className="stk-token"><span className={`dot ${label.toLowerCase()}`} aria-hidden="true" />{label}</h3>
+            <span className={`apr stk-placa${hasApr ? "" : " off"}`}><strong>{hasApr ? pct(apr, apr > 100 ? 0 : 2) : "—"}</strong><span> APR</span></span>
+          </div>
+          <dl className="kv stk-kv">
+            <dt>{tr("Total em stake", "Total staked")}</dt><dd>{s ? `${show(s.totalStaked)} ${label}` : "—"}</dd>
+            <dt title={tr("Recompensa da pool inteira, dividida entre todos que estão em stake, na proporção de cada um.", "Reward for the whole pool, split among everyone staking, in proportion to each stake.")}>{tr("Recompensa total da pool", "Total pool rewards")}</dt><dd>{s ? (active ? `${show(perDay, 4)} ${label}/${tr("dia até", "day until")} ${new Date(Number(s.periodEnd) * 1000).toLocaleDateString(loc())}` : tr("Período encerrado", "Period ended")) : "—"}</dd>
+            <dt>{tr("Seu stake", "Your stake")}</dt><dd className="stk-mine">{owner ? `${show(staked)} ${label}` : "—"}</dd>
+            <dt>{tr("Para resgatar", "To claim")}</dt><dd className="accent stk-mine">{owner ? `${fmt(view?.pending ?? 0n, dec, 6)} ${label}` : "—"}</dd>
+          </dl>
 
-      {mode === "none" ? (
-        <div className="row flexwrap gap">
-          <button type="button" className="btn primary grow" onClick={() => (owner ? setMode("stake") : setVisible(true))}>{tr("Colocar", "Stake")}</button>
-          <button type="button" className="btn ghost grow" disabled={!owner || staked === 0n} onClick={() => setMode("unstake")}>{tr("Retirar", "Unstake")}</button>
-          <button type="button" className="btn secondary grow" disabled={!owner || !view?.pending || busy} onClick={() => run("claim")}>{busy ? "…" : tr("Resgatar", "Claim")}</button>
-          <button type="button" className="btn secondary grow" disabled={!owner || restakeAmt <= 0n || busy} onClick={() => run("restake")}
-            title={tr("Resgata as recompensas e coloca de volta no stake, numa transação só", "Claims your rewards and stakes them again, in one transaction")}>{busy ? "…" : "Re-stake"}</button>
+          {mode === "none" ? (
+            <div className="stk-actions">
+              <button type="button" className="btn primary" onClick={() => (owner ? setMode("stake") : setVisible(true))}>{tr("Colocar", "Stake")}</button>
+              <button type="button" className="btn ghost" disabled={!owner || staked === 0n} onClick={() => setMode("unstake")}>{tr("Retirar", "Unstake")}</button>
+              <button type="button" className="btn secondary" disabled={!owner || !view?.pending || busy} onClick={() => run("claim")}>{busy ? "…" : tr("Resgatar", "Claim")}</button>
+              <button type="button" className="btn secondary" disabled={!owner || restakeAmt <= 0n || busy} onClick={() => run("restake")}
+                title={tr("Resgata as recompensas e coloca de volta no stake, numa transação só", "Claims your rewards and stakes them again, in one transaction")}>{busy ? "…" : "Re-stake"}</button>
+            </div>
+          ) : (
+            <div className="panel stk-panel">
+              <div className="stk-label-row">
+                <label htmlFor={`in-${label}`}>{mode === "stake" ? tr("Quanto colocar em stake?", "How much to stake?") : tr("Quanto retirar?", "How much to unstake?")}</label>
+                <button type="button" className="link-btn" onClick={() => setInput(fmtInput(limit, dec, dec))}>{tr("Máx", "Max")}: {show(limit)}</button>
+              </div>
+              <div className={`stk-tag${mode === "unstake" ? " out" : ""}`}>
+                <input id={`in-${label}`} className="amount sm" inputMode="decimal" placeholder={zero()} value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" />
+                <span className="stk-unit">{label}</span>
+              </div>
+              <div className="stk-confirm">
+                <button type="button" className="btn ghost" onClick={() => { setMode("none"); setInput(""); }}>{tr("Cancelar", "Cancel")}</button>
+                <button type="button" className="btn primary grow" disabled={!amount || !!err || busy} onClick={() => run(mode)}>
+                  {busy ? tr("Confirmando…", "Confirming…") : err ?? (mode === "stake" ? tr("Colocar em stake", "Stake") : tr("Retirar do stake", "Unstake"))}
+                </button>
+              </div>
+              {mode === "stake" && !view?.position && <p className="note">{tr("Primeiro stake: cria sua conta de posição (custa ~0,0016 SOL de aluguel, que não volta).", "First stake: creates your position account (costs ~0.0016 SOL in rent, not refunded).")}</p>}
+              {mode === "unstake" && <p className="note">{tr("Sem prazo nem multa. Retirar não resgata as recompensas: elas continuam em Para resgatar.", "No lock-up or penalty. Unstaking doesn't claim your rewards: they stay in To claim.")}</p>}
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="panel">
-          <div className="row between muted small">
-            <label htmlFor={`in-${label}`}>{mode === "stake" ? tr("Quanto colocar em stake?", "How much to stake?") : tr("Quanto retirar?", "How much to unstake?")}</label>
-            <button type="button" className="link-btn" onClick={() => setInput(fmtInput(limit, dec, dec))}>{tr("Máx", "Max")}: {show(limit)}</button>
-          </div>
-          <div className="row">
-            <input id={`in-${label}`} className="amount sm" inputMode="decimal" placeholder={zero()} value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" />
-            <span className="muted">{label}</span>
-          </div>
-          <div className="row gap">
-            <button type="button" className="btn ghost" onClick={() => { setMode("none"); setInput(""); }}>{tr("Cancelar", "Cancel")}</button>
-            <button type="button" className="btn primary grow" disabled={!amount || !!err || busy} onClick={() => run(mode)}>
-              {busy ? tr("Confirmando…", "Confirming…") : err ?? (mode === "stake" ? tr("Colocar em stake", "Stake") : tr("Retirar do stake", "Unstake"))}
-            </button>
-          </div>
-          {mode === "stake" && !view?.position && <p className="note">{tr("Primeiro stake: cria sua conta de posição (custa ~0,0016 SOL de aluguel, que não volta).", "First stake: creates your position account (costs ~0.0016 SOL in rent, not refunded).")}</p>}
-          {mode === "unstake" && <p className="note">{tr("Sem prazo nem multa. Retirar não resgata as recompensas: elas continuam em Para resgatar.", "No lock-up or penalty. Unstaking doesn't claim your rewards: they stay in To claim.")}</p>}
-        </div>
-      )}
+      </div>
+      <div className="banca-balcao caixote" aria-hidden="true" />
     </article>
   );
 }

@@ -1,0 +1,275 @@
+/* =====================================================================
+   Stake, Pools e Trending: a rua da feira.
+   Stake: três banquinhas lado a lado, cada uma com seu toldo, o APR numa
+   plaquinha pendurada e o formulário no balcão.
+   Pools: as pools são banquinhas pequenas numa fileira; a escolhida abre
+   debaixo do toldo grande, com as reservas em caixotes de madeira.
+   Trending: uma tabela limpa em lona branca, cabeçalho em tábua, altas e
+   baixas com seta e cor.
+   Tokens próprios com prefixo --sp- (os dois temas). O resto vem de index.css.
+   ===================================================================== */
+
+:root {
+  --sp-lona: #EFE4CB;          /* lona creme sob o lampião (listra clara dos toldos pequenos) */
+  --sp-mute-a: #4A3770;        /* toldo apagado das bancas não escolhidas */
+  --sp-mute-b: #33224F;
+  --sp-sel: #F5C62B;            /* contorno da banca escolhida (o contorno escuro some na noite) */
+}
+[data-theme="light"] {
+  --sp-lona: #FFFFFF;
+  --sp-mute-a: #DCD6E4;
+  --sp-mute-b: #FFFFFF;
+  --sp-sel: #241539;
+}
+
+/* ---------- peças de barraca reaproveitadas (toldo pequeno com borda em ondas) ---------- */
+.banca-toldo, .pf-mini-toldo {
+  --a: var(--bk-a, var(--awning-a)); --b: var(--bk-b, var(--awning-b));
+  position: relative; display: block; height: 30px; border-top: 7px solid var(--valance); border-radius: 6px 6px 0 0;
+  background: repeating-linear-gradient(90deg, var(--a) 0 24px, var(--b) 24px 48px);
+  box-shadow: inset 0 -6px 0 rgba(36, 21, 57, 0.10);
+}
+.banca-toldo::after, .pf-mini-toldo::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; z-index: 2;
+  background:
+    radial-gradient(circle at 12px 0, var(--a) 11.5px, transparent 12px) 0 0 / 48px 12px repeat-x,
+    radial-gradient(circle at 36px 0, var(--b) 11.5px, transparent 12px) 0 0 / 48px 12px repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(36, 21, 57, 0.16));
+}
+
+/* =====================================================================
+   Stake
+   ===================================================================== */
+.stake-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 40px 32px; align-items: start; }
+.stake-note { margin: 0; max-width: 72ch; }
+
+.banca { min-width: 0; display: flex; flex-direction: column; }
+/* cada banca tem seu toldo: roxo e amarelo, roxo e lona, amarelo e lona */
+.stake-grid > .banca:nth-child(3n+2) { --bk-a: var(--awning-a); --bk-b: var(--sp-lona); }
+.stake-grid > .banca:nth-child(3n+3) { --bk-a: var(--awning-b); --bk-b: var(--sp-lona); }
+.banca-toldo { margin: 0 -4px; }
+.banca-corpo { position: relative; flex: 1; display: flex; flex-direction: column; padding: 26px 18px 12px; }
+.banca-corpo::before, .banca-corpo::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7px; background: var(--pole); border-radius: 2px; }
+.banca-corpo::before { left: 4px; border-left: 2px solid var(--pole-edge); }
+.banca-corpo::after { right: 4px; border-right: 2px solid var(--pole-edge); }
+.banca-balcao { height: 14px; margin: 0 -4px; border: 2px solid var(--pole-edge); border-radius: 4px; box-shadow: 0 4px 0 rgba(36, 21, 57, 0.12); }
+
+.stk-card { flex: 1; position: relative; z-index: 1; border-color: var(--contour); padding: 18px 20px 20px; gap: 16px; transition: box-shadow .15s ease, transform .15s ease; }
+.banca.aberta .stk-card { box-shadow: 0 5px 0 var(--contour); transform: translateY(-2px); }
+
+.stk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.stk-token { display: inline-flex; align-items: center; gap: 10px; margin: 6px 0 0; font: 400 32px/1 var(--font-sign); color: var(--title); letter-spacing: .2px; }
+.stk-token .dot { width: 30px; height: 30px; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--contour); }
+
+/* A plaquinha do APR: cartolina amarela pendurada por um barbante no toldo */
+.stk-placa { position: relative; flex: none; display: inline-flex; align-items: baseline; gap: 4px; margin-top: -48px; padding: 20px 14px 10px; border-radius: 6px;
+  background: var(--sign); color: var(--on-sign); box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(3deg); transform-origin: 50% 0; font-variant-numeric: tabular-nums; }
+.stk-placa::before { content: ""; position: absolute; top: 7px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.stk-placa::after { content: ""; position: absolute; bottom: 100%; left: 50%; width: 2px; height: 14px; margin-left: -1px; background: var(--pole-edge); }
+.stk-placa strong { font: 400 38px/1 var(--font-sign); }
+.stk-placa > span { font-size: 15px; font-weight: 800; }
+.stake-grid > .banca:nth-child(3n+2) .stk-placa { background: var(--sign2); transform: rotate(-2.5deg); }
+.stk-placa.off { background: var(--soft2); color: var(--muted); box-shadow: 0 3px 0 var(--sign-shadow); }
+.stake-grid > .banca:nth-child(3n+2) .stk-placa.off { background: var(--soft2); }
+
+.stk-kv { padding-top: 14px; border-top: 2px dashed var(--line2); }
+.stk-kv { grid-template-columns: minmax(0, 1fr) auto; }
+.stk-kv dt { line-height: 1.35; }
+.stk-kv dd { line-height: 1.35; white-space: nowrap; }
+/* a recompensa da pool é a linha longa: rótulo em cima, valor embaixo */
+.stk-kv dt:nth-of-type(2) { grid-column: 1 / -1; margin-bottom: -6px; }
+.stk-kv dd:nth-of-type(2) { grid-column: 1 / -1; text-align: left; white-space: normal; }
+.stk-kv dd.stk-mine { font-weight: 800; }
+
+.stk-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
+.stk-actions .btn { padding: 0 8px; }
+.stk-actions .btn.primary { grid-column: 1 / -1; min-height: 54px; border-radius: 12px; font: 400 24px/1 var(--font-sign); letter-spacing: .4px; box-shadow: 0 4px 0 var(--contour); }
+
+.stk-panel { border-top: 2px dashed var(--line2); gap: 12px; }
+.stk-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 700; }
+.stk-label-row .link-btn { min-height: 44px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* valor numa plaquinha, como no Swap (amarela para colocar, laranja para retirar) */
+.stk-tag, .pf-tag { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 30px; border-radius: 6px; background: var(--sign); color: var(--on-sign); box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-.8deg); }
+.stk-tag.out { background: var(--sign2); transform: rotate(.6deg); }
+.stk-tag::before, .pf-tag::before { content: ""; position: absolute; top: 50%; left: 11px; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.stk-tag:focus-within, .pf-tag:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.stk-tag .amount, .pf-tag .amount { height: 52px; padding: 0; color: var(--on-sign); font-size: 34px; }
+.stk-tag .amount::placeholder, .pf-tag .amount::placeholder { color: var(--sign-ph); }
+.stk-tag input.amount:focus-visible, .pf-tag input.amount:focus-visible { outline: none; }
+.stk-unit, .pf-unit { flex: none; font-weight: 800; font-size: 17px; }
+.stk-confirm { display: flex; gap: 10px; }
+
+/* =====================================================================
+   Pools
+   ===================================================================== */
+.pool-feira { display: flex; flex-direction: column; min-width: 0; }
+
+/* a fileira de banquinhas: uma por pool */
+.pf-bancas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; padding: 0 28px; margin-bottom: 22px; }
+.pf-banca { --bk-a: var(--sp-mute-a); --bk-b: var(--sp-mute-b);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 14px;
+  border: 2px solid var(--line2); border-radius: 12px; background: var(--card); color: var(--text); text-align: center;
+  transition: transform .15s ease, box-shadow .15s ease; }
+.pf-banca .pf-mini-toldo { align-self: stretch; margin: -2px -14px 10px; height: 24px; border-top-width: 6px; border-radius: 10px 10px 0 0; }
+.pf-banca .pf-mini-toldo::after { height: 10px;
+  background:
+    radial-gradient(circle at 12px 0, var(--a) 11.5px, transparent 12px) 0 0 / 48px 10px repeat-x,
+    radial-gradient(circle at 36px 0, var(--b) 11.5px, transparent 12px) 0 0 / 48px 10px repeat-x; }
+.pf-banca:not(.on) .pf-mini-toldo { border-top-color: var(--line2); }
+.pf-banca:hover { background: var(--soft); }
+.pf-banca.on { --bk-a: var(--awning-a); --bk-b: var(--awning-b); border-color: var(--sp-sel); box-shadow: 0 4px 0 var(--sp-sel); transform: translateY(-3px); }
+/* a escolhida aponta para o toldo grande logo abaixo */
+.pf-banca.on::after { content: ""; position: absolute; left: 50%; bottom: -16px; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--contour); border-bottom: 0; border-top-color: var(--sp-sel); }
+.pf-pair { display: inline-flex; align-items: center; gap: 10px; }
+.pf-dots { display: inline-flex; }
+.pf-dots .dot { width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--card); }
+.pf-dots .dot + .dot { margin-left: -7px; }
+.pf-pair-name { font: 400 24px/1.05 var(--font-sign); letter-spacing: .3px; white-space: nowrap; }
+.pf-fee { display: inline-block; padding: 3px 9px; border-radius: 4px; background: var(--soft2); color: var(--text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; transform: rotate(-1.5deg); }
+.pf-banca.on .pf-fee { background: var(--sign); color: var(--on-sign); box-shadow: 0 2px 0 var(--sign-shadow); }
+
+/* a barraca grande da pool escolhida */
+.pf-stall { display: flex; flex-direction: column; min-width: 0; }
+.pf-valance { height: 10px; margin: 0 6px; background: var(--valance); border-radius: 6px 6px 0 0; }
+.pf-awning { position: relative; height: 54px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 40px, var(--awning-b) 40px 80px); box-shadow: inset 0 -10px 0 rgba(36, 21, 57, 0.10); }
+.pf-awning::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 20px; z-index: 2;
+  background:
+    radial-gradient(circle at 20px 0, var(--awning-a) 19.5px, transparent 20px) 0 0 / 80px 20px repeat-x,
+    radial-gradient(circle at 60px 0, var(--awning-b) 19.5px, transparent 20px) 0 0 / 80px 20px repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(36, 21, 57, 0.18)); }
+.pf-body { position: relative; padding: 34px 28px 18px; background: radial-gradient(ellipse 70% 55% at 50% 0, var(--glow), transparent 75%); }
+.pf-body::before, .pf-body::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9px; background: var(--pole); border-radius: 2px; }
+.pf-body::before { left: 9px; border-left: 2px solid var(--pole-edge); }
+.pf-body::after { right: 9px; border-right: 2px solid var(--pole-edge); }
+.pf-counter { height: 18px; border: 2px solid var(--pole-edge); border-radius: 4px; box-shadow: 0 4px 0 rgba(36, 21, 57, 0.12); }
+
+.pf-stall .card.pool { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 40px; border-color: var(--contour); padding: 24px 28px 26px; }
+.pf-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pf-stock .h-card { font-size: 30px; line-height: 1; }
+
+/* reservas: o estoque em caixotes de madeira */
+.pf-crates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pf-crate { position: relative; background: repeating-linear-gradient(180deg, var(--wood-grain) 0 2px, transparent 2px 9px), var(--wood); padding: 12px 14px 12px; border: 2px solid var(--pole-edge); border-radius: 6px; color: var(--wood-ink);
+  box-shadow: inset 0 -5px 0 var(--wood-line), 0 3px 0 rgba(36, 21, 57, 0.12); }
+.pf-crate .small { font-weight: 700; color: var(--wood-ink); }
+.pf-crate .stat-v { margin-top: 2px; font-size: 32px; color: var(--wood-ink); overflow-wrap: anywhere; }
+
+.pf-act { border-left: 2px dashed var(--line2); margin-left: -20px; padding-left: 18px; }
+.pf-act > .note:last-child { margin-top: 4px; }
+.pf-actions { display: flex; flex-direction: column; gap: 10px; }
+.pf-panel { border-top: 0; padding-top: 0; gap: 14px; }
+.pf-panel > .muted.small, .pf-panel > label.muted { font-size: 15px; font-weight: 700; color: var(--text); }
+.pf-panel .chip { justify-content: center; }
+
+/* =====================================================================
+   Trending: tabela em lona branca
+   ===================================================================== */
+.radar-sec { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.radar-lona { position: relative; padding: 30px 0 0; gap: 16px; border-color: var(--contour); overflow: hidden; }
+/* barra listrada no alto da lona, como a franja do topo */
+.radar-lona::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 20px, var(--awning-b) 20px 40px); }
+.rd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 0 22px; }
+.rd-bar .seg button { min-height: 44px; padding: 0 14px; font-size: 15px; }
+.rd-bar .cg-attr { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
+
+.rd-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+.rd-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+table.radar { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+/* cabeçalho em tábua de caixote */
+table.radar thead tr { background: repeating-linear-gradient(180deg, var(--wood-grain) 0 2px, transparent 2px 9px), var(--wood); }
+table.radar th { padding: 11px 14px; color: var(--wood-ink); font-size: 14px; font-weight: 800; text-align: left; white-space: nowrap; border-top: 2px solid var(--wood-line); border-bottom: 2px solid var(--wood-line); }
+table.radar th:first-child, table.radar td:first-child { padding-left: 22px; }
+table.radar th:last-child, table.radar td:last-child { padding-right: 22px; }
+table.radar td { padding: 10px 14px; border-bottom: 2px dashed var(--line); white-space: nowrap; vertical-align: middle; }
+table.radar tbody tr:last-child td { border-bottom: 0; }
+table.radar tbody tr:hover td { background: var(--soft); }
+table.radar .num { text-align: right; }
+table.radar .tok { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; }
+table.radar .tok:hover .rd-name strong { text-decoration: underline; text-underline-offset: 3px; }
+table.radar .tok img, table.radar .tok-ph { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--soft2); display: inline-block; box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--line2); }
+.rd-name { display: flex; flex-direction: column; line-height: 1.2; }
+.rd-name strong { font-size: 16px; font-weight: 800; }
+.rd-name small { font-size: 13px; }
+.rd-price { font-weight: 700; }
+.rd-chg { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-weight: 800; }
+.rd-chg.up { color: var(--gain); }
+.rd-chg.down { color: var(--err); }
+.rd-chg svg { flex: none; }
+/* alertas: etiquetas de cartolina; quebram linha em vez de empurrar a tabela */
+table.radar td.tags { white-space: normal; min-width: 150px; max-width: 230px; }
+table.radar td.tags .tag { font-size: 13px; padding: 2px 9px; border-radius: 4px; }
+.rd-note { padding: 0 22px 22px; max-width: none; }
+.radar-lona > p.muted { padding: 0 22px 22px; margin: 0; }
+
+/* =====================================================================
+   Telas menores
+   ===================================================================== */
+@media (max-width: 1040px) {
+  .pf-stall .card.pool { grid-template-columns: minmax(0, 1fr); }
+  .pf-act { margin-left: 0; padding-left: 0; border-left: 0; padding-top: 18px; border-top: 2px dashed var(--line2); }
+  .pf-bancas { padding: 0; }
+}
+@media (max-width: 760px) {
+  /* primeira coluna fica parada enquanto a tabela rola para o lado */
+  table.radar th:first-child, table.radar td:first-child { position: sticky; left: 0; z-index: 1; padding-left: 14px; padding-right: 10px; }
+  table.radar td:first-child { background: var(--card); box-shadow: 2px 0 0 var(--line); }
+  table.radar thead th:first-child { background: repeating-linear-gradient(180deg, var(--wood-grain) 0 2px, transparent 2px 9px), var(--wood); box-shadow: 2px 0 0 var(--wood-line); }
+  table.radar th:last-child, table.radar td:last-child { padding-right: 14px; }
+  /* no celular a tábua do cabeçalho fica lisa (a coluna parada não desalinha os veios) e os alertas ficam numa linha só */
+  table.radar thead tr, table.radar thead th:first-child { background: var(--wood); }
+  table.radar td.tags { white-space: nowrap; max-width: none; }
+}
+@media (max-width: 600px) {
+  .stake-grid { gap: 40px; }
+  .banca-corpo { padding: 22px 12px 10px; }
+  .banca-corpo::before, .banca-corpo::after { width: 6px; border: 0; }
+  .banca-corpo::before { left: 2px; }
+  .banca-corpo::after { right: 2px; }
+  .stk-card { padding: 14px 14px 16px; gap: 14px; border-radius: 12px; }
+  .stk-token { font-size: 28px; }
+  .stk-placa { margin-top: -42px; padding: 18px 12px 8px; }
+  .stk-placa strong { font-size: 32px; }
+  .stk-kv { font-size: 14px; gap: 8px 12px; }
+  .stk-actions .btn { font-size: 14px; }
+
+  .pf-bancas { gap: 8px; margin-bottom: 18px; }
+  .pf-banca { gap: 6px; padding: 0 4px 10px; border-radius: 10px; }
+  .pf-banca .pf-mini-toldo { margin: -2px -6px 8px; height: 18px; border-top-width: 5px; }
+  .pf-pair { flex-direction: column; gap: 4px; }
+  .pf-dots .dot { width: 20px; height: 20px; }
+  .pf-pair-name { font-size: 17px; }
+  .pf-fee { font-size: 12px; padding: 2px 6px; }
+  .pf-stall { margin: 0 -6px; }
+  .pf-valance { height: 7px; margin: 0 4px; border-radius: 5px 5px 0 0; }
+  .pf-awning { height: 28px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 30px, var(--awning-b) 30px 60px); box-shadow: inset 0 -6px 0 rgba(36, 21, 57, 0.10); }
+  .pf-awning::after { height: 15px;
+    background:
+      radial-gradient(circle at 15px 0, var(--awning-a) 14.5px, transparent 15px) 0 0 / 60px 15px repeat-x,
+      radial-gradient(circle at 45px 0, var(--awning-b) 14.5px, transparent 15px) 0 0 / 60px 15px repeat-x; }
+  .pf-body { padding: 23px 14px 12px; }
+  .pf-body::before, .pf-body::after { width: 6px; border: 0; }
+  .pf-body::before { left: 5px; }
+  .pf-body::after { right: 5px; }
+  .pf-counter { height: 14px; }
+  .pf-stall .card.pool { padding: 14px 14px 16px; gap: 14px; border-radius: 12px; }
+  .pf-stock .h-card { font-size: 24px; }
+  .pf-crates { gap: 8px; }
+  .pf-crate { padding: 10px 10px; }
+  .pf-crate .stat-v { font-size: 24px; }
+  .pf-col .kv { font-size: 14px; gap: 8px 12px; }
+  .pf-stall .btn.big { min-height: 54px; font-size: 23px; }
+
+  .radar-lona { padding-top: 24px; gap: 12px; }
+  .radar-lona::before { height: 8px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 16px, var(--awning-b) 16px 32px); }
+  .rd-bar { padding: 0 14px; }
+  .rd-bar .seg { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rd-bar .seg button { padding: 0 6px; font-size: 14px; }
+  table.radar { font-size: 14px; }
+  table.radar td { padding: 8px 12px; }
+  .rd-note { padding: 0 14px 16px; }
+  .radar-lona > p.muted { padding: 0 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-banca, .pf-banca.on, .stk-card, .banca.aberta .stk-card { transition: none; }
+}

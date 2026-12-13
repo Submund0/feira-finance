@@ -93,7 +93,7 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
 
   if (!owner) {
     return (
-      <article className="card empty">
+      <article className="card empty port-banca port-empty">
         <h2 className="h-card">{tr("Conecte a carteira para ver seu perfil", "Connect your wallet to see your portfolio")}</h2>
         <p className="muted">{tr("Aqui aparecem seus saldos, a liquidez que você colocou nas pools, o que está rendendo no stake, suas apostas SIM/NÃO e suas posições de long/short.", "Here you'll see your balances, the liquidity you added to pools, what's earning in stake, your YES/NO bets and your long/short positions.")}</p>
         <button type="button" className="btn primary big" onClick={() => setVisible(true)}>{tr("Conectar carteira", "Connect wallet")}</button>
@@ -105,20 +105,26 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
   const totalKnown = prices != null;
   return (
     <div className="profile">
-      <article className="card hero-total">
-        <span className="muted">{tr("Patrimônio estimado na Feira", "Estimated holdings on Feira")}</span>
-        <strong className="total">{totalKnown ? usd(view.total) : "—"}</strong>
+      <article className="hero-total">
+        {/* o saldo total numa plaquinha pendurada; ao lado, de que bancas ele vem */}
+        <div className="port-plaque">
+          <svg className="port-string" aria-hidden="true" width="60" height="30" viewBox="0 0 60 30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M2 2 Q30 -2 30 26" /></svg>
+          <span>{tr("Patrimônio estimado na Feira", "Estimated holdings on Feira")}</span>
+          <strong className="total">{totalKnown ? usd(view.total) : "—"}</strong>
+        </div>
+        <div className="port-split">
         <div className="mix" aria-hidden="true">
           {view.parts.map((v, i) => v > 0 && <span key={i} className={`mix-${i}`} style={{ flexGrow: v }} />)}
         </div>
         <ul className="legend">
-          {view.parts.map((v, i) => <li key={i}><span className={`sw mix-${i}`} aria-hidden="true" />{labels[i]} <strong>{totalKnown ? usd(v) : "—"}</strong></li>)}
+          {view.parts.map((v, i) => <li key={i}><span className={`sw mix-${i}`} aria-hidden="true" /><span>{labels[i]}</span> <strong>{totalKnown ? usd(v) : "—"}</strong></li>)}
         </ul>
+        </div>
         <p className="note">{tr("Valores em dólar pela CoinGecko (BRS conta como real). Apostas abertas e posições usam o preço de agora: são estimativas. O saldo do Cofre fica na página Cofre. Tokens de teste da devnet, sem valor real.", "USD values from CoinGecko (BRS counts as Brazilian real). Open bets and positions use current prices, so they're estimates. The Cofre balance is on the Cofre page. Devnet test tokens with no real value.")}</p>
       </article>
 
       <div className="profile-grid">
-        <article className="card">
+        <article className="card port-banca">
           <h3 className="h-token">{tr("Carteira", "Wallet")}</h3>
           <dl className="kv">
             {view.wallet.map((w) => (
@@ -136,7 +142,7 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
           </dl>
         </article>
 
-        <article className="card">
+        <article className="card port-banca">
           <div className="row between"><h3 className="h-token">{tr("Liquidez nas pools", "Pool liquidity")}</h3><a href={href("pools")} className="small">Pools →</a></div>
           {view.lps.length === 0 ? <p className="muted small">{tr("Você ainda não colocou liquidez. Quem coloca recebe uma parte da taxa de cada troca do par.", "You haven't added liquidity yet. Liquidity providers get a share of the fee on every swap in the pair.")}</p> : (
             <ul className="hist">
@@ -151,7 +157,7 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
           )}
         </article>
 
-        <article className="card">
+        <article className="card port-banca">
           <div className="row between"><h3 className="h-token">{tr("Rendendo no stake", "Earning in stake")}</h3><a href={href("stake")} className="small">Stake →</a></div>
           {view.stakes.length === 0 ? <p className="muted small">{tr("Nada em stake. Deixe tokens parados lá e receba recompensas por segundo.", "Nothing staked. Leave tokens there and earn rewards every second.")}</p> : (
             <ul className="hist">
@@ -166,7 +172,7 @@ export function ProfilePage({ cfg, feira, onTx, prices }: Props) {
           )}
         </article>
 
-        <article className="card">
+        <article className="card port-banca">
           <div className="row between"><h3 className="h-token">{tr("Apostas SIM/NÃO", "YES/NO bets")}</h3><a href={href("mercados")} className="small">Prediction Markets →</a></div>
           {view.bets.length === 0 ? <p className="muted small">{tr("Nenhuma aposta. Cada ficha certa nos mercados paga 1 USDC.", "No bets. Each winning share in the markets pays 1 USDC.")}</p> : (
             <ul className="hist">

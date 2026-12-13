@@ -1,0 +1,292 @@
+/* =====================================================================
+   Trade (#/acoes) e Portfolio (#/perfil) — identidade "Barraca de dia".
+   Trade: o painel de abrir posição fica debaixo do toldo (a mesma barraca
+   do Swap: .stall, .awning, .stall-body, .stall-counter de swap.css);
+   long e short são plaquinhas com seta; o gráfico fica em lona limpa;
+   o preço na rede é uma plaquinha amarela.
+   Portfolio: o patrimônio numa plaquinha pendurada e cada tipo de saldo
+   numa banca com sua faixa de toldo.
+   Só usa os tokens de index.css; os poucos tokens próprios têm prefixo --trade-.
+   ===================================================================== */
+
+:root {
+  --trade-short-soft: rgba(255, 154, 143, 0.10);   /* fundo da plaquinha de short apagada (noite) */
+  --trade-long-soft: rgba(126, 214, 143, 0.10);
+  --trade-raised: #F5C62B;      /* borda do mercado escolhido: à noite o contorno some no roxo, então acende */
+  --trade-raised-edge: #B98C0A;
+}
+[data-theme="light"] {
+  --trade-short-soft: #FBEFEE;
+  --trade-long-soft: #EEF6EF;
+  --trade-raised: #241539;
+  --trade-raised-edge: #241539;
+}
+
+/* ---------- Trade: estrutura ---------- */
+.px { display: flex; flex-direction: column; gap: 12px; font-variant-numeric: tabular-nums; }
+.px .card { padding: 14px 16px; border-radius: 12px; gap: 12px; }
+/* à esquerda, de cima para baixo: gráfico, suas posições e o cofre; a barraca fica à direita */
+.px-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-areas: "chart order" "bottom order" "book order" ". order"; grid-template-rows: auto auto auto 1fr; gap: 12px; align-items: start; }
+.px-grid > * { min-width: 0; }
+.px-chart { grid-area: chart; }
+.px-book { grid-area: book; }
+.px-order { grid-area: order; position: sticky; top: 12px; }
+.px-bottom { grid-area: bottom; min-height: 180px; }
+
+/* fita de mercados: cada mercado é uma etiqueta; a escolhida fica em relevo */
+.px-ticker { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; }
+.px-ticker::-webkit-scrollbar { display: none; }
+.px-tick { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid var(--line2); background: var(--card); color: var(--text); font-size: 14px; white-space: nowrap; }
+.px-tick:hover { border-color: var(--field-line); }
+.px-tick.on { border-color: var(--trade-raised); box-shadow: 0 3px 0 var(--trade-raised-edge); }
+.px-tick-p { color: var(--muted); }
+.px-dot { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 11px/1 var(--font-body); color: #fff; background: #5B546B; flex: none; }
+.px-dot.k-crypto { background: linear-gradient(135deg, #F7931A, #E8590C); }
+.px-dot.k-stock { background: linear-gradient(135deg, #7B3FC4, #5B2A9A); }
+.px-dot.big { width: 32px; height: 32px; font-size: 15px; }
+
+/* cabeçalho do mercado: ativo, plaquinha do preço na rede e os números calmos ao lado */
+.px .px-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 32px; padding: 14px 20px; }
+.px-pick { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 10px 4px 4px; border-radius: 10px; cursor: pointer; }
+.px-pick:hover { background: var(--soft); }
+.px-pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.px-pick select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.px-pick-name { display: flex; flex-direction: column; line-height: 1.15; }
+.px-pick-name strong { font: 400 30px/1 var(--font-sign); letter-spacing: .2px; }
+.px-badge { font-size: 13px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--soft2); color: var(--text); }
+.px-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin: 0; }
+.px-stats div { display: flex; flex-direction: column; gap: 2px; }
+.px-stats dt { font-size: 13px; color: var(--muted); }
+.px-stats dt[title] { text-decoration: underline dotted var(--field-line); text-underline-offset: 3px; }
+.px-stats dd { margin: 0; font-size: 15px; font-weight: 700; }
+/* plaquinha do preço na rede */
+.px-stats .px-price { position: relative; padding: 8px 18px 8px 30px; border-radius: 6px; background: var(--sign); color: var(--on-sign); box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-1.5deg); margin-right: 4px; }
+.px-stats .px-price::before { content: ""; position: absolute; top: 50%; left: 11px; width: 9px; height: 9px; margin-top: -4px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.px-stats .px-price dt { color: var(--on-sign); font-weight: 700; text-decoration-color: currentColor; }
+.px-stats .px-price dd { font: 400 30px/1.05 var(--font-sign); color: var(--on-sign); }
+
+/* barras de abas e tempo gráfico */
+.px-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.px-tf, .px-tabs { display: flex; gap: 2px; }
+.px-tf button, .px-tabs button { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; }
+.px-tf button:hover, .px-tabs button:hover { color: var(--text); }
+.px-tf button.on { background: var(--highlight); color: var(--on-highlight); box-shadow: inset 0 -3px 0 var(--highlight-edge); }
+.px-tabs { border-bottom: 2px solid var(--line); }
+.px-tabs button { border-radius: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.px-tabs .on { color: var(--text); border-bottom-color: var(--highlight-edge); }
+
+/* gráfico em lona limpa: cartão branco, sem caixa cinza em volta */
+.px .px-chart { padding-bottom: 8px; }
+.px-candles { width: 100%; min-height: 300px; }
+.px-ph { display: grid; place-items: center; border-radius: 10px; border: 2px dashed var(--line2); background: transparent; color: var(--muted); font-size: 15px; height: 420px; }
+
+/* cofre e negócios (coluna do meio, calma) */
+.px-vault { display: flex; flex-direction: column; gap: 14px; }
+.px-vault p { margin: 0; line-height: 1.5; }
+.px-meter { display: flex; flex-direction: column; gap: 6px; }
+.px-meter .row { flex-wrap: wrap; gap: 2px 10px; }
+.px-meter .row > span:first-child { white-space: nowrap; }
+.px-meter-bar { height: 8px; border-radius: 999px; background: var(--soft2); overflow: hidden; }
+.px-meter-bar span { display: block; height: 100%; border-radius: inherit; min-width: 2px; }
+.t-accent { background: var(--accent); } .t-up { background: var(--up); } .t-down { background: var(--down); }
+.px-trades { display: flex; flex-direction: column; gap: 2px; max-height: 460px; overflow-y: auto; }
+.px-trades-h, .px-trade { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; align-items: center; padding: 5px 2px; }
+.px-trade span:not(:first-child), .px-trades-h span:not(:first-child) { text-align: right; }
+.px-trades p { margin: 8px 0; }
+
+/* long/short nas tabelas: seta + texto, além da cor */
+.px-side-tag { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
+.px-side-tag.up { color: var(--gain); }
+.px-side-tag.down { color: var(--err); }
+.px-side-ic { flex: none; }
+
+/* ---------- Trade: a barraca de abrir posição ---------- */
+.px-order.stall { display: flex; flex-direction: column; }
+.px-order .stall-body { padding: 30px 22px 14px; }
+.px .px-order-card { position: relative; z-index: 1; border-color: var(--contour); border-radius: 14px; padding: 18px 18px 20px; gap: 14px; }
+.px-order-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.px-order-head .h-card { font-size: 28px; line-height: 1; }
+.px-kind { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 2px solid var(--line2); font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+/* Long e Short: duas plaquinhas. A escolhida fica pintada (verde-folha ou vermelho), inclinada e com sombra;
+   a outra fica apagada, mas com a seta e o texto na cor do lado. */
+.px-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 0 2px; }
+.px-side-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 52px; padding: 0 6px 0 20px; white-space: nowrap; font-size: 14px; border-radius: 6px; border: 2px dashed var(--line2); font-weight: 800; transition: transform .14s ease, box-shadow .14s ease; }
+.px-side-btn::before { content: ""; position: absolute; top: 50%; left: 9px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.px-side-btn.long { background: var(--trade-long-soft); color: var(--gain); }
+.px-side-btn.short { background: var(--trade-short-soft); color: var(--err); }
+.px-side-btn:hover { border-color: currentColor; }
+.px-side-btn.on { border: 2px solid var(--contour); box-shadow: 0 3px 0 var(--contour); }
+.px-side-btn.on.up { background: var(--up); color: var(--on-up); transform: rotate(-1.5deg); }
+.px-side-btn.on.down { background: var(--down); color: var(--on-down); transform: rotate(1.5deg); }
+.px-side-btn .px-side-ic { width: 18px; height: 18px; }
+
+/* campos */
+.px-field { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 2px solid var(--line2); border-radius: 12px; background: var(--bg); }
+.px-field:focus-within { border-color: var(--contour); }
+.px-field > .row { gap: 12px; }
+/* a margem é escrita numa plaquinha amarela, como o "Você paga" do Swap */
+.px-tag { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 2px 12px 2px 28px; border-radius: 6px; background: var(--sign); color: var(--on-sign); box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-1deg); }
+.px-tag::before { content: ""; position: absolute; top: 50%; left: 10px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.px-tag:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.px-tag .amount.sm { width: 100%; height: 48px; padding: 0; font-size: 30px; color: var(--on-sign); }
+.px-tag .amount::placeholder { color: var(--sign-ph); }
+.px-tag input.amount:focus-visible { outline: none; }
+.px-field .pill.select { min-height: 48px; border-color: var(--contour); }
+.px-range { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
+.px-pcts { display: flex; gap: 6px; }
+.px-pcts button { flex: 1; min-height: 44px; border-radius: 8px; border: 2px solid var(--line2); background: var(--card); color: var(--text); font-size: 14px; font-weight: 700; }
+.px-pcts button:not(:disabled):hover { border-color: var(--field-line); }
+.px-pcts button.on { color: var(--on-highlight); border-color: var(--highlight-edge); background: var(--highlight); box-shadow: inset 0 -3px 0 var(--highlight-edge); }
+.px-pcts button:disabled { opacity: 0.5; }
+.px-levnum { font: 400 28px/1 var(--font-sign); }
+.px-order .btn.big { min-height: 60px; font-size: 25px; box-shadow: 0 4px 0 var(--contour); }
+.px-order .btn.big:disabled { opacity: 1; background: var(--soft2); color: var(--muted); border-color: var(--line2); box-shadow: none; }
+.px-order .btn.big:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 0 var(--contour); }
+.px-summary { padding-top: 12px; border-top: 2px solid var(--line); }
+.px-summary dd { font-variant-numeric: tabular-nums; }
+.px-order .note { margin: 0; }
+
+/* posições e histórico */
+.px-empty { padding: 28px 0; text-align: center; margin: 0; }
+.px-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.px-table th { text-align: left; font-weight: 700; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+.px-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.px-table tr:last-child td { border-bottom: 0; }
+.px-table .btn.sm { min-height: 44px; }
+.px-table .btn.secondary { border-color: var(--field-line); }
+.px-table .link-btn { min-height: 44px; }
+.px-sym { display: inline-flex; align-items: center; gap: 6px; }
+.px-table .px-sym { color: var(--text); text-decoration: none; }
+.px-table button.px-sym strong { text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* na tela larga o cofre se espalha em três colunas: explicação, medidores e números */
+@media (min-width: 1200px) {
+  .px-vault { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px 32px; align-items: start; }
+  .px-vault > p { grid-column: 1; grid-row: 1 / span 3; }
+  .px-vault > .px-meter { grid-column: 2; }
+  .px-vault > .kv { grid-column: 3; grid-row: 1 / span 3; }
+}
+
+/* ---------- Trade: telas menores ---------- */
+@media (max-width: 1240px) {
+  .px-grid { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+@media (max-width: 860px) {
+  .px-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "chart" "order" "bottom" "book"; grid-template-rows: none; max-width: 640px; width: 100%; margin: 0 auto; }
+  .px-order { position: static; }
+}
+@media (max-width: 760px) {
+  .px-candles, .px-ph { height: 300px !important; }
+  .px .px-head { padding: 12px 14px; gap: 10px 18px; }
+  .px-stats { gap: 8px 18px; }
+  .px-stats .px-price { flex-basis: 100%; align-self: flex-start; }
+  .px-stats .px-price dd { font-size: 28px; }
+  .px-stats div:nth-child(n+5) { display: none; }
+  .px .card { padding: 12px; }
+  .px-tf button { padding: 0 12px; }
+}
+@media (max-width: 600px) {
+  .px-order.stall { margin: 0 -6px; }
+  .px-order .stall-valance { height: 7px; margin: 0 4px; border-radius: 5px 5px 0 0; }
+  .px-order .awning { height: 28px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 30px, var(--awning-b) 30px 60px); box-shadow: inset 0 -6px 0 rgba(36, 21, 57, 0.10); }
+  .px-order .awning::after { height: 15px;
+    background:
+      radial-gradient(circle at 15px 0, var(--awning-a) 14.5px, transparent 15px) 0 0 / 60px 15px repeat-x,
+      radial-gradient(circle at 45px 0, var(--awning-b) 14.5px, transparent 15px) 0 0 / 60px 15px repeat-x; }
+  .px-order .stall-body { padding: 23px 14px 12px; }
+  .px-order .stall-body::before, .px-order .stall-body::after { width: 6px; border: 0; }
+  .px-order .stall-body::before { left: 5px; }
+  .px-order .stall-body::after { right: 5px; }
+  .px-order .stall-counter { height: 14px; }
+  .px .px-order-card { padding: 14px 12px 16px; gap: 12px; }
+  .px-order-head .h-card { font-size: 24px; }
+  .px-side { gap: 8px; }
+  .px-side-btn { gap: 4px; font-size: 14px; padding: 0 4px; }
+  .px-side-btn::before { display: none; }
+  .px-side-btn .px-side-ic { width: 16px; height: 16px; }
+  .px-tag .amount.sm { font-size: 26px; height: 44px; }
+  .px-order .btn.big { min-height: 54px; font-size: 22px; }
+}
+
+/* ---------- Portfolio ---------- */
+.profile { display: flex; flex-direction: column; gap: 28px; }
+
+/* o patrimônio: plaquinha pendurada à esquerda, de onde ele vem à direita */
+.hero-total { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "plaque split" "note note"; align-items: center; gap: 20px 56px; padding: 26px 0 4px; }
+.port-plaque { grid-area: plaque; position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 300px; padding: 28px 30px 20px; border-radius: 6px; background: var(--sign); color: var(--on-sign); box-shadow: 0 4px 0 var(--sign-shadow); transform: rotate(-2deg); transform-origin: 44px 0; font-variant-numeric: tabular-nums; }
+.port-plaque::before { content: ""; position: absolute; top: 11px; left: 44px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.port-string { position: absolute; top: -28px; left: 20px; overflow: visible; color: var(--pole-edge); }
+.port-plaque > span { font-size: 16px; font-weight: 700; }
+.hero-total .total { font: 400 56px/1.02 var(--font-sign); color: var(--on-sign); letter-spacing: .3px; white-space: nowrap; }
+.port-split { grid-area: split; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hero-total > .note { grid-area: note; max-width: 80ch; }
+/* faixa da divisão: blocos como caixotes enfileirados */
+.mix { display: flex; height: 18px; border-radius: 5px; overflow: hidden; background: var(--soft); gap: 3px; }
+.mix span { display: block; min-width: 6px; border-radius: 3px; }
+.mix-0 { background: #2775CA; } .mix-1 { background: var(--awning-a); } .mix-2 { background: var(--awning-b); } .mix-3 { background: #2E7A3A; } .mix-4 { background: #FFA12E; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; font-size: 15px; color: var(--muted); }
+.legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; border-bottom: 2px dotted var(--line2); }
+.legend strong { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* bancas: cada tipo de saldo numa banca com sua faixa de toldo */
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; align-items: start; }
+.profile-grid > * { min-width: 0; }
+.card.port-banca, .profile .px-positions { position: relative; overflow: hidden; padding: 34px 22px 20px; gap: 14px; border-color: var(--line2); }
+.card.port-banca::before, .profile .px-positions::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 22px, var(--awning-b) 22px 44px); }
+.card.port-banca::after, .profile .px-positions::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 8px; pointer-events: none;
+  background:
+    radial-gradient(circle at 5.5px 0, var(--awning-a) 5px, transparent 5.5px) 0 0 / 22px 8px repeat-x,
+    radial-gradient(circle at 16.5px 0, var(--awning-b) 5px, transparent 5.5px) 0 0 / 22px 8px repeat-x; }
+.port-banca .h-token, .profile .px-positions .h-token { font: 400 24px/1.1 var(--font-sign); letter-spacing: .2px; color: var(--title); }
+.port-banca > .row.between { align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.port-banca > .row.between a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.port-banca > .h-token { display: flex; align-items: center; min-height: 44px; }
+.port-banca .kv { gap: 0; font-size: 15px; }
+.port-banca .kv dt, .port-banca .kv dd { padding: 9px 0; border-top: 1px solid var(--line); }
+.port-banca .kv dd { padding-left: 16px; }
+.port-banca .kv dt:first-of-type, .port-banca .kv dd:first-of-type { border-top: 0; }
+.port-banca .kv dt { color: var(--text); font-weight: 700; }
+.port-banca .kv dt .muted { font-weight: 500; }
+/* linhas das bancas: nome e valor em cima, o detalhe embaixo */
+.port-banca .hist { gap: 0; font-size: 15px; }
+.port-banca .hist li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "det det"; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.port-banca .hist li:first-child { border-top: 0; padding-top: 0; }
+.port-banca .hist li > :nth-child(1) { grid-area: name; }
+.port-banca .hist li > :nth-child(2) { grid-area: det; color: var(--muted); }
+.port-banca .hist li > :nth-child(3) { grid-area: val; font-size: 16px; }
+.port-banca .hist li > :nth-child(1).small { font-size: 15px; font-weight: 600; color: var(--text); }
+.port-banca .hist .up-t, .port-banca .hist .down-t { font-weight: 700; }
+.profile .h-sec { font-size: 32px; }
+.profile > .row.between a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.profile .px-positions h4 { margin: 8px 0 0; }
+
+/* desconectado: uma banca fechada esperando a carteira */
+.port-empty { max-width: 640px; }
+.port-empty .h-card { font-size: 30px; }
+.port-empty p { margin: 0; max-width: 56ch; }
+.port-empty .btn.big { max-width: 360px; }
+
+@media (max-width: 960px) {
+  .hero-total { grid-template-columns: minmax(0, 1fr); grid-template-areas: "plaque" "split" "note"; gap: 24px; padding-top: 30px; }
+  .port-plaque { justify-self: start; }
+  .profile-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .port-plaque { min-width: 0; max-width: 100%; padding: 24px 20px 14px; transform: rotate(-1.5deg); }
+  .port-plaque > span { font-size: 15px; }
+  .hero-total .total { font-size: 42px; }
+  .legend { grid-template-columns: minmax(0, 1fr); }
+  .card.port-banca, .profile .px-positions { padding: 30px 14px 16px; }
+  .port-banca .h-token, .profile .px-positions .h-token { font-size: 22px; }
+  .profile .h-sec { font-size: 26px; }
+}
+
+@media (max-width: 370px) {
+  .px-side-btn { white-space: normal; line-height: 1.15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-side-btn { transition: none; }
+}

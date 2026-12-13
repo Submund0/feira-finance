@@ -1,0 +1,133 @@
+/* =====================================================================
+   Swap: a barraca. Título e plaquinha "SOL agora" à esquerda; à direita o
+   cartão de troca debaixo do toldo, entre duas estacas, sobre o balcão.
+   ===================================================================== */
+
+.stall-page { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 600px); justify-content: space-between; align-items: start; gap: 32px 48px; width: 100%; max-width: 1120px; margin: 0 auto; }
+
+/* Coluna do título */
+.stall-head { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 24px; }
+.stall-head > div:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.stall-head .h-page { font-size: 64px; line-height: 1; }
+.stall-head p { margin: 0; font-size: 19px; color: var(--muted); }
+.stall-head .guide-link { margin-top: 0; }
+/* plaquinha pendurada por um barbante */
+.stall-head .kpi { margin-top: 54px; padding: 22px 22px 16px; transform: rotate(-2.5deg); transform-origin: 40px 0; }
+.stall-head .kpi::before { top: 10px; left: 44px; margin-left: 0; width: 10px; height: 10px; }
+.stall-head .kpi > span { margin-top: 6px; }
+.stall-head .kpi strong { font-size: 40px; }
+.stall-head .plaque-string { display: block; position: absolute; top: -28px; left: 20px; overflow: visible; color: var(--pole-edge); }
+
+/* ---- A barraca ---- */
+.stall { min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+.stall-valance { height: 10px; margin: 0 6px; background: var(--valance); border-radius: 6px 6px 0 0; }
+.awning { position: relative; height: 54px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 40px, var(--awning-b) 40px 80px); box-shadow: inset 0 -10px 0 rgba(36, 21, 57, 0.10); }
+.awning::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 20px; z-index: 2;
+  background:
+    radial-gradient(circle at 20px 0, var(--awning-a) 19.5px, transparent 20px) 0 0 / 80px 20px repeat-x,
+    radial-gradient(circle at 60px 0, var(--awning-b) 19.5px, transparent 20px) 0 0 / 80px 20px repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(36, 21, 57, 0.18)); }
+.stall-body { position: relative; padding: 34px 28px 18px;
+  background: radial-gradient(ellipse 70% 55% at 50% 0, var(--glow), transparent 75%); }
+/* estacas */
+.stall-body::before, .stall-body::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9px; background: var(--pole); border-radius: 2px; }
+.stall-body::before { left: 9px; border-left: 2px solid var(--pole-edge); }
+.stall-body::after { right: 9px; border-right: 2px solid var(--pole-edge); }
+.stall-counter { height: 18px; border: 2px solid var(--pole-edge); border-radius: 4px; box-shadow: 0 4px 0 rgba(36, 21, 57, 0.12); }
+.stall-counter.caixote { background: repeating-linear-gradient(180deg, var(--wood-grain) 0 2px, transparent 2px 9px), var(--wood); }
+
+/* ---- O cartão de troca ---- */
+.stall .card.swap { position: relative; z-index: 1; border-color: var(--contour); border-radius: 14px; padding: 22px 24px 24px; gap: 18px; }
+.stall .swap .h-card { font-size: 30px; line-height: 1; }
+.sw-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.sw-field { display: flex; flex-direction: column; gap: 10px; }
+.sw-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 700; }
+.sw-label-row .link-btn, .sw-bal { font-size: 15px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sw-label-row .link-btn { min-height: 32px; }
+.sw-line { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+
+/* Plaquinhas de preço: o valor escrito à mão numa placa amarela (paga) ou laranja (recebe) */
+.sw-tag { position: relative; flex: 1 1 240px; min-width: 0; display: flex; align-items: center; padding: 8px 18px 8px 34px; border-radius: 6px; background: var(--sign); color: var(--on-sign); box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-1deg); }
+.sw-tag.get { background: var(--sign2); transform: rotate(.8deg); }
+.sw-tag::before { content: ""; position: absolute; top: 50%; left: 12px; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.sw-tag:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sw-tag .amount { width: 100%; height: 60px; display: flex; align-items: center; padding: 0; color: var(--on-sign); font: 400 clamp(34px, 9vw, 48px)/1.15 var(--font-sign); }
+.sw-tag .amount::placeholder { color: var(--sign-ph); }
+.sw-tag input.amount:focus-visible { outline: none; }
+.sw-tag span.amount { display: block; line-height: 60px; }
+
+.stall .swap .pill.select { height: 52px; padding: 0 12px 0 8px; border: 2px solid var(--contour); background: var(--card); font-size: 17px; font-weight: 800; gap: 8px; }
+.stall .swap .pill.select:hover { background: var(--soft); }
+
+/* inverter */
+.sw-flip { display: flex; align-items: center; gap: 12px; margin: -6px 0; }
+.sw-flip::before, .sw-flip::after { content: ""; flex: 1; border-top: 2px dashed var(--line2); }
+.sw-flip .flip { width: 48px; height: 48px; }
+.sw-flip .flip:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--contour); }
+
+/* detalhes */
+.sw-kv { padding-top: 14px; border-top: 2px solid var(--line); }
+.sw-kv dd { font-weight: 600; }
+
+/* aviso de preço ruim */
+.sw-alert { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 2px solid var(--err-line); border-radius: 10px; background: var(--err-bg); color: var(--err-text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.sw-alert svg { flex: none; margin-top: 1px; }
+.sw-alert div { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.sw-alert span { font-weight: 600; }
+.sw-alert strong { font-weight: 800; }
+.sw-warn { display: flex; align-items: flex-start; gap: 8px; }
+.sw-warn svg { flex: none; margin-top: 2px; }
+.sw-note { display: flex; align-items: flex-start; gap: 8px; }
+.sw-note svg { flex: none; margin-top: 3px; }
+
+/* ---- Telas menores ---- */
+@media (max-width: 1040px) {
+  .stall-page { grid-template-columns: minmax(0, 1fr); max-width: 640px; gap: 16px; }
+  .stall-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title plaque" "sub sub" "link link"; align-items: center; gap: 6px 12px; padding-top: 0; }
+  .stall-head > div:first-child { display: contents; }
+  .stall-head .h-page { grid-area: title; font-size: 44px; }
+  .stall-head p { grid-area: sub; font-size: 16px; }
+  .stall-head .guide-link { grid-area: link; }
+  .stall-head .kpi { grid-area: plaque; margin-top: 0; padding: 14px 14px 8px; transform: rotate(-3deg); }
+  .stall-head .kpi::before { top: 6px; left: 50%; margin-left: -4px; width: 8px; height: 8px; }
+  .stall-head .kpi strong { font-size: 26px; }
+  .stall-head .plaque-string { display: none; }
+}
+@media (max-width: 600px) {
+  .stall-head .h-page { font-size: 33px; }
+  .stall-head .kpi { padding: 12px 10px 6px; }
+  .stall-head .kpi > span { font-size: 13px; margin-top: 2px; }
+  .stall-head .kpi strong { font-size: 20px; }
+  .stall { margin: 0 -6px; }
+  .stall-valance { height: 7px; margin: 0 4px; border-radius: 5px 5px 0 0; }
+  .awning { height: 28px; background: repeating-linear-gradient(90deg, var(--awning-a) 0 30px, var(--awning-b) 30px 60px); box-shadow: inset 0 -6px 0 rgba(36, 21, 57, 0.10); }
+  .awning::after { height: 15px;
+    background:
+      radial-gradient(circle at 15px 0, var(--awning-a) 14.5px, transparent 15px) 0 0 / 60px 15px repeat-x,
+      radial-gradient(circle at 45px 0, var(--awning-b) 14.5px, transparent 15px) 0 0 / 60px 15px repeat-x; }
+  .stall-body { padding: 23px 14px 12px; }
+  .stall-body::before, .stall-body::after { width: 6px; border: 0; }
+  .stall-body::before { left: 5px; }
+  .stall-body::after { right: 5px; }
+  .stall-counter { height: 14px; }
+  .stall .card.swap { padding: 12px 14px 16px; gap: 10px; border-radius: 12px; }
+  .stall .swap .h-card { font-size: 24px; }
+  .sw-field { gap: 6px; }
+  .sw-label-row { font-size: 15px; }
+  .sw-label-row .link-btn, .sw-bal { font-size: 13px; }
+  .sw-line { flex-wrap: nowrap; gap: 10px; }
+  .sw-tag { flex: 1 1 auto; padding: 4px 12px 4px 26px; border-radius: 5px; }
+  .sw-tag::before { left: 9px; width: 8px; height: 8px; margin-top: -4px; }
+  .sw-tag .amount { height: 48px; font-size: 32px; }
+  .sw-tag span.amount { line-height: 48px; }
+  .stall .swap .pill.select { height: 48px; padding: 0 8px 0 6px; font-size: 15px; gap: 6px; }
+  .sw-flip { gap: 10px; margin: -4px 0; }
+  .sw-flip .flip { width: 44px; height: 44px; }
+  .sw-alert { align-items: center; padding: 8px 12px; font-size: 14px; line-height: 1.3; }
+  .sw-alert div { flex-direction: column; }
+  .stall .swap .btn.big { min-height: 54px; font-size: 23px; }
+  /* no celular a decisão vem antes: aviso e botão Trocar sobem; os detalhes ficam embaixo */
+  .stall .swap .sw-kv { order: 5; margin-top: 6px; padding-top: 12px; gap: 14px 12px; font-size: 14px; }
+  .stall .swap .note, .stall .swap .sw-note { order: 6; font-size: 13px; }
+}

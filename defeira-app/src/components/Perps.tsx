@@ -195,7 +195,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
         </label>
         <dl className="px-stats">
-          <div><dt title={tr("Preço publicado na rede pelo oráculo da Feira: é por ele que as posições abrem e fecham", "Price posted on-chain by the Feira oracle: positions open and close at this price")}>{tr("Preço na rede", "On-chain price")}</dt><dd className="px-big">{mk ? usd(price) : "—"}</dd></div>
+          <div className="px-price"><dt title={tr("Preço publicado na rede pelo oráculo da Feira: é por ele que as posições abrem e fecham", "Price posted on-chain by the Feira oracle: positions open and close at this price")}>{tr("Preço na rede", "On-chain price")}</dt><dd className="px-big">{mk ? usd(price) : "—"}</dd></div>
           <div><dt>CoinGecko</dt><dd>{cgq ? usd(cgq.usd) : "—"}</dd></div>
           <div><dt>24 h</dt><dd className={(cgq?.usd_24h_change ?? 0) >= 0 ? "up-t" : "down-t"}>{cgq?.usd_24h_change != null ? chg(cgq.usd_24h_change) : "—"}</dd></div>
           <div><dt>{tr("Atualizado", "Updated")}</dt><dd className={stale ? "warn-t" : ""}>{age != null ? tr(`há ${ago(age)}`, `${ago(age)} ago`) : "—"}</dd></div>
@@ -248,7 +248,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
               {trades && trades.length === 0 && <p className="muted small">{tr("Nenhum negócio neste mercado ainda.", "No trades in this market yet.")}</p>}
               {trades?.map((t, i) => (
                 <div key={i} className="px-trade small" title={when(t.openTime)}>
-                  <span className={t.side === X.LONG ? "up-t" : "down-t"}>{t.side === X.LONG ? "Long" : "Short"} {t.leverage}x</span>
+                  <span className={`px-side-tag ${t.side === X.LONG ? "up" : "down"}`}><SideIcon long={t.side === X.LONG} />{t.side === X.LONG ? "Long" : "Short"} {t.leverage}x</span>
                   <span>{money(Number(t.size) / 1e6, 0)}</span>
                   <span>{money(X.fromMicro(t.entry))}</span>
                 </div>
@@ -258,18 +258,23 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
         </aside>
 
         {/* Ordem */}
-        <aside className="px-order card" aria-label={tr("Abrir posição", "Open position")}>
-          <div className="px-tabs"><span className="on">{tr("A mercado", "Market")}</span></div>
+        <aside className="px-order stall" aria-label={tr("Abrir posição", "Open position")}>
+          {/* a barraca do Trade: sanefa, toldo com borda em ondas, estacas e balcão (só desenho), como no Swap */}
+          <div className="stall-valance" aria-hidden="true" />
+          <div className="awning" aria-hidden="true" />
+          <div className="stall-body">
+          <div className="card px-order-card">
+          <div className="px-order-head"><h2 className="h-card">{tr("Abrir posição", "Open position")}</h2><span className="px-kind">{tr("A mercado", "Market")}</span></div>
           <div className="px-side" role="radiogroup" aria-label={tr("Direção", "Direction")}>
-            <button type="button" role="radio" aria-checked={side === X.LONG} className={side === X.LONG ? "on up" : ""} onClick={() => setSide(X.LONG)}>{tr("Long · Comprar", "Long · Buy")}</button>
-            <button type="button" role="radio" aria-checked={side === X.SHORT} className={side === X.SHORT ? "on down" : ""} onClick={() => setSide(X.SHORT)}>{tr("Short · Vender", "Short · Sell")}</button>
+            <button type="button" role="radio" aria-checked={side === X.LONG} className={`px-side-btn long${side === X.LONG ? " on up" : ""}`} onClick={() => setSide(X.LONG)}><SideIcon long />{tr("Long · Comprar", "Long · Buy")}</button>
+            <button type="button" role="radio" aria-checked={side === X.SHORT} className={`px-side-btn short${side === X.SHORT ? " on down" : ""}`} onClick={() => setSide(X.SHORT)}><SideIcon long={false} />{tr("Short · Vender", "Short · Sell")}</button>
           </div>
           <div className="row between small"><span className="muted">{tr("Disponível", "Available")}</span><span>{owner ? `${fmt(payBal, payDec, payDec > 6 ? 4 : 2)} ${pay}` : "—"}</span></div>
 
           <div className="px-field">
             <span className="small muted"><label htmlFor="perp-in">{tr("Margem (você coloca)", "Margin (you put in)")}</label> <Term tip={G.margem()}>?</Term></span>
             <div className="row">
-              <input id="perp-in" className="amount sm" inputMode="decimal" placeholder={zero()} value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" />
+              <span className="px-tag"><input id="perp-in" className="amount sm" inputMode="decimal" placeholder={zero()} value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" /></span>
               {payOptions.length > 1 ? <TokenSelect label={tr("Pagar com", "Pay with")} value={pay} options={payOptions} onChange={(s) => { setPay(s); setInput(""); }} /> : <span className="muted">USDC</span>}
             </div>
             <input type="range" className="px-range" min={0} max={100} step={1} value={pctUsed} aria-label={tr("Porcentagem do saldo", "Balance percentage")} disabled={!owner || !payBal}
@@ -298,6 +303,9 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
             <div className="kv-row"><dt>{tr("Taxas", "Fees")}</dt><dd>{vault ? `${(vault.openBps / 100).toLocaleString(loc())}% ${tr("entrada", "open")} · ${(vault.closeBps / 100).toLocaleString(loc())}% ${tr("saída", "close")} ${tr("(do tamanho)", "(of size)")}${q ? ` · ${usd(Number(q.fee) / 1e6)} ${tr("agora", "now")}` : ""}` : "—"}</dd></div>
           </dl>
           <p className="note">{tr("Prejuízo nunca passa da ", "Losses never exceed your ")}<Term tip={G.margem()}>{tr("margem", "margin")}</Term>{tr("; lucro vai até o tamanho da posição. Tokens de teste, sem valor.", "; profit is capped at the position size. Test tokens with no value.")}</p>
+          </div>
+          </div>
+          <div className="stall-counter caixote" aria-hidden="true" />
         </aside>
 
         {/* Posições e histórico */}
@@ -311,6 +319,15 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
         </section>
       </div>
     </div>
+  );
+}
+
+/** Seta de long (sobe) ou short (desce): a direção nunca depende só da cor. */
+function SideIcon({ long }: { long: boolean }) {
+  return (
+    <svg className="px-side-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {long ? <><path d="M5 17 17 5" /><path d="M8 5h9v9" /></> : <><path d="M5 7l12 12" /><path d="M17 10v9H8" /></>}
+    </svg>
   );
 }
 
@@ -377,7 +394,7 @@ function PositionsTable(props: TableProps & { mode: "posicoes" | "historico"; on
               return (
                 <tr key={row.address.toBase58()}>
                   <td><button type="button" className="link-btn px-sym" onClick={() => row.market && onPick?.(row.market.symbol)}><AssetIcon cg={row.market?.cg} label={row.market?.symbol ?? "?"} size={16} kind={X.assetMeta(row.market?.symbol ?? "")?.kind ?? "stock"} /><strong>{row.market?.symbol ?? "?"}</strong></button></td>
-                  <td className={row.p.side === X.LONG ? "up-t" : "down-t"}>{row.p.side === X.LONG ? "Long" : "Short"} {row.p.leverage}x</td>
+                  <td><span className={`px-side-tag ${row.p.side === X.LONG ? "up" : "down"}`}><SideIcon long={row.p.side === X.LONG} />{row.p.side === X.LONG ? "Long" : "Short"} {row.p.leverage}x</span></td>
                   <td>{usd(Number(row.p.size) / 1e6)}</td>
                   <td>{usd(Number(row.p.collateral) / 1e6)}</td>
                   <td>{money(X.fromMicro(row.p.entry))}</td>
@@ -407,7 +424,7 @@ function PositionsTable(props: TableProps & { mode: "posicoes" | "historico"; on
               return (
                 <tr key={row.address.toBase58()}>
                   <td><span className="px-sym"><AssetIcon cg={row.market?.cg} label={row.market?.symbol ?? "?"} size={16} kind={X.assetMeta(row.market?.symbol ?? "")?.kind ?? "stock"} /><strong>{row.market?.symbol ?? "?"}</strong></span></td>
-                  <td className={row.p.side === X.LONG ? "up-t" : "down-t"}>{row.p.side === X.LONG ? "Long" : "Short"} {row.p.leverage}x</td>
+                  <td><span className={`px-side-tag ${row.p.side === X.LONG ? "up" : "down"}`}><SideIcon long={row.p.side === X.LONG} />{row.p.side === X.LONG ? "Long" : "Short"} {row.p.leverage}x</span></td>
                   <td>{usd(Number(row.p.size) / 1e6)}</td>
                   <td>{money(X.fromMicro(row.p.entry))}</td>
                   <td>{row.p.exit ? money(X.fromMicro(row.p.exit)) : "—"}</td>
@@ -428,7 +445,7 @@ function PositionsTable(props: TableProps & { mode: "posicoes" | "historico"; on
 export function Positions(props: TableProps & { compact?: boolean }) {
   if (!props.feira.owner) return null;
   return (
-    <section className="card" aria-label={tr("Suas posições de long/short", "Your long/short positions")}>
+    <section className="card px-positions" aria-label={tr("Suas posições de long/short", "Your long/short positions")}>
       <h3 className="h-token">Long/short</h3>
       <PositionsTable {...props} mode="posicoes" />
       {props.rows.some((x) => x.p.status !== 1) && (<><h4 className="small muted">{tr("Histórico", "History")}</h4><PositionsTable {...props} mode="historico" /></>)}

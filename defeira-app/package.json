@@ -20,8 +20,8 @@
     "test:pda": "tsx test/pda.test.ts && tsx test/server-token.test.ts"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.3.2",
-    "@fontsource/space-grotesk": "^5.3.1",
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
     "@noble/curves": "^2.5.0",
     "@noble/hashes": "^2.4.0",
     "@scure/bip39": "^2.4.0",

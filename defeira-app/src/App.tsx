@@ -97,8 +97,13 @@ const SUB = (): Record<Page, string> => ({
 /** No celular cabem 4 páginas na barra; o resto fica em "Mais". */
 const MOBILE_MAIN: Page[] = ["acoes", "swap", "mercados", "perfil"];
 
+/** Livrinho do link "Como usar esta página". */
+const BookIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z" /><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z" /></svg>
+);
+
 const Icon = ({ p }: { p: Page }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[p]}</svg>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[p]}</svg>
 );
 
 /** PT/EN: mostra o idioma para o qual vai trocar. */
@@ -119,8 +124,8 @@ function ThemeButton() {
   return (
     <button type="button" className="icon-btn" onClick={toggle} aria-label={tr(`Mudar para o tema ${next}`, `Switch to ${next} theme`)} title={tr(`Tema ${next}`, `${next} theme`)}>
       {theme === "light"
-        ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
-        : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>}
+        ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+        : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>}
     </button>
   );
 }
@@ -256,10 +261,10 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
     <div className="app">
       <a className="skip" href="#conteudo">{tr("Pular para o conteúdo", "Skip to content")}</a>
       <header className="top">
-        <div className="wrap row">
+        <div className="shell">
           <a href={href("swap")} className="brand" aria-label={tr("Feira Finance, início", "Feira Finance, home")}>
-            <img src={`${import.meta.env.BASE_URL}logo-192.png`} alt="" width="36" height="36" className="logo" />
-            <span>Feira</span><small>Finance</small>
+            <img src={`${import.meta.env.BASE_URL}logo-192.png`} alt="" width="40" height="40" className="logo" />
+            <span className="brand-name"><span>Feira</span><small>Finance</small></span>
           </a>
           <nav aria-label={tr("Principal", "Main")} className="nav">
             {pages.map((p) => (
@@ -268,13 +273,17 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
               </a>
             ))}
           </nav>
-          <div className="grow" />
-          {cfg.cluster !== "mainnet-beta" && <span className="net" title={tr("Rede de testes: tokens sem valor", "Test network: tokens have no value")}><span className="net-dot" aria-hidden="true" /><span className="net-label">Devnet</span></span>}
-          <LangButton />
-          <ThemeButton />
-          <WalletMultiButton>{feira.owner ? undefined : tr("Conectar", "Connect")}</WalletMultiButton>
+          <div className="top-tools">
+            {cfg.cluster !== "mainnet-beta" && <span className="net" title={tr("Rede de testes: tokens sem valor", "Test network: tokens have no value")}><span className="net-dot" aria-hidden="true" /><span className="net-label">Devnet</span></span>}
+            <LangButton />
+            <ThemeButton />
+            <WalletMultiButton>{feira.owner ? undefined : tr("Conectar", "Connect")}</WalletMultiButton>
+          </div>
         </div>
+        {/* franja do toldo: listras e, logo abaixo, a borda em ondas que cai sobre a tábua de cotações */}
+        <div className="franja" aria-hidden="true" />
       </header>
+      <div className="franja-onda" aria-hidden="true" />
 
       <MarketStrip prices={prices} />
 
@@ -288,22 +297,35 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
         {welcomeBox}
 
         {page === "acoes" && <h1 className="sr-only">{TITLE()[page]}</h1>}
-        {page !== "acoes" && <div className="page-head">
+        {page === "swap" && banners}
+
+        {/* No Swap, título e barraca ficam lado a lado (stall-page); nas outras páginas a ordem é a de sempre */}
+        <div className={page === "swap" ? "stall-page" : "page-flow"}>
+        {page !== "acoes" && <div className={`page-head${page === "swap" ? " stall-head" : ""}`}>
           <div>
             <h1 className="h-page">{TITLE()[page]}</h1>
             <p className="muted">{SUB()[page]}</p>
-            {GUIDE_FOR[page] && <a className="guide-link small" href={guideHref(GUIDE_FOR[page]!)}>{tr("Como usar esta página", "How to use this page")}</a>}
+            {GUIDE_FOR[page] && <a className="guide-link small" href={guideHref(GUIDE_FOR[page]!)}><BookIcon />{tr("Como usar esta página", "How to use this page")}</a>}
           </div>
-          {kpi[page] && <div className="kpi">{kpi[page]}</div>}
+          {kpi[page] && <div className="kpi">
+            <svg className="plaque-string" aria-hidden="true" width="60" height="30" viewBox="0 0 60 30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M2 2 Q30 -2 30 26" /></svg>
+            {kpi[page]}
+          </div>}
         </div>}
 
-        {banners}
+        {page !== "swap" && banners}
 
         <PageBoundary key={page}>
         <Suspense fallback={<p className="muted page-loading" role="status">{tr("Carregando…", "Loading…")}</p>}>
         {page === "swap" && (
-          <div className="page-swap">
-            <Swap cfg={cfg} feira={feira} slippageBps={slip} onSlippage={nextSlip} onTx={onTx} prices={prices} />
+          <div className="stall">
+            {/* a barraca: sanefa, toldo listrado com borda em ondas, estacas e balcão (só desenho) */}
+            <div className="stall-valance" aria-hidden="true" />
+            <div className="awning" aria-hidden="true" />
+            <div className="stall-body">
+              <Swap cfg={cfg} feira={feira} slippageBps={slip} onSlippage={nextSlip} onTx={onTx} prices={prices} />
+            </div>
+            <div className="stall-counter caixote" aria-hidden="true" />
           </div>
         )}
         {page === "pools" && <Pool cfg={cfg} feira={feira} slippageBps={slip} onTx={onTx} />}
@@ -319,7 +341,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
         )}
         {page === "mercados" && <MarketsSection cfg={cfg} feira={feira} onTx={onTx} prices={prices} />}
         {page === "radar" && <RadarSection />}
-        {page === "acoes" && <a className="guide-link small" href={guideHref("trade")}>{tr("Como usar esta página", "How to use this page")}</a>}
+        {page === "acoes" && <a className="guide-link small" href={guideHref("trade")}><BookIcon />{tr("Como usar esta página", "How to use this page")}</a>}
         {page === "acoes" && <PerpsPage cfg={cfg} feira={feira} onTx={onTx} />}
         {page === "perfil" && <ProfilePage cfg={cfg} feira={feira} onTx={onTx} prices={prices} />}
         {page === "pulse" && <PulseSection cfg={cfg} feira={feira} onTx={onTx} prices={prices} />}
@@ -327,13 +349,16 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
         {page === "guia" && <GuidePage />}
         </Suspense>
         </PageBoundary>
-
-        <footer className="foot">
-          <span>Feira Finance · {cfg.cluster === "mainnet-beta" ? "mainnet" : tr("protótipo na devnet da Solana · tokens de teste, sem valor", "prototype on Solana devnet · test tokens with no value")}</span>
-          <span>{tr("Contratos em Lean 4, com algumas regras provadas · mercados no ", "Programs in Lean 4, with some rules proven · markets on PREDICT's ")}<Term tip={G.pmamm()}>pm-AMM</Term>{tr(" da PREDICT · dados da CoinGecko API · sem auditoria externa", " · data from the CoinGecko API · no external audit")}</span>
-          {feira.owner && cfg.testMints && <button type="button" className="link-btn" disabled={faucetBusy} onClick={getTestTokens}>{tr("Pegar tokens de teste", "Get test tokens")}</button>}
-        </footer>
+        </div>
       </main>
+
+      <footer className="foot caixote">
+        <div className="shell">
+          <p>Feira Finance · {cfg.cluster === "mainnet-beta" ? "mainnet" : tr("protótipo na devnet da Solana · tokens de teste, sem valor", "prototype on Solana devnet · test tokens with no value")}</p>
+          <p>{tr("Contratos em Lean 4, com algumas regras provadas · mercados no ", "Programs in Lean 4, with some rules proven · markets on PREDICT's ")}<Term tip={G.pmamm()}>pm-AMM</Term>{tr(" da PREDICT · dados da CoinGecko API · sem auditoria externa", " · data from the CoinGecko API · no external audit")}</p>
+          {feira.owner && cfg.testMints && <button type="button" className="link-btn" disabled={faucetBusy} onClick={getTestTokens}>{tr("Pegar tokens de teste", "Get test tokens")}</button>}
+        </div>
+      </footer>
 
       <nav aria-label={tr("Principal (celular)", "Main (mobile)")} className="tabbar">
         {MOBILE_MAIN.filter((p) => pages.includes(p)).map((p) => (
@@ -343,7 +368,7 @@ function Feira({ cfg }: { cfg: FeiraConfig }) {
         ))}
         <details className="more">
           <summary aria-label={tr("Mais páginas", "More pages")} className={pages.filter((p) => !MOBILE_MAIN.includes(p)).includes(page) ? "on" : ""}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>
             <span>{tr("Mais", "More")}</span>
           </summary>
           <div className="more-menu" onClick={(e) => (e.currentTarget.parentElement as HTMLDetailsElement).removeAttribute("open")}>

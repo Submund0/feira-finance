@@ -82,8 +82,8 @@ function Backup({ seed, onDone, onCancel }: { seed: Uint8Array; onDone: () => vo
   };
   return (
     <div className="panel">
-      <h3 className="h-token">{tr("Antes de guardar: anote suas 24 palavras", "Before saving: write down your 24 words")}</h3>
-      <p className="note">{tr("Elas são a chave do cofre. Se você trocar de aparelho ou limpar o navegador, é com elas que o dinheiro volta. Ninguém mais tem uma cópia, nem a Feira. Sem elas, o dinheiro fica preso para sempre. Anote no papel; não tire print nem guarde em nuvem ou mensagem. Elas não são a frase da sua Phantom.", "They are the vault's key. If you switch devices or clear your browser, they are how your money comes back. Nobody else has a copy, not even Feira. Without them, the money is locked forever. Write them on paper; no screenshots, cloud or messages. They are not your Phantom phrase.")}</p>
+      <h3 className="h-token k-backup-h">{tr("Antes de guardar: anote suas 24 palavras", "Before saving: write down your 24 words")}</h3>
+      <p className="note k-warn" role="note">{tr("Elas são a chave do cofre. Se você trocar de aparelho ou limpar o navegador, é com elas que o dinheiro volta. Ninguém mais tem uma cópia, nem a Feira. Sem elas, o dinheiro fica preso para sempre. Anote no papel; não tire print nem guarde em nuvem ou mensagem. Elas não são a frase da sua Phantom.", "They are the vault's key. If you switch devices or clear your browser, they are how your money comes back. Nobody else has a copy, not even Feira. Without them, the money is locked forever. Write them on paper; no screenshots, cloud or messages. They are not your Phantom phrase.")}</p>
       <ol className="words" aria-label={tr("As 24 palavras do cofre", "The vault's 24 words")}>{words.map((w, i) => <li key={i}>{w}</li>)}</ol>
       <div className="row gap flexwrap">
         <button type="button" className="btn secondary" onClick={copy}>{copied ? tr("Copiadas", "Copied") : tr("Copiar", "Copy")}</button>
@@ -111,7 +111,7 @@ function Restore({ onRestore, onCancel }: { onRestore: (s: Uint8Array) => void; 
       <label htmlFor="k-restore" className="muted small">{tr("Suas 24 palavras, na ordem", "Your 24 words, in order")}</label>
       <textarea id="k-restore" className="input" rows={4} value={text} spellCheck={false} autoComplete="off" autoCapitalize="none"
         placeholder={tr("palavra1 palavra2 palavra3 …", "word1 word2 word3 …")} onChange={(e) => { setText(e.target.value); setErr(null); }} />
-      <p className="note">{tr("Digite as palavras só aqui, no site oficial da Feira. Ninguém da Feira vai pedir estas palavras. Não use a frase da Phantom.", "Type the words only here, on Feira's official site. Nobody from Feira will ask for these words. Don't use your Phantom phrase.")}</p>
+      <p className="note k-warn" role="note">{tr("Digite as palavras só aqui, no site oficial da Feira. Ninguém da Feira vai pedir estas palavras. Não use a frase da Phantom.", "Type the words only here, on Feira's official site. Nobody from Feira will ask for these words. Don't use your Phantom phrase.")}</p>
       {err && <p className="note warn" role="alert">{err}</p>}
       <div className="row gap">
         <button type="button" className="btn ghost" onClick={onCancel}>{tr("Voltar", "Back")}</button>
@@ -270,12 +270,12 @@ function More({ cfg, k, v }: { cfg: FeiraConfig; k: Kofre; v: KofreView | null }
         {!confirmForget
           ? <button type="button" className="btn ghost sm" onClick={() => setConfirmForget(true)}>{tr("Tirar o cofre deste navegador", "Remove the vault from this browser")}</button>
           : <>
-              <span className="note warn">{tr("Sem as 24 palavras anotadas, o dinheiro do cofre fica preso para sempre.", "Without the 24 words written down, the money in the vault is locked forever.")}</span>
+              <span className="note k-warn">{tr("Sem as 24 palavras anotadas, o dinheiro do cofre fica preso para sempre.", "Without the 24 words written down, the money in the vault is locked forever.")}</span>
               <button type="button" className="btn down sm" onClick={() => { k.forget(); setConfirmForget(false); }}>{tr("Tirar mesmo assim", "Remove anyway")}</button>
               <button type="button" className="btn ghost sm" onClick={() => setConfirmForget(false)}>{tr("Cancelar", "Cancel")}</button>
             </>}
       </div>
-      {showWords && k.seed && <p className="note warn">{tr("Confira se ninguém está vendo e se a tela não está sendo compartilhada.", "Make sure nobody is watching and your screen isn't being shared.")}</p>}
+      {showWords && k.seed && <p className="note k-warn" role="note">{tr("Confira se ninguém está vendo e se a tela não está sendo compartilhada.", "Make sure nobody is watching and your screen isn't being shared.")}</p>}
       {showWords && k.seed && <ol className="words">{K.seedToWords(k.seed).map((w, i) => <li key={i}>{w}</li>)}</ol>}
       <dl className="kv small">
         {v && <><dt>{tr("Conta do cofre", "Vault account")}</dt><dd><a href={explorer(cfg, v.vaultAta.toBase58())} target="_blank" rel="noreferrer">{short(v.vaultAta.toBase58())}</a> · nº {v.head}</dd></>}

@@ -24,11 +24,12 @@ export function Candles({ candles, live, lines, theme, height = 420 }: { candles
     const up = css("--up", "#2fbf71"), down = css("--down", "#e5484d");
     const c = createChart(box.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: css("--muted", "#9aa7b4"), fontSize: 11, attributionLogo: true },
-      grid: { vertLines: { color: css("--line", "#1c2530") }, horzLines: { color: css("--line", "#1c2530") } },
+      // lona limpa: fundo do cartão, só as linhas horizontais de preço, letra do site
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: css("--muted", "#9aa7b4"), fontSize: 12, fontFamily: css("--font-body", "system-ui"), attributionLogo: true },
+      grid: { vertLines: { visible: false }, horzLines: { color: css("--line", "#1c2530") } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.1, bottom: 0.08 } },
       timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 4 },
-      crosshair: { mode: CrosshairMode.Normal },
+      crosshair: { mode: CrosshairMode.Normal, vertLine: { color: css("--field-line", "#7a6f8c"), labelBackgroundColor: css("--contour", "#241539") }, horzLine: { color: css("--field-line", "#7a6f8c"), labelBackgroundColor: css("--contour", "#241539") } },
       localization: { locale: loc(), priceFormatter: fmtPrice },
     });
     const s = c.addSeries(CandlestickSeries, { upColor: up, downColor: down, wickUpColor: up, wickDownColor: down, borderVisible: false, priceLineVisible: false });

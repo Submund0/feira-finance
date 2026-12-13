@@ -23,14 +23,20 @@ export function MarketsSection({ cfg, feira, onTx, prices }: Props) {
   const open = cfg.markets.filter((m) => m.endTs > now).sort((a, b) => a.endTs - b.endTs);
   const past = cfg.markets.filter((m) => m.endTs <= now).sort((a, b) => b.endTs - a.endTs);
   return (
-    <section id="mercados" className="stake-sec mk-layout" aria-label={tr("Mercados", "Markets")}>
-      <div className="mk-open">
-        {open.length
-          ? open.map((m) => <MarketCard key={m.slug} cfg={cfg} def={m} feira={feira} onTx={onTx} prices={prices} />)
-          : <p className="muted">{tr("Nenhum mercado aberto agora.", "No open markets right now.")}</p>}
+    <section id="mercados" className="mk-layout" aria-label={tr("Mercados", "Markets")}>
+      {/* os mercados abertos ficam debaixo do toldo da barraca (sanefa, toldo, estacas e balcão são só desenho) */}
+      <div className="stall mk-stall">
+        <div className="stall-valance" aria-hidden="true" />
+        <div className="awning" aria-hidden="true" />
+        <div className="stall-body mk-open">
+          {open.length
+            ? open.map((m) => <MarketCard key={m.slug} cfg={cfg} def={m} feira={feira} onTx={onTx} prices={prices} />)
+            : <p className="muted mk-none">{tr("Nenhum mercado aberto agora.", "No open markets right now.")}</p>}
+        </div>
+        <div className="stall-counter caixote" aria-hidden="true" />
       </div>
-      <aside className="card mk-hist" aria-labelledby="mk-hist-h">
-        <h2 id="mk-hist-h" className="h-card">{tr("Mercados fechados", "Closed markets")}</h2>
+      <aside className="mk-hist" aria-labelledby="mk-hist-h">
+        <h2 id="mk-hist-h" className="h-sec">{tr("Mercados fechados", "Closed markets")}</h2>
         {past.length === 0
           ? <p className="muted small">{tr("Nenhum mercado fechou ainda. Quando um fechar, o resultado aparece aqui.", "No market has closed yet. When one does, the result shows up here.")}</p>
           : <ul className="mk-hist-list">{past.map((m) => <HistoryRow key={m.slug} cfg={cfg} def={m} feira={feira} onTx={onTx} />)}</ul>}
@@ -200,6 +206,9 @@ const MARKET_EN: Record<string, { question: string; rules: string; source: strin
 };
 export const mtext = (def: MarketDef) => (isEn() && MARKET_EN[def.slug]) || def;
 
+const YesIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>;
+const NoIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>;
+
 const pctTxt = (x: number) => (x * 100).toLocaleString(loc(), { maximumFractionDigits: 1 }) + "%";
 
 function MarketCard({ cfg, def, feira, onTx, prices }: { cfg: FeiraConfig; def: MarketDef; feira: ReturnType<typeof useFeira>; onTx: Props["onTx"]; prices?: Prices | null }) {
@@ -337,10 +346,15 @@ function MarketCard({ cfg, def, feira, onTx, prices }: { cfg: FeiraConfig; def: 
 
   return (
     <article className="card market" aria-labelledby={`mk-${def.slug}`}>
+      <div className="mk-poster">
       <h3 id={`mk-${def.slug}`} className="h-q">{mtext(def).question}</h3>
-      <div className="odds" aria-label={`${tr("SIM", "YES")} ${pctTxt(p)}, ${tr("NÃO", "NO")} ${pctTxt(1 - p)}`}>
-        <div className="bar"><span style={{ width: `${(p * 100).toFixed(1)}%` }} /></div>
-        <div className="row between small"><strong className="up-t">{tr("SIM", "YES")} {pctTxt(p)}</strong><strong className="down-t">{tr("NÃO", "NO")} {pctTxt(1 - p)}</strong></div>
+      {/* varal: SIM e NÃO são duas plaquinhas penduradas no mesmo barbante; a barra embaixo mostra a proporção */}
+      <div className="odds mk-varal" role="group" aria-label={`${tr("SIM", "YES")} ${pctTxt(p)}, ${tr("NÃO", "NO")} ${pctTxt(1 - p)}`}>
+        <div className="mk-tags" aria-hidden="true">
+          <div className="mk-tag yes"><span><YesIcon />{tr("SIM", "YES")}</span><strong>{pctTxt(p)}</strong></div>
+          <div className="mk-tag no"><span><NoIcon />{tr("NÃO", "NO")}</span><strong>{pctTxt(1 - p)}</strong></div>
+        </div>
+        <div className="bar" aria-hidden="true"><span style={{ width: `${(p * 100).toFixed(1)}%` }} /></div>
       </div>
       <p className="muted small">
         {m?.resolved ? <>{tr("Resolvido", "Resolved")}: <strong>{m.winningSide === 1 ? tr("SIM", "YES") : tr("NÃO", "NO")}</strong></> : now >= def.endTs ? tr("Negociação encerrada, aguardando o resultado oficial.", "Trading closed, awaiting the official result.") : <>{tr("Fecha em", "Closes")} {closes} ({tr("Brasília", "Brasília time")}). {tr("Depois disso, não dá para comprar nem vender por aqui.", "After that, you can't buy or sell here.")}</>}
@@ -359,6 +373,7 @@ function MarketCard({ cfg, def, feira, onTx, prices }: { cfg: FeiraConfig; def: 
           {bal.no > 0n && <><dt>{tr("Suas fichas NÃO", "Your NO shares")}</dt><dd>{fmt(bal.no, 6, 2)}</dd></>}
         </dl>
       )}
+      </div>
 
       {m?.resolved ? (
         winBal > 0n || busy ? (
@@ -371,8 +386,8 @@ function MarketCard({ cfg, def, feira, onTx, prices }: { cfg: FeiraConfig; def: 
           </p>
         )
       ) : !closed ? (
-        <div className="panel">
-          <div className="seg" role="radiogroup" aria-label={tr("Lado", "Side")}>
+        <div className="panel mk-buy">
+          <div className="seg mk-sides" role="radiogroup" aria-label={tr("Lado", "Side")}>
             <button type="button" role="radio" aria-checked={side === "yes"} className={side === "yes" ? "on up" : ""} onClick={() => setSide("yes")}>{tr("SIM", "YES")}</button>
             <button type="button" role="radio" aria-checked={side === "no"} className={side === "no" ? "on down" : ""} onClick={() => setSide("no")}>{tr("NÃO", "NO")}</button>
           </div>

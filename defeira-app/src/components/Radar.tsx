@@ -7,19 +7,24 @@ import { loc, tr } from "../lib/i18n";
 export function MarketStrip({ prices }: { prices: Prices | null }) {
   if (!prices) return null;
   const dolar = prices.usdc.brl / prices.usdc.usd;
+  // Seta junto com a cor: a variação não depende só do vermelho/verde
+  const arrow = (c: number) => (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {c > 0 ? <path d="M12 19V5M6 11l6-6 6 6" /> : c < 0 ? <path d="M12 5v14M6 13l6 6 6-6" /> : <path d="M5 12h14" />}
+    </svg>
+  );
   const item = (label: string, v: string, c?: number) => (
-    <span className="mk-item"><span className="muted">{label}</span> <strong>{v}</strong>{c != null && <span className={c >= 0 ? "up-t" : "down-t"}> {chg(c)}</span>}</span>
+    <span className="mk-item"><strong>{label}</strong> <span className="mk-v">{v}</span>{c != null && <span className={`mk-chg ${c > 0 ? "up" : c < 0 ? "down" : ""}`}> {arrow(c)}{chg(c)}</span>}</span>
   );
   return (
-    <div className="mk-strip" aria-label={tr("Cotações de mercado", "Market quotes")}>
-      <div className="wrap row flexwrap gap">
+    <section className="mk-strip caixote" aria-label={tr("Cotações de mercado", "Market quotes")}>
+      <div className="shell">
         {item("SOL", usd(prices.sol.usd), prices.sol.usd_24h_change)}
         {item(tr("Dólar", "USD/BRL"), "R$ " + dolar.toLocaleString(loc(), { minimumFractionDigits: 3, maximumFractionDigits: 3 }), prices.usdc.brl_24h_change)}
         {prices.btc && item("BTC", usd(prices.btc.usd, 0), prices.btc.usd_24h_change)}
-        <span className="grow" />
         <a className="cg-attr" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Data by CoinGecko API</a>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -38,10 +43,19 @@ export function RadarSection() {
     if (Math.abs(p.change1h) > 30) r.push(tr("volátil", "volatile"));
     return r;
   };
+  // Seta junto com a cor: alta e baixa não dependem só do verde/vermelho
+  const move = (c: number) => (
+    <span className={`rd-chg ${c >= 0 ? "up" : "down"}`}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {c >= 0 ? <path d="M12 19V5M6 11l6-6 6 6" /> : <path d="M12 5v14M6 13l6 6 6-6" />}
+      </svg>
+      {chg(c)}
+    </span>
+  );
   return (
-    <section id="radar" className="stake-sec" aria-label={tr("Pools em alta na Solana", "Trending pools on Solana")}>
-      <article className="card">
-        <div className="row between flexwrap gap">
+    <section id="radar" className="radar-sec" aria-label={tr("Pools em alta na Solana", "Trending pools on Solana")}>
+      <article className="card radar-lona">
+        <div className="rd-bar">
           <div className="seg seg3" role="radiogroup" aria-label={tr("Ordenar", "Sort")}>
             {([["trend", tr("Em alta", "Trending")], ["vol", tr("Volume 24h", "24h volume")], ["h1", tr("Alta 1h", "1h gain")]] as const).map(([k, l]) => (
               <button key={k} type="button" role="radio" aria-checked={sort === k} className={sort === k ? "on neutral" : ""} onClick={() => setSort(k)}>{l}</button>
@@ -52,24 +66,24 @@ export function RadarSection() {
         {!data && !error && <p className="muted">{tr("Carregando…", "Loading…")}</p>}
         {error && !data && <p className="muted">{tr("Dados indisponíveis agora. Tente de novo em alguns minutos.", "Data unavailable right now. Try again in a few minutes.")}</p>}
         {rows.length > 0 && (
-          <div className="table-wrap">
+          <div className="table-wrap rd-wrap">
             <table className="radar">
-              <thead><tr><th>Token</th><th>{tr("Preço", "Price")}</th><th>1h</th><th>24h</th><th>{tr("Volume 24h", "24h volume")}</th><th>{tr("Liquidez", "Liquidity")}</th><th>{tr("Idade", "Age")}</th><th>{tr("Alertas", "Alerts")}</th></tr></thead>
+              <thead><tr><th scope="col">Token</th><th scope="col" className="num">{tr("Preço", "Price")}</th><th scope="col" className="num">1h</th><th scope="col" className="num">24h</th><th scope="col" className="num">{tr("Volume 24h", "24h volume")}</th><th scope="col" className="num">{tr("Liquidez", "Liquidity")}</th><th scope="col" className="num">{tr("Idade", "Age")}</th><th scope="col">{tr("Alertas", "Alerts")}</th></tr></thead>
               <tbody>
                 {rows.map((p) => (
                   <tr key={p.address}>
-                    <td>
+                    <td className="rd-tok">
                       <a href={`https://www.geckoterminal.com/solana/pools/${p.address}`} target="_blank" rel="noreferrer" className="tok">
-                        {p.image ? <img src={p.image} alt="" width="20" height="20" loading="lazy" /> : <span className="tok-ph" aria-hidden="true" />}
-                        <span><strong>{p.symbol}</strong><small className="muted"> {p.dex}</small></span>
+                        {p.image ? <img src={p.image} alt="" width="28" height="28" loading="lazy" /> : <span className="tok-ph" aria-hidden="true" />}
+                        <span className="rd-name"><strong>{p.symbol}</strong><small className="muted"> {p.dex}</small></span>
                       </a>
                     </td>
-                    <td>{usd(p.priceUsd)}</td>
-                    <td className={p.change1h >= 0 ? "up-t" : "down-t"}>{chg(p.change1h)}</td>
-                    <td className={p.change24h >= 0 ? "up-t" : "down-t"}>{chg(p.change24h)}</td>
-                    <td>{compact(p.volume24h)}</td>
-                    <td>{compact(p.liquidity)}</td>
-                    <td>{ago(p.ageDays)}</td>
+                    <td className="num rd-price">{usd(p.priceUsd)}</td>
+                    <td className="num">{move(p.change1h)}</td>
+                    <td className="num">{move(p.change24h)}</td>
+                    <td className="num">{compact(p.volume24h)}</td>
+                    <td className="num">{compact(p.liquidity)}</td>
+                    <td className="num">{ago(p.ageDays)}</td>
                     <td className="tags">{risks(p).map((r) => <span key={r} className="tag">{r}</span>)}</td>
                   </tr>
                 ))}
@@ -77,7 +91,7 @@ export function RadarSection() {
             </table>
           </div>
         )}
-        <p className="note">{tr("Só informação: não é recomendação. Estes tokens são da rede principal da Solana, com dinheiro de verdade, e não são negociados na Feira. Tokens pequenos e novos podem perder quase todo o valor em minutos; os alertas vêm dos próprios números da pool (liquidez, idade, giro e variação).", "Information only, not a recommendation. These tokens are on Solana mainnet, with real money, and are not traded on Feira. Small, new tokens can lose almost all their value in minutes; alerts come from the pool's own numbers (liquidity, age, turnover and price change).")}</p>
+        <p className="note rd-note">{tr("Só informação: não é recomendação. Estes tokens são da rede principal da Solana, com dinheiro de verdade, e não são negociados na Feira. Tokens pequenos e novos podem perder quase todo o valor em minutos; os alertas vêm dos próprios números da pool (liquidez, idade, giro e variação).", "Information only, not a recommendation. These tokens are on Solana mainnet, with real money, and are not traded on Feira. Small, new tokens can lose almost all their value in minutes; alerts come from the pool's own numbers (liquidity, age, turnover and price change).")}</p>
       </article>
     </section>
   );

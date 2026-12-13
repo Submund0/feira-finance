@@ -28,7 +28,7 @@ function AssetSelect({ cfg, label, value, onChange }: { cfg: FeiraConfig; label:
         const a = assets.find((x) => x.token === value);
         const cgId = a?.cg ?? BASE_CG[value];
         const kind = a ? X.assetMeta(a.symbol)?.kind ?? "stock" : "crypto";
-        return cgId ? <AssetIcon cg={cgId} label={value} size={22} kind={kind} /> : <span className={`dot ${DOTS[value] ?? "asset"}`} aria-hidden="true" />;
+        return cgId ? <AssetIcon cg={cgId} label={value} size={30} kind={kind} /> : <span className={`dot ${DOTS[value] ?? "asset"}`} aria-hidden="true" />;
       })()}
       <span className="sel-val" aria-hidden="true">{value}</span>
       <span className="sr-only">{label}</span>
@@ -43,10 +43,40 @@ function AssetSelect({ cfg, label, value, onChange }: { cfg: FeiraConfig; label:
           </optgroup>
         )}
       </select>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
     </label>
   );
 }
+
+/* ---- Peças só de desenho, iguais nos dois tipos de swap ---- */
+
+/** Botão de slippage com o ícone de ajuste. */
+function SlipChip({ slippageBps, onSlippage }: { slippageBps: number; onSlippage: () => void }) {
+  return (
+    <button type="button" className="chip" onClick={onSlippage} title={tr("Quanto o preço pode piorar até a troca ser cancelada. Toque para mudar: 0,1% · 0,5% · 1% · 3%.", "How much worse the price can get before the swap is cancelled. Tap to change: 0.1% · 0.5% · 1% · 3%.")}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+      Slippage {pct(slippageBps / 10000, slippageBps % 100 ? (slippageBps % 10 ? 2 : 1) : 0)}
+    </button>
+  );
+}
+
+/** Botão redondo de inverter, entre duas linhas tracejadas. */
+function FlipRow({ onFlip }: { onFlip: () => void }) {
+  return (
+    <div className="sw-flip">
+      <button type="button" className="flip" aria-label={tr("Inverter direção", "Flip direction")} onClick={onFlip}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4" /></svg>
+      </button>
+    </div>
+  );
+}
+
+const WarnIcon = ({ size = 22 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z" /><path d="M12 10v4.5M12 17.3v.2" /></svg>
+);
+const InfoIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.2" /></svg>
+);
 
 interface Props {
   cfg: FeiraConfig;
@@ -142,51 +172,60 @@ function BaseSwap({ cfg, feira, slippageBps, onSlippage, onTx, prices, from, to,
     if (r.ok) setInput("");
   }
 
+  // Preço pior que o mercado vira um alerta vermelho com ícone; neutro ou melhor fica na lista de detalhes
+  const vsLabel = q ? tr("Seu preço vs mercado", "Your price vs market") : tr("Pool vs mercado", "Pool vs market");
+  const vsText = vsMarket === null ? "" : `${chg(vsMarket * 100)}${vsMarket >= 0.005 ? tr(" · melhor que o mercado", " · better than market") : vsMarket <= -0.02 ? tr(" · pior que o mercado", " · worse than market") : ""}`;
+  const vsBad = vsMarket !== null && !!pool && vsMarket < -0.02;
+
   return (
     <section id="swap" className="card swap" aria-labelledby="swap-h">
-      <div className="row between">
+      <div className="sw-head">
         <h2 id="swap-h" className="h-card">Swap</h2>
-        <button type="button" className="chip" onClick={onSlippage} title={tr("Quanto o preço pode piorar até a troca ser cancelada. Toque para mudar: 0,1% · 0,5% · 1% · 3%.", "How much worse the price can get before the swap is cancelled. Tap to change: 0.1% · 0.5% · 1% · 3%.")}>Slippage {pct(slippageBps / 10000, slippageBps % 100 ? (slippageBps % 10 ? 2 : 1) : 0)}</button>
+        <SlipChip slippageBps={slippageBps} onSlippage={onSlippage} />
       </div>
 
-      <div className="field">
-        <div className="row between muted small">
+      <div className="sw-field">
+        <div className="sw-label-row">
           <label htmlFor="swap-in">{tr("Você paga", "You pay")}</label>
           <button type="button" className="link-btn" onClick={() => setInput(fmtInput(balIn, decIn, decIn))}>
             {tr("Saldo", "Balance")}: {fmt(balIn, decIn, from === "SOL" ? 4 : 2)} {from}
           </button>
         </div>
-        <div className="row">
-          <input id="swap-in" className="amount" inputMode="decimal" placeholder={zero()} autoComplete="off"
-            value={input} onChange={(e) => setInput(e.target.value)} />
+        <div className="sw-line">
+          <div className="sw-tag pay">
+            <input id="swap-in" className="amount" inputMode="decimal" placeholder={zero()} autoComplete="off"
+              value={input} onChange={(e) => setInput(e.target.value)} />
+          </div>
           <AssetSelect cfg={cfg} label={tr("Token que você paga", "Token you pay")} value={from} onChange={(s) => pick("from", s)} />
         </div>
       </div>
 
-      <div className="flip-wrap">
-        <button type="button" className="flip" aria-label={tr("Inverter direção", "Flip direction")} onClick={() => { setFrom(to); setTo(from); setInput(""); }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6" /></svg>
-        </button>
-      </div>
+      <FlipRow onFlip={() => { setFrom(to); setTo(from); setInput(""); }} />
 
-      <div className="field">
-        <div className="row between muted small"><span>{tr("Você recebe", "You receive")}</span><span>{tr("Saldo", "Balance")}: {fmt(balOut, decOut, to === "SOL" ? 4 : 2)} {to}</span></div>
-        <div className="row">
-          <span className="amount">{q ? fmt(q.out, decOut, 6) : zero()}</span>
+      <div className="sw-field">
+        <div className="sw-label-row"><span>{tr("Você recebe", "You receive")}</span><span className="sw-bal">{tr("Saldo", "Balance")}: {fmt(balOut, decOut, to === "SOL" ? 4 : 2)} {to}</span></div>
+        <div className="sw-line">
+          <div className="sw-tag get"><span className="amount">{q ? fmt(q.out, decOut, 6) : zero()}</span></div>
           <AssetSelect cfg={cfg} label={tr("Token que você recebe", "Token you receive")} value={to} onChange={(s) => pick("to", s)} />
         </div>
       </div>
 
-      <dl className="kv small">
+      <dl className="kv sw-kv">
         <dt>{tr("Preço", "Price")}</dt><dd>{priceLine}</dd>
         <dt>{tr("Impacto no preço (com taxa)", "Price impact (incl. fee)")}</dt><dd className={q && q.impact > 0.03 ? "warn" : ""}>{q ? pct(q.impact) : "—"}</dd>
         <dt>{tr("Taxa da pool", "Pool fee")}</dt><dd>{pool ? `${pct(pool.feeBps / 10000)}${q ? ` · ${fmt(q.fee, decIn)} ${from}` : ""}` : "—"}</dd>
         <dt>{tr("Mínimo recebido", "Minimum received")}</dt><dd>{q ? `${fmt(q.minOut, decOut)} ${to}` : "—"}</dd>
         {mkt && <><dt>{tr("Mercado", "Market")} <span className="muted">(CoinGecko)</span></dt><dd>1 {from} = {num(mkt, mkt < 1 ? 6 : 4)} {to}</dd></>}
-        {vsMarket !== null && pool && <><dt>{q ? tr("Seu preço vs mercado", "Your price vs market") : tr("Pool vs mercado", "Pool vs market")}</dt><dd className={vsMarket >= 0 ? "up-t" : vsMarket < -0.02 ? "down-t" : ""}>{chg(vsMarket * 100)}{vsMarket >= 0.005 ? tr(" · melhor que o mercado", " · better than market") : vsMarket <= -0.02 ? tr(" · pior que o mercado", " · worse than market") : ""}</dd></>}
+        {vsMarket !== null && pool && !vsBad && <><dt>{vsLabel}</dt><dd className={vsMarket >= 0 ? "up-t" : ""}>{vsText}</dd></>}
       </dl>
-      {q && q.impact > 0.05 && <p className="note warn">{tr("Impacto alto: a pool é pequena para esse valor.", "High impact: the pool is small for this amount.")}</p>}
-      {from === "SOL" && <p className="note">{tr("0,02 SOL ficam sempre na carteira para pagar as taxas.", "0.02 SOL always stays in your wallet to pay fees.")}</p>}
+      {vsBad && (
+        <div className="sw-alert">
+          <WarnIcon />
+          <div><span>{vsLabel}</span><strong>{vsText}</strong></div>
+        </div>
+      )}
+      {q && q.impact > 0.05 && <p className="note warn sw-warn"><WarnIcon size={18} />{tr("Impacto alto: a pool é pequena para esse valor.", "High impact: the pool is small for this amount.")}</p>}
+      {from === "SOL" && <p className="note sw-note"><InfoIcon />{tr("0,02 SOL ficam sempre na carteira para pagar as taxas.", "0.02 SOL always stays in your wallet to pay fees.")}</p>}
 
       <button type="button" className="btn primary big" disabled={disabled} onClick={onSwap}>{label}</button>
     </section>
@@ -258,33 +297,31 @@ function SpotSwap({ cfg, feira, slippageBps, onSlippage, onTx, from, to, setFrom
 
   return (
     <section id="swap" className="card swap" aria-labelledby="swap-h">
-      <div className="row between">
+      <div className="sw-head">
         <h2 id="swap-h" className="h-card">Swap</h2>
-        <button type="button" className="chip" onClick={onSlippage} title={tr("Quanto o preço pode piorar até a troca ser cancelada. Toque para mudar: 0,1% · 0,5% · 1% · 3%.", "How much worse the price can get before the swap is cancelled. Tap to change: 0.1% · 0.5% · 1% · 3%.")}>Slippage {pct(slippageBps / 10000, slippageBps % 100 ? (slippageBps % 10 ? 2 : 1) : 0)}</button>
+        <SlipChip slippageBps={slippageBps} onSlippage={onSlippage} />
       </div>
-      <div className="field">
-        <div className="row between muted small">
+      <div className="sw-field">
+        <div className="sw-label-row">
           <label htmlFor="swap-in">{tr("Você paga", "You pay")}</label>
           <button type="button" className="link-btn" onClick={() => setInput(fmtInput(balIn, decIn, decIn))}>{tr("Saldo", "Balance")}: {fmt(balIn, decIn, decIn > 6 ? 6 : 2)} {from}</button>
         </div>
-        <div className="row">
-          <input id="swap-in" className="amount" inputMode="decimal" placeholder={zero()} autoComplete="off" value={input} onChange={(e) => setInput(e.target.value)} />
+        <div className="sw-line">
+          <div className="sw-tag pay">
+            <input id="swap-in" className="amount" inputMode="decimal" placeholder={zero()} autoComplete="off" value={input} onChange={(e) => setInput(e.target.value)} />
+          </div>
           <AssetSelect cfg={cfg} label={tr("Token que você paga", "Token you pay")} value={from} onChange={(s) => pick("from", s)} />
         </div>
       </div>
-      <div className="flip-wrap">
-        <button type="button" className="flip" aria-label={tr("Inverter direção", "Flip direction")} onClick={() => { setFrom(to); setTo(from); setInput(""); }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6" /></svg>
-        </button>
-      </div>
-      <div className="field">
-        <div className="row between muted small"><span>{tr("Você recebe", "You receive")}</span><span>{tr("Saldo", "Balance")}: {fmt(balOut, decOut, decOut > 6 ? 6 : 2)} {to}</span></div>
-        <div className="row">
-          <span className="amount">{route ? fmt(route.out, decOut, decOut > 6 ? 8 : 6) : zero()}</span>
+      <FlipRow onFlip={() => { setFrom(to); setTo(from); setInput(""); }} />
+      <div className="sw-field">
+        <div className="sw-label-row"><span>{tr("Você recebe", "You receive")}</span><span className="sw-bal">{tr("Saldo", "Balance")}: {fmt(balOut, decOut, decOut > 6 ? 6 : 2)} {to}</span></div>
+        <div className="sw-line">
+          <div className="sw-tag get"><span className="amount">{route ? fmt(route.out, decOut, decOut > 6 ? 8 : 6) : zero()}</span></div>
           <AssetSelect cfg={cfg} label={tr("Token que você recebe", "Token you receive")} value={to} onChange={(s) => pick("to", s)} />
         </div>
       </div>
-      <dl className="kv small">
+      <dl className="kv sw-kv">
         {[fa, ta].filter(Boolean).map((a) => (
           <div key={a!.token} className="kv-row"><dt>{a!.token} <span className="muted">({a!.name})</span></dt>
             <dd>{unitPrice(a) != null ? `${usdSym()}${unitPrice(a)!.toLocaleString(loc(), { maximumFractionDigits: 2 })}` : "—"}<span className="muted"> · {tr("oráculo", "oracle")}{ageS(a) != null ? tr(`, há ${ageS(a)} s`, `, ${ageS(a)} s ago`) : ""}</span></dd></div>

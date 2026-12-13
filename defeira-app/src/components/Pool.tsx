@@ -101,91 +101,113 @@ export function Pool({ cfg, feira, slippageBps, onTx }: Props) {
   const addErr = add && (add.amtA > spend(a) ? tr(`Saldo de ${a} insuficiente`, `Not enough ${a}`) : add.amtB > spend(b) ? tr(`Saldo de ${b} insuficiente`, `Not enough ${b}`) : add.lp === 0n ? tr("Valor pequeno demais", "Amount too small") : null);
 
   return (
-    <section id="pools" className="card pool" aria-labelledby="pool-h">
-      <div className="row between flexwrap">
-        <h2 id="pool-h" className="h-card">Pools</h2>
-        <span className="muted small">{tr("Taxa", "Fee")} {pool ? pct(pool.feeBps / 10000) : "—"}</span>
-      </div>
+    <section id="pools" className="pool-feira" aria-labelledby="pool-h">
       {cfg.pools.length > 1 && (
-        <div className="tabs" role="tablist" aria-label={tr("Escolha a pool", "Choose a pool")}>
-          {cfg.pools.map((p) => (
-            <button key={p.id} type="button" role="tab" aria-selected={p.id === poolId} className={`tab ${p.id === poolId ? "on" : ""}`}
-              onClick={() => { setPoolId(p.id); setMode("none"); setInput(""); }}>
-              {p.a} / {p.b}
-            </button>
-          ))}
+        <div className="pf-bancas" role="tablist" aria-label={tr("Escolha a pool", "Choose a pool")}>
+          {cfg.pools.map((p) => {
+            const st = data.pools[p.id];
+            return (
+              <button key={p.id} type="button" role="tab" aria-selected={p.id === poolId} className={`pf-banca ${p.id === poolId ? "on" : ""}`}
+                onClick={() => { setPoolId(p.id); setMode("none"); setInput(""); }}>
+                <span className="pf-mini-toldo" aria-hidden="true" />
+                <span className="pf-pair">
+                  <span className="pf-dots" aria-hidden="true"><span className={`dot ${p.a.toLowerCase()}`} /><span className={`dot ${p.b.toLowerCase()}`} /></span>
+                  <span className="pf-pair-name">{p.a} / {p.b}</span>
+                </span>
+                {st && <span className="pf-fee">{tr("Taxa", "Fee")} {pct(st.feeBps / 10000)}</span>}
+              </button>
+            );
+          })}
         </div>
       )}
-      <div className="grid2">
-        <div className="stat"><div className="muted small">{tr("Reserva", "Reserve")} {a}</div><div className="stat-v">{pool ? show(pool.reserveA, decA) : "—"}</div></div>
-        <div className="stat"><div className="muted small">{tr("Reserva", "Reserve")} {b}</div><div className="stat-v">{pool ? show(pool.reserveB, decB) : "—"}</div></div>
+      {/* a barraca da pool escolhida: sanefa, toldo com borda em ondas, estacas e balcão (só desenho) */}
+      <div className="pf-stall">
+        <div className="pf-valance" aria-hidden="true" />
+        <div className="pf-awning" aria-hidden="true" />
+        <div className="pf-body">
+          <div className="card pool">
+            <div className="pf-col pf-stock">
+              <div className="row between flexwrap">
+                <h2 id="pool-h" className="h-card">Pools</h2>
+                <span className="muted small">{tr("Taxa", "Fee")} {pool ? pct(pool.feeBps / 10000) : "—"}</span>
+              </div>
+              <div className="pf-crates">
+                <div className="stat pf-crate caixote"><div className="small">{tr("Reserva", "Reserve")} {a}</div><div className="stat-v">{pool ? show(pool.reserveA, decA) : "—"}</div></div>
+                <div className="stat pf-crate caixote"><div className="small">{tr("Reserva", "Reserve")} {b}</div><div className="stat-v">{pool ? show(pool.reserveB, decB) : "—"}</div></div>
+              </div>
+              <dl className="kv">
+                <dt>{tr("Preço", "Price")}</dt><dd>{pool ? `1 ${a} = ${num(nora.spotPrice(pool))} ${b}` : "—"}</dd>
+                <dt title={tr("LP é o comprovante da sua parte na pool. Ao retirar, ele é queimado e você recebe os dois tokens.", "LP is the receipt for your share of the pool. When you withdraw, it's burned and you get both tokens back.")}>{tr("Sua posição", "Your position")}</dt><dd>{owner ? `${fmt(lpBal, LP_DEC, 3)} LP · ${pct(share, share > 0 && share < 0.0001 ? 4 : 2)}` : "—"}</dd>
+                <dt>{tr("Seu valor", "Your value")}</dt><dd>{mine ? `${show(mine.outA, decA)} ${a} + ${show(mine.outB, decB)} ${b}` : "—"}</dd>
+                {owner && lpBal > 0n && (
+                  <>
+                    <dt title={tr("Sua parte da taxa de cada troca desde que você entrou. Já está somada no Seu valor e sai junto quando você retira.", "Your share of the fee on every swap since you joined. It's already included in Your value and comes out when you withdraw.")}>
+                      {tr("Taxas ganhas", "Fees earned")}
+                    </dt>
+                    <dd className="accent">
+                      {ent === "loading" || ent === undefined ? "…" : ent === "error" ? "—"
+                        : fees ? `${approx ? "≈ " : ""}+${fmt(fees.a, decA, decA > 6 ? 6 : 4)} ${a} + ${fmt(fees.b, decB, decB > 6 ? 6 : 4)} ${b}` : "—"}
+                    </dd>
+                  </>
+                )}
+              </dl>
+              {owner && lpBal > 0n && fees && <p className="note small">{tr("As taxas já estão no Seu valor: a pool reinveste sozinha e você recebe tudo ao retirar.", "Fees are already in Your value: the pool reinvests them automatically and you get everything when you withdraw.")}</p>}
+
+            </div>
+            <div className="pf-col pf-act">
+              {mode === "none" && (
+                <div className="pf-actions">
+                  <button type="button" className="btn primary big" onClick={() => (owner ? setMode("add") : setVisible(true))}>{tr("Adicionar", "Add")}</button>
+                  <button type="button" className="btn ghost" disabled={!owner || lpBal === 0n} onClick={() => setMode("remove")}>{tr("Retirar", "Withdraw")}</button>
+                </div>
+              )}
+
+              {mode === "add" && (
+                <div className="panel pf-panel">
+                  <label htmlFor="add-a" className="muted small">{tr(`Quanto ${a} você quer depositar?`, `How much ${a} do you want to deposit?`)}</label>
+                  <div className="pf-tag">
+                    <input id="add-a" className="amount sm" inputMode="decimal" placeholder={zero()} value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" />
+                    <span className="pf-unit">{a}</span>
+                  </div>
+                  <dl className="kv small">
+                    <dt>{b} {tr("necessário", "needed")}</dt><dd>{add ? `${show(add.amtB, decB)} ${b}` : "—"}</dd>
+                    <dt>{tr("Você recebe", "You receive")}</dt><dd>{add ? `${fmt(add.lp, LP_DEC, 3)} LP` : "—"}</dd>
+                    <dt>{tr("Seus saldos", "Your balances")}</dt><dd>{show(spend(a), decA)} {a} · {show(spend(b), decB)} {b}</dd>
+                  </dl>
+                  <div className="row gap">
+                    <button type="button" className="btn ghost" onClick={() => setMode("none")}>{tr("Cancelar", "Cancel")}</button>
+                    <button type="button" className="btn primary grow" disabled={!add || !!addErr || busy} onClick={doAdd}>
+                      {busy ? tr("Confirmando…", "Confirming…") : addErr ?? tr("Depositar", "Deposit")}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {mode === "remove" && (
+                <div className="panel pf-panel">
+                  <span className="muted small">{tr("Quanto da sua posição remover?", "How much of your position to remove?")}</span>
+                  <div className="row gap" role="group" aria-label={tr("Percentual", "Percentage")}>
+                    {[25, 50, 75, 100].map((p) => (
+                      <button key={p} type="button" className={`chip grow ${removePct === p ? "on" : ""}`} aria-pressed={removePct === p} onClick={() => setRemovePct(p)}>{p}%</button>
+                    ))}
+                  </div>
+                  <dl className="kv small">
+                    <dt>{tr("Você recebe", "You receive")}</dt><dd>{rem ? `${show(rem.outA, decA)} ${a} + ${show(rem.outB, decB)} ${b}` : "—"}</dd>
+                    <dt>{tr("LP queimado", "LP burned")}</dt><dd>{rem ? fmt(rem.burn, LP_DEC, 3) : "—"}</dd>
+                  </dl>
+                  <div className="row gap">
+                    <button type="button" className="btn ghost" onClick={() => setMode("none")}>{tr("Cancelar", "Cancel")}</button>
+                    <button type="button" className="btn primary grow" disabled={!rem || busy} onClick={doRemove}>{busy ? tr("Confirmando…", "Confirming…") : tr("Retirar", "Withdraw")}</button>
+                  </div>
+                </div>
+              )}
+
+              <p className="note">{tr("Contrato com provas formais em Lean: numa troca, o produto das duas reservas nunca diminui, e um depósito novo nunca diminui o valor de cada cota de quem já está na pool. O valor da sua parte ainda muda com o preço entre os dois tokens.", "Program with formal proofs in Lean: a swap never lowers the product of the two reserves, and a new deposit never lowers the value of each share held by those already in the pool. Your share's value still moves with the price between the two tokens.")}</p>
+            </div>
+          </div>
+        </div>
+        <div className="pf-counter caixote" aria-hidden="true" />
       </div>
-      <dl className="kv">
-        <dt>{tr("Preço", "Price")}</dt><dd>{pool ? `1 ${a} = ${num(nora.spotPrice(pool))} ${b}` : "—"}</dd>
-        <dt title={tr("LP é o comprovante da sua parte na pool. Ao retirar, ele é queimado e você recebe os dois tokens.", "LP is the receipt for your share of the pool. When you withdraw, it's burned and you get both tokens back.")}>{tr("Sua posição", "Your position")}</dt><dd>{owner ? `${fmt(lpBal, LP_DEC, 3)} LP · ${pct(share, share > 0 && share < 0.0001 ? 4 : 2)}` : "—"}</dd>
-        <dt>{tr("Seu valor", "Your value")}</dt><dd>{mine ? `${show(mine.outA, decA)} ${a} + ${show(mine.outB, decB)} ${b}` : "—"}</dd>
-        {owner && lpBal > 0n && (
-          <>
-            <dt title={tr("Sua parte da taxa de cada troca desde que você entrou. Já está somada no Seu valor e sai junto quando você retira.", "Your share of the fee on every swap since you joined. It's already included in Your value and comes out when you withdraw.")}>
-              {tr("Taxas ganhas", "Fees earned")}
-            </dt>
-            <dd className="accent">
-              {ent === "loading" || ent === undefined ? "…" : ent === "error" ? "—"
-                : fees ? `${approx ? "≈ " : ""}+${fmt(fees.a, decA, decA > 6 ? 6 : 4)} ${a} + ${fmt(fees.b, decB, decB > 6 ? 6 : 4)} ${b}` : "—"}
-            </dd>
-          </>
-        )}
-      </dl>
-      {owner && lpBal > 0n && fees && <p className="note small">{tr("As taxas já estão no Seu valor: a pool reinveste sozinha e você recebe tudo ao retirar.", "Fees are already in Your value: the pool reinvests them automatically and you get everything when you withdraw.")}</p>}
-
-      {mode === "none" && (
-        <div className="row flexwrap gap">
-          <button type="button" className="btn secondary grow" onClick={() => (owner ? setMode("add") : setVisible(true))}>{tr("Adicionar", "Add")}</button>
-          <button type="button" className="btn ghost grow" disabled={!owner || lpBal === 0n} onClick={() => setMode("remove")}>{tr("Retirar", "Withdraw")}</button>
-        </div>
-      )}
-
-      {mode === "add" && (
-        <div className="panel">
-          <label htmlFor="add-a" className="muted small">{tr(`Quanto ${a} você quer depositar?`, `How much ${a} do you want to deposit?`)}</label>
-          <div className="row">
-            <input id="add-a" className="amount sm" inputMode="decimal" placeholder={zero()} value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" />
-            <span className="muted">{a}</span>
-          </div>
-          <dl className="kv small">
-            <dt>{b} {tr("necessário", "needed")}</dt><dd>{add ? `${show(add.amtB, decB)} ${b}` : "—"}</dd>
-            <dt>{tr("Você recebe", "You receive")}</dt><dd>{add ? `${fmt(add.lp, LP_DEC, 3)} LP` : "—"}</dd>
-            <dt>{tr("Seus saldos", "Your balances")}</dt><dd>{show(spend(a), decA)} {a} · {show(spend(b), decB)} {b}</dd>
-          </dl>
-          <div className="row gap">
-            <button type="button" className="btn ghost" onClick={() => setMode("none")}>{tr("Cancelar", "Cancel")}</button>
-            <button type="button" className="btn primary grow" disabled={!add || !!addErr || busy} onClick={doAdd}>
-              {busy ? tr("Confirmando…", "Confirming…") : addErr ?? tr("Depositar", "Deposit")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {mode === "remove" && (
-        <div className="panel">
-          <span className="muted small">{tr("Quanto da sua posição remover?", "How much of your position to remove?")}</span>
-          <div className="row gap" role="group" aria-label={tr("Percentual", "Percentage")}>
-            {[25, 50, 75, 100].map((p) => (
-              <button key={p} type="button" className={`chip grow ${removePct === p ? "on" : ""}`} aria-pressed={removePct === p} onClick={() => setRemovePct(p)}>{p}%</button>
-            ))}
-          </div>
-          <dl className="kv small">
-            <dt>{tr("Você recebe", "You receive")}</dt><dd>{rem ? `${show(rem.outA, decA)} ${a} + ${show(rem.outB, decB)} ${b}` : "—"}</dd>
-            <dt>{tr("LP queimado", "LP burned")}</dt><dd>{rem ? fmt(rem.burn, LP_DEC, 3) : "—"}</dd>
-          </dl>
-          <div className="row gap">
-            <button type="button" className="btn ghost" onClick={() => setMode("none")}>{tr("Cancelar", "Cancel")}</button>
-            <button type="button" className="btn primary grow" disabled={!rem || busy} onClick={doRemove}>{busy ? tr("Confirmando…", "Confirming…") : tr("Retirar", "Withdraw")}</button>
-          </div>
-        </div>
-      )}
-
-      <p className="note">{tr("Contrato com provas formais em Lean: numa troca, o produto das duas reservas nunca diminui, e um depósito novo nunca diminui o valor de cada cota de quem já está na pool. O valor da sua parte ainda muda com o preço entre os dois tokens.", "Program with formal proofs in Lean: a swap never lowers the product of the two reserves, and a new deposit never lowers the value of each share held by those already in the pool. Your share's value still moves with the price between the two tokens.")}</p>
     </section>
   );
 }

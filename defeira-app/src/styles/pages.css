@@ -1,0 +1,31 @@
+/* =====================================================================
+   Páginas ainda não redesenhadas (Trade, Stake, Pools, Trending, Mercados,
+   Portfolio, Cofre, Guia). Só trocaram fontes e cores para os tokens da
+   Barraca; o layout é o de antes. Quem for redesenhar uma página: mexa aqui
+   (ou crie styles/<página>.css) e use os tokens de index.css.
+   ===================================================================== */
+
+/* ---------- Stake: regras em styles/stake-pools.css (.stake-sec continua aqui: Prediction Markets usa) ---------- */
+.stake-sec { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- Pulse ---------- */
+.pulse-sec { display: flex; flex-direction: column; gap: 16px; }
+.pulse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.big-num { font: 400 26px/1.1 var(--font-sign); font-variant-numeric: tabular-nums; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.side { border: 2px solid var(--line2); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.side span { font-weight: 800; font-size: 13px; letter-spacing: 0.02em; }
+.side.up span { color: var(--gain); }
+.side.down span { color: var(--err); }
+.side small { color: var(--muted); }
+.hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.hist li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- Minigráficos (a tabela do Trending está em styles/stake-pools.css) ---------- */
+.spark-box { display: flex; flex-direction: column; gap: 4px; }
+.spark { width: 100%; height: 56px; display: block; }
+.spark path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.spark-up { stroke: var(--gain); }
+.spark-down { stroke: var(--err); }
+.spark-ref { stroke: var(--dim); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.table-wrap { overflow-x: auto; }

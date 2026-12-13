@@ -1,0 +1,290 @@
+/* =====================================================================
+   Grupo 3: Prediction Markets, Cofre e Guia na identidade "Barraca".
+   - Mercados: o mercado aberto é um cartaz debaixo do toldo; SIM e NÃO são
+     duas plaquinhas penduradas no mesmo varal; os fechados viram avisos
+     pregados numa tábua de caixote.
+   - Cofre: o cofre é um baú da barraca (tampa de madeira e trinco), o saldo
+     numa plaquinha; as 24 palavras em cartões numerados; avisos fortes.
+   - Guia: um caderninho da feira, com o índice num folheto amarelo.
+   Usa os tokens de index.css; os novos levam prefixo --mk-, --k-, --g-.
+   ===================================================================== */
+
+:root {
+  /* plaquinhas SIM/NÃO (escuro) — tinta sobre a placa ≈ 9:1 */
+  --mk-yes-bg: #7ED68F;
+  --mk-yes-ink: #10240F;
+  --mk-no-bg: #FF9A8F;
+  --mk-no-ink: #2A0A0A;
+  --mk-string: #B89A6A;
+  --mk-pin: #F5C62B;
+  --g-spiral: #0D0616;
+}
+[data-theme="light"] {
+  --mk-yes-bg: #C9EDBF;     /* tinta #173F1D: 9,3:1 */
+  --mk-yes-ink: #173F1D;
+  --mk-no-bg: #FAD0C9;      /* tinta #6E1610: 8,4:1 */
+  --mk-no-ink: #6E1610;
+  --mk-string: #A9844A;
+  --mk-pin: #7B3FC4;
+  --g-spiral: #DCD6E4;
+}
+
+/* =====================================================================
+   Prediction Markets
+   ===================================================================== */
+.mk-layout { display: flex; flex-direction: column; gap: 56px; width: 100%; }
+.mk-stall { width: 100%; max-width: 1120px; }
+.mk-stall .stall-body.mk-open { display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
+.mk-none { margin: 8px 12px; font-size: 17px; }
+
+/* o cartaz: informações à esquerda, a compra à direita (no balcão) */
+.market.card { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 20px 36px; align-items: start;
+  padding: 26px 28px 28px; border-color: var(--contour); border-radius: 14px; }
+.market.card:not(:has(.mk-buy)) { grid-template-columns: minmax(0, 1fr) auto; }
+.mk-poster { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.market .h-q { margin: 0; font: 400 34px/1.08 var(--font-sign); color: var(--title); letter-spacing: .2px; text-wrap: balance; }
+.mk-poster > p { margin: 0; font-size: 15px; line-height: 1.55; }
+.mk-poster > p.small:not(.muted) { font-size: 15px; }
+.mk-poster .note { background: var(--soft); border-radius: 10px; padding: 12px 14px; color: var(--text); }
+
+/* varal: barbante com duas plaquinhas */
+.mk-varal { position: relative; padding-top: 26px; }
+.mk-varal::before { content: ""; position: absolute; left: -6px; right: -6px; top: 0; height: 18px;
+  border-bottom: 2px solid var(--mk-string); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.mk-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.mk-tag { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 20px 18px 12px; border-radius: 6px;
+  box-shadow: 0 3px 0 var(--sign-shadow); font-variant-numeric: tabular-nums; transform: rotate(-1.5deg); transform-origin: 50% -16px; }
+.mk-tag.yes { background: var(--mk-yes-bg); color: var(--mk-yes-ink); }
+.mk-tag.no { background: var(--mk-no-bg); color: var(--mk-no-ink); transform: rotate(1.5deg); }
+/* furo e cordinha até o varal */
+.mk-tag::before { content: ""; position: absolute; top: 8px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.mk-tag::after { content: ""; position: absolute; top: -12px; left: 50%; width: 2px; height: 22px; margin-left: -1px; background: var(--mk-string); }
+.mk-tag span { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; }
+.mk-tag svg { flex: none; }
+.mk-tag strong { font: 400 46px/1.05 var(--font-sign); }
+.mk-varal .bar { height: 10px; margin: 18px 0 0; border-radius: 999px; background: var(--down); overflow: hidden; border: 2px solid var(--contour); box-sizing: content-box; }
+.mk-varal .bar span { display: block; height: 100%; background: var(--up); border-right: 2px solid var(--contour); transition: width .4s; }
+
+/* como é resolvido (abre ao clicar) */
+.resolve { display: flex; flex-direction: column; gap: 10px; }
+.resolve p { margin: 0; }
+.resolve dd { text-align: right; }
+.resolve-h { margin: 0; font-size: 15px; font-weight: 700; }
+details.resolve { border: 2px solid var(--line2); border-radius: 12px; padding: 4px 14px; }
+details.resolve[open] { padding-bottom: 14px; }
+details.resolve > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
+details.resolve > summary::-webkit-details-marker { display: none; }
+details.resolve > summary::after { content: "+"; font: 400 22px/1 var(--font-sign); color: var(--muted); }
+details.resolve[open] > summary::after { content: "−"; }
+details.resolve:not([open]) { gap: 0; }
+.resolve.compact { border: 0; padding: 0; }
+.resolve.compact .kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.resolve.compact .kv dt { margin-top: 8px; font-size: 13px; }
+.resolve.compact .kv dt:first-child { margin-top: 0; }
+.resolve.compact .kv dd { text-align: left; font-weight: 600; line-height: 1.45; }
+
+/* o balcão de compra */
+.mk-buy { border-top: 0; padding: 18px; gap: 14px; background: var(--soft); border: 2px solid var(--line2); border-radius: 12px; }
+.mk-sides { background: transparent; border: 0; padding: 0; gap: 10px; }
+.mk-sides button { min-height: 52px; border: 2px solid var(--line2); border-radius: 8px; background: var(--card); color: var(--text); font: 400 22px/1 var(--font-sign); letter-spacing: .3px; }
+.mk-sides button:hover { border-color: var(--field-line); color: var(--text); }
+.mk-sides button.on.up { background: var(--mk-yes-bg); color: var(--mk-yes-ink); border-color: var(--contour); box-shadow: 0 3px 0 var(--contour); }
+.mk-sides button.on.down { background: var(--mk-no-bg); color: var(--mk-no-ink); border-color: var(--contour); box-shadow: 0 3px 0 var(--contour); }
+.mk-sides button[aria-checked="true"]::before { content: "✓ "; font-family: var(--font-body); font-weight: 800; }
+.mk-buy > .row.between { font-size: 15px; }
+/* o valor vai numa plaquinha amarela, como no Swap */
+.mk-buy > .row:has(.amount) { gap: 12px; padding: 6px 10px 6px 30px; position: relative; border-radius: 6px; background: var(--sign); color: var(--on-sign); box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-.8deg); }
+.mk-buy > .row:has(.amount)::before { content: ""; position: absolute; top: 50%; left: 11px; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--soft); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.mk-buy > .row:has(.amount):focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.mk-buy .amount.sm { min-width: 0; height: 52px; padding: 0; color: var(--on-sign); font-size: 32px; }
+.mk-buy .amount::placeholder { color: var(--sign-ph); }
+.mk-buy .amount:focus-visible { outline: none; }
+.mk-buy .row:has(.amount) > .muted { color: var(--on-sign); font-weight: 800; }
+.mk-buy .pill.select { border-color: var(--contour); height: 44px; background: var(--card); color: var(--text); }
+.mk-buy .pill.select:hover { background: var(--soft); }
+.mk-buy > .btn.up, .mk-buy > .btn.down { min-height: 58px; border-radius: 12px; font: 400 25px/1 var(--font-sign); letter-spacing: .4px; box-shadow: 0 4px 0 var(--contour); }
+/* sem valor ainda: botão apagado, mas legível (sem a cor do lado) */
+.mk-buy > .btn:disabled { opacity: 1; background: var(--soft2); color: var(--muted); border-color: var(--line2); box-shadow: none; }
+.mk-buy > .btn.up:not(:disabled):active, .mk-buy > .btn.down:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 0 var(--contour); }
+.mk-buy > .link-btn { text-align: left; min-height: 44px; }
+.market > .btn.primary { align-self: start; }
+
+/* fechados: avisos de papel pregados numa tábua */
+.mk-hist { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 1120px; }
+.mk-hist > p { margin: 0; }
+.mk-hist-list { list-style: none; margin: 0; padding: 30px 26px 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px 24px; align-items: start;
+  border: 2px solid var(--wood-line); border-radius: 10px; background: repeating-linear-gradient(180deg, var(--wood-grain) 0 2px, transparent 2px 9px), var(--wood); }
+.mk-hist-row { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 18px 18px; background: var(--card); color: var(--text); border-radius: 4px; box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-.6deg); }
+.mk-hist-row:nth-child(even) { transform: rotate(.5deg); }
+.mk-hist-row:nth-child(3n) { transform: rotate(-.2deg); }
+.mk-hist-row::before { content: ""; position: absolute; top: 8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--mk-pin); box-shadow: 0 2px 0 var(--sign-shadow); }
+.mk-hist-row p { margin: 0; }
+.mk-hist-row > .row { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+.mk-hist-q { font-size: 17px; font-weight: 800; line-height: 1.35; }
+.mk-hist-row .tag { flex: none; white-space: nowrap; font-size: 13px; padding: 3px 10px; }
+.mk-hist-row .tag-yes, .mk-hist-row .tag-no { border-width: 2px; }
+.mk-hist-row .btn { align-self: flex-start; }
+.mk-hist-row .link-btn { min-height: 32px; }
+
+@media (max-width: 960px) {
+  .market.card, .market.card:not(:has(.mk-buy)) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .mk-layout { gap: 40px; }
+  .mk-stall .stall-body.mk-open { gap: 16px; padding-bottom: 14px; }
+  .market.card { padding: 16px 14px 16px; gap: 16px; border-radius: 12px; }
+  .market .h-q { font-size: 26px; }
+  .mk-tags { gap: 12px; }
+  .mk-tag { padding: 18px 12px 10px; }
+  .mk-tag strong { font-size: 34px; }
+  .mk-buy { padding: 12px; }
+  .mk-buy .amount.sm { font-size: 28px; height: 48px; }
+  .mk-buy > .btn.up, .mk-buy > .btn.down { min-height: 54px; font-size: 22px; }
+  .mk-hist-list { grid-template-columns: minmax(0, 1fr); padding: 22px 14px 24px; gap: 22px; margin: 0 -6px; }
+  .mk-hist-row { padding: 20px 14px 14px; }
+}
+
+/* =====================================================================
+   Cofre
+   ===================================================================== */
+.kofre-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 32px; align-items: start; }
+.kofre-main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.k-side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+/* o baú: tampa de madeira com trinco por cima, corpo da lona */
+.kofre-main > .card { position: relative; padding: 52px 26px 26px; gap: 18px; border: 3px solid var(--contour); border-radius: 16px; box-shadow: 0 6px 0 var(--contour); overflow: hidden; }
+.kofre-main > .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 24px; border-bottom: 3px solid var(--contour);
+  background: repeating-linear-gradient(180deg, var(--wood-grain) 0 2px, transparent 2px 8px), var(--wood); }
+.kofre-main > .card::after { content: ""; position: absolute; top: 9px; left: 50%; width: 46px; height: 30px; margin-left: -23px; border: 3px solid var(--contour); border-radius: 7px;
+  background: radial-gradient(circle at 50% 40%, var(--contour) 3.5px, transparent 4px), linear-gradient(var(--contour), var(--contour)) 50% 70% / 3px 9px no-repeat, var(--highlight); }
+.kofre-main > .card > .h-card { font-size: 32px; line-height: 1.05; }
+.kofre-card .row.between { align-items: center; flex-wrap: wrap; }
+.pq-badge { display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; font-weight: 800; padding: 0 12px; border-radius: 999px; color: var(--accent-ink); border: 2px solid var(--accent-ink); white-space: nowrap; }
+
+/* saldo numa plaquinha */
+.k-balance { position: relative; align-self: flex-start; display: flex; flex-direction: column; gap: 2px; padding: 24px 26px 14px; border-radius: 6px; background: var(--sign); color: var(--on-sign);
+  box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-1.5deg); font-variant-numeric: tabular-nums; }
+.k-balance::before { content: ""; position: absolute; top: 9px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--card); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.k-balance > .muted { color: var(--on-sign); font-size: 15px; font-weight: 700; }
+.k-balance strong { font: 400 54px/1.02 var(--font-sign); color: var(--on-sign); }
+.k-balance strong .muted { color: var(--on-sign); font: 700 22px var(--font-body); }
+
+.k-seg button.on { background: var(--card); color: var(--text); box-shadow: 0 2px 0 var(--line2); }
+.kofre-main .seg button { min-height: 44px; font-size: 16px; }
+.kofre-main .field { border-color: var(--field-line); }
+.k-dst { display: flex; flex-direction: column; gap: 8px; }
+.k-pending { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.k-details summary { cursor: pointer; color: var(--muted); font-size: 15px; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.k-details summary:hover { color: var(--text); }
+.k-details summary { list-style: none; gap: 8px; }
+.k-details summary::-webkit-details-marker { display: none; }
+.k-details summary::before { content: "+"; width: 14px; font: 400 20px/1 var(--font-sign); }
+.k-details[open] > summary::before { content: "−"; }
+.kofre-main .btn.primary:disabled { opacity: 1; background: var(--soft2); color: var(--muted); border-color: var(--line2); box-shadow: none; }
+.k-details[open] { display: flex; flex-direction: column; gap: 12px; }
+.k-details .row .btn.sm { min-height: 44px; }
+
+/* avisos de segurança: fortes, com ícone, nunca apagados */
+.note.k-warn, .k-warn { position: relative; display: block; flex-basis: 100%; margin: 0; padding: 12px 14px 12px 46px; border: 2px solid var(--err-line); border-radius: 10px;
+  background: var(--err-bg); color: var(--err-text); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.k-warn::before { content: ""; position: absolute; left: 14px; top: 13px; width: 22px; height: 22px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.3v.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.3v.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.k-backup-h { font: 400 26px/1.1 var(--font-sign); }
+
+/* as 24 palavras: cartões numerados */
+.words { margin: 0; padding: 14px; list-style: none; counter-reset: w; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  background: var(--soft); border: 2px dashed var(--line2); border-radius: 12px; }
+.words li { counter-increment: w; display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 9px 10px; background: var(--card); border: 2px solid var(--line2); border-radius: 8px;
+  font-size: 18px; font-weight: 700; color: var(--text); white-space: nowrap; overflow-wrap: anywhere; }
+.words li::before { content: counter(w); flex: none; min-width: 22px; font: 400 16px/1 var(--font-sign); color: var(--muted); font-variant-numeric: tabular-nums; }
+.phrase { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 14px; border-radius: 12px; font-size: 16px; text-align: center; user-select: all; }
+
+/* como funciona (passos de verdade) */
+.k-how .h-card, .k-rules .h-card { font-size: 24px; }
+.k-steps { margin: 0; padding: 0; list-style: none; counter-reset: ks; display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.55; }
+.k-steps li { counter-increment: ks; position: relative; padding-left: 44px; min-height: 30px; }
+.k-steps li::before { content: counter(ks); position: absolute; left: 0; top: -1px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--highlight); color: var(--on-highlight); border: 2px solid var(--contour); font: 400 16px/1 var(--font-sign); }
+.k-steps strong { color: var(--text); }
+.k-how { position: static; }
+
+/* quem pode mudar as regras */
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rules li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 600; border-top: 2px dashed var(--line2); }
+.rules li:first-child { border-top: 0; }
+.st { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 2px solid var(--line2); color: var(--muted); }
+.st.guardiao { color: var(--gain); border-color: var(--gain); }
+.st.chave { color: var(--warn); border-color: var(--warn-line); }
+.st.travado { color: var(--text); border-color: var(--contour); }
+
+@media (max-width: 960px) {
+  .kofre-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .kofre-main > .card { padding: 46px 16px 18px; }
+  .kofre-main > .card > .h-card { font-size: 26px; }
+  .k-balance strong { font-size: 42px; }
+  .words { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 8px; }
+  .words li { font-size: 17px; }
+}
+
+/* =====================================================================
+   Guia: caderninho da feira
+   ===================================================================== */
+.guide { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; }
+
+/* índice num folheto amarelo */
+.guide-toc { position: sticky; top: 16px; padding: 24px 18px 18px; border-radius: 6px; background: var(--sign); color: var(--on-sign); box-shadow: 0 3px 0 var(--sign-shadow); transform: rotate(-1deg); }
+.guide-toc::before { content: ""; position: absolute; top: 9px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 2px rgba(36, 21, 57, 0.35); }
+.guide-toc-h { margin: 0 0 8px; font: 400 24px/1.1 var(--font-sign); color: var(--on-sign); }
+.guide-toc ol { margin: 0; padding: 0; list-style: none; counter-reset: gt; display: flex; flex-direction: column; }
+.guide-toc li { counter-increment: gt; display: flex; align-items: center; gap: 10px; border-top: 1.5px dashed rgba(36, 21, 57, 0.28); }
+.guide-toc li:first-child { border-top: 0; }
+.guide-toc li::before { content: counter(gt); flex: none; width: 20px; font: 400 16px/1 var(--font-sign); color: var(--on-sign); font-variant-numeric: tabular-nums; }
+.guide-toc .link-btn { display: flex; align-items: center; flex: 1; min-height: 44px; color: var(--on-sign); font-size: 15px; font-weight: 700; line-height: 1.25; text-decoration: none; text-align: left; }
+.guide-toc .link-btn:hover { color: var(--on-sign); text-decoration: underline; text-underline-offset: 3px; }
+.guide-toc .link-btn:focus-visible { outline: 3px solid var(--on-sign); outline-offset: 1px; border-radius: 4px; }
+
+/* o caderno: uma folha só, com espiral à esquerda */
+.guide-body { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 16px 56px 36px 76px; background: var(--card);
+  border: 2px solid var(--contour); border-radius: 6px 14px 14px 6px; box-shadow: 0 4px 0 var(--contour); }
+.guide-body::before { content: ""; position: absolute; left: 18px; top: 18px; bottom: 18px; width: 24px;
+  background: radial-gradient(circle at 12px 14px, var(--bg) 6px, var(--contour) 6.5px, var(--contour) 8px, transparent 8.5px) 0 0 / 24px 34px repeat-y; }
+.guide-body::after { content: ""; position: absolute; left: 56px; top: 0; bottom: 0; border-left: 2px solid var(--line2); }
+.guide-sec { scroll-margin-top: 16px; max-width: 740px; display: flex; flex-direction: column; gap: 16px; padding: 32px 0; border-top: 2px dashed var(--line2); }
+.guide-sec:first-child { border-top: 0; }
+.guide-sec .h-card { font-size: 36px; line-height: 1.05; text-wrap: balance; }
+.guide-sec p { margin: 0; max-width: 66ch; font-size: 17px; line-height: 1.65; }
+.guide-sec .h-sub { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; font-size: 18px; font-weight: 800; }
+.guide-steps ol { margin: 0; padding: 0; list-style: none; counter-reset: gs; display: flex; flex-direction: column; gap: 12px; max-width: 66ch; }
+.guide-steps li { counter-increment: gs; position: relative; padding-left: 46px; min-height: 30px; font-size: 16px; line-height: 1.6; }
+.guide-steps li::before { content: counter(gs); position: absolute; left: 0; top: -1px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--highlight); color: var(--on-highlight); border: 2px solid var(--contour); font: 400 16px/1 var(--font-sign); }
+/* cuidados: um bilhete amarelo-claro */
+.guide-care { max-width: 66ch; padding: 14px 20px 18px; background: var(--warn-bg); border: 2px solid var(--warn-line); border-radius: 8px; color: var(--warn-text); }
+.guide-care .h-sub { color: var(--warn-text); margin-top: 0; }
+.guide-care ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; font-size: 16px; }
+.guide-open { align-self: flex-start; }
+.guide-foot { padding-top: 24px; border-top: 2px dashed var(--line2); max-width: 66ch; font-size: 15px; }
+
+@media (max-width: 860px) {
+  .guide { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .guide-toc { position: relative; transform: none; }
+  .guide-toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 16px; }
+  .guide-toc li:nth-child(2) { border-top: 0; }
+}
+@media (max-width: 600px) {
+  .guide-toc ol { grid-template-columns: minmax(0, 1fr); }
+  .guide-toc li:nth-child(2) { border-top: 1.5px dashed rgba(36, 21, 57, 0.28); }
+  .guide-body { padding: 8px 16px 24px 42px; }
+  .guide-body::before { left: 6px; width: 20px; background-size: 20px 30px; background-image: radial-gradient(circle at 10px 12px, var(--bg) 4.5px, var(--contour) 5px, var(--contour) 6.5px, transparent 7px); }
+  .guide-body::after { left: 32px; }
+  .guide-sec { padding: 24px 0; }
+  .guide-sec .h-card { font-size: 28px; }
+  .guide-sec p { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-varal .bar span { transition: none; }
+}
