@@ -71,18 +71,19 @@ Perps and the swap were handed over on December 6 ([perps](https://explorer.sola
 
 ## Machine-checked proofs
 
-33 theorems about the programs, checked by the Lean kernel with no `sorry` and only the standard axioms (`propext`, `Quot.sound`).
+54 theorems, checked by the Lean kernel with no `sorry` and no custom axioms: 33 about the programs' math, and 21 about the pool's state after **any sequence of instructions from anyone**. Every program is compiled to sBPF with [lean-svm](https://github.com/aeyakovenko/lean-svm), the Lean 4 compiler by Anatoly Yakovenko that also builds his formally verified perps DEX, [percolator-lean](https://github.com/aeyakovenko/percolator-lean).
 
 | Program | Theorems | What they guarantee |
 |---|---|---|
 | Pool | `swap_preserves_k`, `swap_never_drains`, `deposit_no_dilution`, `deposit_within_max`, `withdraw_no_dilution`, `withdraw_keeps_reserve` | x·y never decreases after a swap; deposits and withdrawals never dilute other LPs; a deposit never takes more than the user's maximum |
+| Pool, whole state (`PoolModel.lean`) | `reachable_inv`, `reachable_never_drained`, `swapAB_k`, `swapBA_k`, `add_no_dilution`, `remove_no_dilution`, `fee_fixed`, `init_once` | From genesis, through any mix of init, deposits, swaps in both directions, withdrawals and direct donations to the vaults: recorded reserves never exceed the real vault balances; LP supply = minted LP + the locked `MIN_LIQ`; the fee can never change; `minOut`/`minA`/`minB` always hold; and even if every LP holder withdraws everything at once, both reserves stay positive |
 | Stake | `accrual_never_overpays`, `fund_rate_solvent`, `accrual_bounded_by_period`, `recover_preserves_invariant`, plus 2 helper lemmas | For any set of stakers, the total paid never exceeds the rewards accrued; the admin only recovers what was never promised |
 | Perps | `settle_conserves`, `settle_out_le_gain`, `capGain_le_size`, `loss_bounded_by_collateral`, `vault_solvent`, `liquidation_conserves`, `open_keeps_reserve` | Closing and liquidating conserve money; a trader never loses more than the collateral; paying a profit never leaves the vault negative |
 | Spot | `buy_value_le_paid`, `sell_value_le_worth`, `fee_le_amount`, `round_trip_no_profit` | Rounding always favors the desk; buying and selling back never makes a profit |
 | Cofre | `wots_no_domination`, `cs_lt`, `cs_le`, `checksum_digit_drops`, `cs_bounded`, `work_eq`, `work_cap`, `split_conserves` | Forging a signature by walking hash chains forward would require inverting SHA-256; verification costs at most 2,805 hash steps; amount + change = vault balance |
 | Guardião | `seq_after_orders`, `root_after_order` | An accepted order can never be replayed; after an order, the key in force is the one that order signed |
 
-**Limit:** the proofs cover the mathematical model. The runtime computes the same functions with `mulDiv64`, whose 128-bit correctness is proven in lean-svm, but there is no end-to-end proof yet that links each on-chain handler to its model. Account checks (signers, owners, PDAs) are covered by tests, not proofs.
+**Limit:** the proofs cover the mathematical model. The runtime computes the same functions with `mulDiv64`, whose 128-bit correctness is proven in lean-svm, but there is no end-to-end proof yet that links each on-chain handler to its model. `PoolModel.lean` narrows that gap for the pool: it follows the handlers' `require` checks and writes one by one, and `PoolModelLink.lean` checks by `rfl` that it uses the exact same formulas as `Pool.lean`. Account checks (signers, owners, PDAs) are covered by tests, not proofs.
 
 ## Sponsor technology
 
