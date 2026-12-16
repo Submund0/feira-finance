@@ -9,6 +9,24 @@ export const MARKET_SIZE = 96;
 export const POSITION_SIZE = 120;
 export const LONG = 1, SHORT = 2;
 export const STATUS = ["", "Aberta", "Fechada", "Liquidada", "Fechada (emergência)"] as const;
+
+/** Ações brasileiras (preço: brapi em reais, convertido para dólar pelo oráculo; só no horário do pregão). */
+export const B3_STOCKS = [
+  { symbol: "PETR4", name: "Petrobras PN", b3: "PETR4", kind: "b3", lev: 5 },
+  { symbol: "VALE3", name: "Vale", b3: "VALE3", kind: "b3", lev: 5 },
+  { symbol: "ITUB4", name: "Itaú Unibanco", b3: "ITUB4", kind: "b3", lev: 5 },
+  { symbol: "AXIA3", name: "Axia Energia", b3: "AXIA3", kind: "b3", lev: 5 },
+  { symbol: "B3SA3", name: "B3", b3: "B3SA3", kind: "b3", lev: 5 },
+  { symbol: "ABEV3", name: "Ambev", b3: "ABEV3", kind: "b3", lev: 5 },
+  { symbol: "PRIO3", name: "PRIO", b3: "PRIO3", kind: "b3", lev: 5 },
+  { symbol: "PETR3", name: "Petrobras ON", b3: "PETR3", kind: "b3", lev: 5 },
+  { symbol: "WEGE3", name: "WEG", b3: "WEGE3", kind: "b3", lev: 5 },
+  { symbol: "BBAS3", name: "Banco do Brasil", b3: "BBAS3", kind: "b3", lev: 5 },
+  { symbol: "MOTV3", name: "Motiva", b3: "MOTV3", kind: "b3", lev: 5 },
+  { symbol: "EMBJ3", name: "Embraer", b3: "EMBJ3", kind: "b3", lev: 5 },
+  { symbol: "SUZB3", name: "Suzano", b3: "SUZB3", kind: "b3", lev: 5 },
+] as const;
+
 export const PRICE_DEC = 6;
 
 /** Mercados (preço de referência: CoinGecko). `lev` = alavancagem máxima ao criar o mercado; `dec` = casas do token de teste no swap. */
@@ -25,7 +43,8 @@ export const STOCKS = [
   { symbol: "ANTx", name: "Anthropic", cg: "anthropic-xstock", kind: "stock", lev: 5, dec: 6 },
 ] as const;
 export type AssetMeta = (typeof STOCKS)[number];
-export const assetMeta = (symbol: string) => STOCKS.find((s) => s.symbol === symbol);
+export const assetMeta = (symbol: string): { symbol: string; name: string; kind: string; lev: number } | undefined =>
+  STOCKS.find((s) => s.symbol === symbol) ?? B3_STOCKS.find((s) => s.symbol === symbol);
 
 const u8 = (v: number) => Buffer.from([v]);
 const u16 = (v: number) => { const b = Buffer.alloc(2); b.writeUInt16LE(v); return b; };

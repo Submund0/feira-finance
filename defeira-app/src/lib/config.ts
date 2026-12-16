@@ -17,7 +17,7 @@ export interface RawConfig {
   pulse?: Record<string, string>;
   markets?: Record<string, BrasilMarket>;
   perps?: { program: string; vault: string; pdaAuth: string; mint: string; vaultToken: string; tokenProgram: string; oracle: string;
-    markets: { symbol: string; name: string; cg: string; market: string }[] };
+    markets: { symbol: string; name: string; cg: string; b3?: string; market: string }[] };
   spot?: { program: string; tokenProgram: string; feeBps: number;
     assets: { symbol: string; token: string; name: string; cg: string; decimals: number; mint: string; desk: string; pdaAuth: string; usdcVault: string; assetVault: string; market: string }[] };
   /** Kofre: cofre pós-quântico (NoraDefi/Kofre.lean). Não tem estado global, só o programa. */
@@ -29,7 +29,7 @@ export interface RawConfig {
 /** Ação ou moeda tokenizada negociada no balcão de swap (preço do oráculo). */
 export interface SpotAsset { symbol: string; token: string; name: string; cg: string; decimals: number; keys: DeskKeys }
 
-export interface StockMarket { symbol: string; name: string; cg: string; market: PublicKey }
+export interface StockMarket { symbol: string; name: string; cg: string; b3?: string; market: PublicKey }
 
 export interface MarketDef { slug: string; question: string; rules: string; source: string; endTs: number; keys: PmKeys }
 
@@ -92,7 +92,7 @@ export function parseConfig(raw: RawConfig, rpc: string): FeiraConfig {
           keys: { programId: pk(raw.perps.program), vault: pk(raw.perps.vault), pdaAuth: pk(raw.perps.pdaAuth), mint: pk(raw.perps.mint),
             vaultToken: pk(raw.perps.vaultToken), tokenProgram: pk(raw.perps.tokenProgram) },
           oracle: pk(raw.perps.oracle),
-          markets: raw.perps.markets.map((m) => ({ symbol: m.symbol, name: m.name, cg: m.cg, market: pk(m.market) })),
+          markets: raw.perps.markets.map((m) => ({ symbol: m.symbol, name: m.name, cg: m.cg, b3: m.b3, market: pk(m.market) })),
         }
       : null,
     spot: raw.spot

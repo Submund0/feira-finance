@@ -300,6 +300,97 @@
         "name": "Anthropic",
         "cg": "anthropic-xstock",
         "market": "3V5vTXhgkTAEjGRDK377UFYqt72oxxeRvHyAS5ox5i2t"
+      },
+      {
+        "symbol": "PETR4",
+        "name": "Petrobras PN",
+        "cg": "",
+        "b3": "PETR4",
+        "market": "Eau3ct5851VMAxeQ1VDXZK7NcHQXB1iNVqu73TPYBP2R"
+      },
+      {
+        "symbol": "VALE3",
+        "name": "Vale",
+        "cg": "",
+        "b3": "VALE3",
+        "market": "68Y4u1cmMtRBoVvCPkSnAbdtBYdaDa29gsmhpWo42md3"
+      },
+      {
+        "symbol": "ITUB4",
+        "name": "Itaú Unibanco",
+        "cg": "",
+        "b3": "ITUB4",
+        "market": "EykDQYTHDdV25SNnpquL1bArw8URN7RLJwiTTzrQhUvD"
+      },
+      {
+        "symbol": "AXIA3",
+        "name": "Axia Energia",
+        "cg": "",
+        "b3": "AXIA3",
+        "market": "3gSSp9zgpi2zo48UdzPXq4TfBYqYGfAMDd28YHFVjXqQ"
+      },
+      {
+        "symbol": "B3SA3",
+        "name": "B3",
+        "cg": "",
+        "b3": "B3SA3",
+        "market": "2LqvhPUAGaRu2a54tWi4D8NcFnBugynmyjGJwgJrqvv2"
+      },
+      {
+        "symbol": "ABEV3",
+        "name": "Ambev",
+        "cg": "",
+        "b3": "ABEV3",
+        "market": "Fa8ywMv4MNhe4ribJme9FAMTKrK9QLj5PG8jBhDvsDxe"
+      },
+      {
+        "symbol": "PRIO3",
+        "name": "PRIO",
+        "cg": "",
+        "b3": "PRIO3",
+        "market": "6zB4CKRDS5RQrfKLqKHrJBCj2p85XHmiTvg2DKP2XV2r"
+      },
+      {
+        "symbol": "PETR3",
+        "name": "Petrobras ON",
+        "cg": "",
+        "b3": "PETR3",
+        "market": "8oP94yDhwTZsJqHammFPd8jXt5QVuDebtbxSYazj2UU3"
+      },
+      {
+        "symbol": "WEGE3",
+        "name": "WEG",
+        "cg": "",
+        "b3": "WEGE3",
+        "market": "7M1m58RXm9KhVpLug9AGqdHbVrpv7rDAapaEyY9q9p9G"
+      },
+      {
+        "symbol": "BBAS3",
+        "name": "Banco do Brasil",
+        "cg": "",
+        "b3": "BBAS3",
+        "market": "Dmm5d28taoMqDFt1vCg9cVXkQTek1ZnTizmpqpCgfJPp"
+      },
+      {
+        "symbol": "MOTV3",
+        "name": "Motiva",
+        "cg": "",
+        "b3": "MOTV3",
+        "market": "QgNQG76ZvKkBFpRNxGnuHpFbdV8jBxqDHYrd4hWkSdm"
+      },
+      {
+        "symbol": "EMBJ3",
+        "name": "Embraer",
+        "cg": "",
+        "b3": "EMBJ3",
+        "market": "GN1byQjyKB6kJJxLFDx9pp9og5Ct1b4kB5K8LfVFzg2V"
+      },
+      {
+        "symbol": "SUZB3",
+        "name": "Suzano",
+        "cg": "",
+        "b3": "SUZB3",
+        "market": "6S8ERrH75yDWhPYDyRLB6JSX6EXxnG1aEquN3N2WEtJv"
       }
     ]
   },

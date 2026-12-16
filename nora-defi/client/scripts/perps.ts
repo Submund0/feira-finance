@@ -8,6 +8,7 @@
  *   npx tsx scripts/perps.ts rotate-oracle --config ../devnet.json              (troca a chave do oráculo)
  *   npx tsx scripts/perps.ts reinit --config ../devnet.json                     (recria cofre e mercados com os parâmetros atuais)
  *   npx tsx scripts/perps.ts upgrade-markets --config ../devnet.json            (cria BTC/ETH/SOL e ajusta a alavancagem)
+ *   npx tsx scripts/perps.ts add-b3 --config ../devnet.json                     (cria os mercados das ações brasileiras)
  *
  * A chave do oráculo fica em keys/oracle.json e é gravada em defeira-app/.env (ORACLE_SECRET_KEY),
  * sem aparecer na tela. O app usa ela no servidor (/api/price) para publicar o preço na hora do uso.
@@ -183,8 +184,50 @@ async function upgradeMarkets() {
       console.log(`  ${s.symbol}: alavancagem máxima ${st.maxLeverage}x → ${s.lev}x`);
     }
   }
-  cfg.perps.markets = X.STOCKS.map((s) => have.get(s.symbol)).filter(Boolean);
+  // Mantém os mercados que não estão na lista STOCKS (ex.: ações brasileiras do add-b3)
+  const rest = cfg.perps.markets.filter((m: any) => !X.STOCKS.some((s) => s.symbol === m.symbol));
+  cfg.perps.markets = [...X.STOCKS.map((s) => have.get(s.symbol)).filter(Boolean), ...rest];
   fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2));
+  console.log(`config salvo em ${cfgFile}. Agora: cd ../../defeira-app && npm run sync-config e reinicie o app`);
+}
+
+/** Preço inicial das ações brasileiras em US$: brapi (reais) dividido pelo USDC/BRL da CoinGecko. */
+async function b3PricesUsd(tickers: string[]): Promise<Record<string, number>> {
+  const env = fs.existsSync(APP_ENV) ? fs.readFileSync(APP_ENV, "utf8") : "";
+  const token = /^BRAPI_TOKEN=(.+)$/m.exec(env)?.[1]?.trim();
+  const fx = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=brl");
+  const brl = ((await fx.json()) as any)?.["usd-coin"]?.brl;
+  if (!(brl > 0)) throw new Error("sem cotação do dólar na CoinGecko");
+  const out: Record<string, number> = {};
+  for (const t of tickers) {
+    const r = await fetch(`https://brapi.dev/api/quote/${t}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+    if (!r.ok) throw new Error(`brapi respondeu ${r.status} para ${t}${token ? "" : " (sem BRAPI_TOKEN no defeira-app/.env só PETR4, VALE3, ITUB4 e MGLU3 respondem)"}`);
+    const p = Number(((await r.json()) as any)?.results?.[0]?.regularMarketPrice);
+    if (!(p > 0)) throw new Error(`brapi sem preço para ${t}`);
+    out[t] = p / brl;
+    console.log(`  ${t}: R$ ${p.toFixed(2)} = US$ ${usd(out[t])}`);
+  }
+  return out;
+}
+
+/** Cria no cofre que já existe os mercados das ações brasileiras (lista B3_STOCKS) que ainda faltam.
+ *    npx tsx scripts/perps.ts add-b3 --config ../devnet.json [--b3-max-oi 3000] [--only PETR4,VALE3]
+ *  Teto de exposição menor por padrão: a cotação grátis vem atrasada. */
+async function addB3() {
+  const k = keys();
+  const only = (arg("only", "") ?? "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+  const have = new Set(cfg.perps.markets.map((m: any) => m.symbol));
+  const todo = X.B3_STOCKS.filter((s) => !have.has(s.symbol) && (!only.length || only.includes(s.symbol)));
+  if (!todo.length) return console.log("todas as ações brasileiras já têm mercado");
+  const maxOI = BigInt(Math.round(Number(arg("b3-max-oi", "3000")) * 1e6));
+  const prices = await b3PricesUsd(todo.map((s) => s.b3));
+  for (const s of todo) {
+    const im = await X.buildInitMarket(k, me, s.symbol, s.lev, maxOI, X.toMicro(prices[s.b3]), b.rent.bind(b));
+    await b.send(im.instructions, [im.market]);
+    cfg.perps.markets.push({ symbol: s.symbol, name: s.name, cg: "", b3: s.b3, market: im.market.publicKey.toBase58() });
+    fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2)); // grava a cada mercado: se cair no meio, não perde os criados
+    console.log(`  mercado ${s.symbol} (${s.name}) ${im.market.publicKey.toBase58()} · até ${s.lev}x · teto ${usd(Number(maxOI) / 1e6)} por lado`);
+  }
   console.log(`config salvo em ${cfgFile}. Agora: cd ../../defeira-app && npm run sync-config e reinicie o app`);
 }
 
@@ -201,6 +244,6 @@ async function rotateOracle() {
   console.log(`oráculo trocado para ${fresh.publicKey.toBase58()}. A chave antiga não publica mais. Atualize ORACLE_SECRET_KEY na Vercel e rode npm run sync-config.`);
 }
 
-(cmd === "init" ? init() : cmd === "reinit" ? reinit() : cmd === "status" ? status() : cmd === "fund" ? fund() : cmd === "rotate-oracle" ? rotateOracle() : cmd === "upgrade-markets" ? upgradeMarkets()
-  : Promise.resolve(console.log("uso: perps.ts init|reinit|status|fund|rotate-oracle|upgrade-markets")))
+(cmd === "init" ? init() : cmd === "reinit" ? reinit() : cmd === "status" ? status() : cmd === "fund" ? fund() : cmd === "rotate-oracle" ? rotateOracle() : cmd === "upgrade-markets" ? upgradeMarkets() : cmd === "add-b3" ? addB3()
+  : Promise.resolve(console.log("uso: perps.ts init|reinit|status|fund|rotate-oracle|upgrade-markets|add-b3")))
   .catch((e) => { console.error(e.message ?? e); process.exit(1); });

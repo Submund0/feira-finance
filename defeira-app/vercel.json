@@ -12,6 +12,9 @@
       "includeFiles": "public/devnet.json",
       "maxDuration": 60
     },
+    "api/b3.js": {
+      "maxDuration": 60
+    },
     "api/cg.js": {
       "maxDuration": 15
     },

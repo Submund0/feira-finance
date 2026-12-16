@@ -14,6 +14,7 @@ import path from "node:path";
 import { Connection, Keypair, PublicKey, Transaction, ComputeBudgetProgram, TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, asBuf } from "./token.mjs";
 import { cgProxy } from "./cg.mjs";
+import { b3TargetsUsd } from "./b3.mjs";
 
 const MIN_GAP_S = 10;
 const STALE_S = 3700n; // o contrato libera salto livre com mais de 3600 s; margem para diferença de relógio
@@ -93,16 +94,19 @@ async function refreshNow(env, symbols) {
     const maxMoveBps = asBuf(vaultInfo.data).readUInt16LE(206);
     const infos = await conn.getMultipleAccountsInfo(markets.map((m) => new PublicKey(m.market)), "confirmed");
     const now = BigInt(Math.floor(Date.now() / 1000));
-    const ids = markets.map((m) => m.cg).join(",");
-    const cg = JSON.parse((await cgProxy("simple/price", `ids=${ids}&vs_currencies=usd&include_last_updated_at=true`, env)).body);
+    // Cripto e xStocks: CoinGecko. Ações brasileiras (`b3` no config): brapi, convertida para dólar, só no pregão.
+    const ids = markets.filter((m) => !m.b3 && m.cg).map((m) => m.cg).join(",");
+    const cg = ids ? JSON.parse((await cgProxy("simple/price", `ids=${ids}&vs_currencies=usd&include_last_updated_at=true`, env)).body) : {};
+    const b3 = await b3TargetsUsd(markets.filter((m) => m.b3).map((m) => m.b3), env).catch((e) => { console.error("b3", e); return {}; });
+    const maxAgeOf = (m) => (m.b3 ? Number(env.B3_MAX_AGE_S || 3600) : CG_MAX_AGE_S);
     const ixs = [], out = {};
     markets.forEach((m, i) => {
       const d = infos[i] ? asBuf(infos[i].data) : null;
       if (!d || d.length !== MARKET_SIZE) return;
       const oldP = d.readBigUInt64LE(48), t = d.readBigUInt64LE(56);
-      const q = cg[m.cg];
+      const q = m.b3 ? (b3[m.b3] ? { usd: b3[m.b3].usd, last_updated_at: b3[m.b3].time } : null) : cg[m.cg];
       out[m.symbol] = { price: Number(oldP) / 1e6, time: Number(t) };
-      if (!q?.usd || now - BigInt(q.last_updated_at ?? 0) > BigInt(CG_MAX_AGE_S)) return; // CoinGecko sem dado recente
+      if (!q?.usd || now - BigInt(q.last_updated_at ?? 0) > BigInt(maxAgeOf(m))) return; // fonte sem dado recente (ou pregão fechado)
       if (now - t < BigInt(MIN_GAP_S)) return;
       const target = BigInt(Math.round(q.usd * 1e6));
       const next = stepToward(oldP, target, maxMoveBps, now - t > STALE_S);

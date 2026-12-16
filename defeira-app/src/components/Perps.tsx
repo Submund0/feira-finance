@@ -10,6 +10,7 @@ import { usePerps, refreshOraclePrice, freshPrices, pokeLiquidations } from "../
 import type { PosRow } from "../lib/usePerps";
 import { payWithUsdc, tokenAccount, SOL_RESERVE } from "../lib/actions";
 import { getOHLC, getQuotes, useCoinGecko, chg, TIMEFRAMES } from "../lib/coingecko";
+import { getB3, getB3Candles } from "../lib/b3";
 import { fmt, parseAmount, fmtInput, zero } from "../lib/format";
 import { TokenSelect, Term } from "./ui";
 import { G } from "../lib/glossary";
@@ -83,8 +84,11 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
   const meta = pp.markets.find((m) => m.symbol === sel)!;
   const am = X.assetMeta(sel);
   const mk = markets[sel];
-  const quotes = useCoinGecko(() => getQuotes(pp.markets.map((m) => m.cg)), 60_000).data;
-  const candles = useCoinGecko(() => getOHLC(meta.cg, tf), 60_000, `${meta.cg}:${tf}`).data;
+  const quotes = useCoinGecko(() => getQuotes(pp.markets.filter((m) => m.cg).map((m) => m.cg)), 60_000).data;
+  // Ações brasileiras: cotação da B3 (brapi, em reais) e se o pregão está aberto
+  const b3Tickers = pp.markets.filter((m) => m.b3).map((m) => m.b3!).join(",");
+  const b3 = useCoinGecko(() => getB3(b3Tickers ? b3Tickers.split(",") : []), 60_000, `b3:${b3Tickers}`).data;
+  const candles = useCoinGecko(() => (meta.b3 ? getB3Candles(meta.b3) : getOHLC(meta.cg, tf)), 60_000, meta.b3 ? `b3:${meta.b3}` : `${meta.cg}:${tf}`).data;
   const trades = useMarketTrades(pp.keys.programId, meta.market, bookTab === "negocios");
   const [nowS, setNow] = useState(() => Math.floor(Date.now() / 1000));
   useEffect(() => { const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000); return () => clearInterval(t); }, []);
@@ -117,7 +121,9 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
   const price = mk ? X.fromMicro(mk.price) : 0;
   const age = mk ? Math.max(0, nowS - Number(mk.priceTime)) : null;
   const stale = age == null || age > Number(vault?.maxPriceAge ?? 30n);
-  const cgq = quotes?.[meta.cg];
+  const b3q = meta.b3 ? b3?.quotes[meta.b3] : undefined;
+  const cgq = meta.b3 ? (b3q?.usd != null ? { usd: b3q.usd, usd_24h_change: b3q.change } : undefined) : quotes?.[meta.cg];
+  const b3Closed = !!meta.b3 && b3 != null && !b3.open;
 
   let err: string | null = null;
   if (!mk) err = tr("Mercado ainda não criado na rede", "Market not created on the network yet");
@@ -125,6 +131,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
   else if (q && vault && usdcIn < vault.minCollateral) err = tr(`Mínimo ${fmt(vault.minCollateral, 6, 0)} USDC de margem`, `Minimum margin ${fmt(vault.minCollateral, 6, 0)} USDC`);
   else if (q && q.size > free) err = tr("O cofre está sem liquidez para esse tamanho", "The vault lacks liquidity for this size");
   else if (q && q.size > oiLeft) err = tr("Limite de exposição deste mercado atingido", "This market's exposure limit has been reached");
+  else if (b3Closed) err = tr("Pregão da B3 fechado (dias úteis, 10h às 17h de Brasília)", "B3 market closed (weekdays, 10am to 5pm Brasília time)");
   else if (mk.paused) err = tr("Mercado pausado", "Market paused");
 
   const setPct = (p: number) => {
@@ -171,7 +178,7 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
       {/* Fita de mercados */}
       <div className="px-ticker" role="tablist" aria-label={tr("Mercados", "Markets")}>
         {pp.markets.map((m) => {
-          const st = markets[m.symbol], c = quotes?.[m.cg]?.usd_24h_change;
+          const st = markets[m.symbol], c = m.b3 ? b3?.quotes[m.b3]?.change : quotes?.[m.cg]?.usd_24h_change;
           return (
             <button key={m.symbol} type="button" role="tab" aria-selected={sel === m.symbol} className={`px-tick${sel === m.symbol ? " on" : ""}`} onClick={() => setSel(m.symbol)}>
               <AssetIcon cg={m.cg} label={m.symbol} size={20} kind={X.assetMeta(m.symbol)?.kind ?? "stock"} />
@@ -196,7 +203,9 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
         </label>
         <dl className="px-stats">
           <div className="px-price"><dt title={tr("Preço publicado na rede pelo oráculo da Feira: é por ele que as posições abrem e fecham", "Price posted on-chain by the Feira oracle: positions open and close at this price")}>{tr("Preço na rede", "On-chain price")}</dt><dd className="px-big">{mk ? usd(price) : "—"}</dd></div>
-          <div><dt>CoinGecko</dt><dd>{cgq ? usd(cgq.usd) : "—"}</dd></div>
+          {meta.b3
+            ? <div><dt title={tr("Cotação da B3 pela brapi, com atraso de até 30 min", "B3 quote from brapi, delayed up to 30 min")}>B3{b3Closed ? tr(" (fechada)", " (closed)") : ""}</dt><dd>{b3q ? `R$ ${money(b3q.brl, 2)}` : "—"}</dd></div>
+            : <div><dt>CoinGecko</dt><dd>{cgq ? usd(cgq.usd) : "—"}</dd></div>}
           <div><dt>24 h</dt><dd className={(cgq?.usd_24h_change ?? 0) >= 0 ? "up-t" : "down-t"}>{cgq?.usd_24h_change != null ? chg(cgq.usd_24h_change) : "—"}</dd></div>
           <div><dt>{tr("Atualizado", "Updated")}</dt><dd className={stale ? "warn-t" : ""}>{age != null ? tr(`há ${ago(age)}`, `${ago(age)} ago`) : "—"}</dd></div>
           <div><dt>{tr("Long aberto", "Open long")}</dt><dd>{mk ? compactUsd(Number(mk.longOI) / 1e6) : "—"}</dd></div>
@@ -209,12 +218,12 @@ export function PerpsPage({ cfg, feira, onTx }: Props) {
         {/* Gráfico */}
         <section className="px-chart card" aria-label={tr(`Gráfico de ${meta.name}`, `${meta.name} chart`)}>
           <div className="px-bar">
-            <div className="px-tf" role="radiogroup" aria-label={tr("Tempo gráfico", "Timeframe")}>
+            {!meta.b3 && <div className="px-tf" role="radiogroup" aria-label={tr("Tempo gráfico", "Timeframe")}>
               {TIMEFRAMES.map((t) => (
                 <button key={t.id} type="button" role="radio" aria-checked={tf === t.id} className={tf === t.id ? "on" : ""} onClick={() => setTf(t.id)}>{t.label}</button>
               ))}
-            </div>
-            <span className="muted small">{am?.kind === "stock" ? <>{tr("Ação tokenizada", "Tokenized stock")} (<Term tip={G.xstock()}>xStock</Term>)</> : tr("Cripto", "Crypto")} · {tr("candles da CoinGecko", "CoinGecko candles")}</span>
+            </div>}
+            <span className="muted small">{meta.b3 ? tr("Ação brasileira (sintética) · candles diários da brapi, em US$ pelo dólar de hoje", "Brazilian stock (synthetic) · daily brapi candles, in US$ at today's rate") : am?.kind === "stock" ? <>{tr("Ação tokenizada", "Tokenized stock")} (<Term tip={G.xstock()}>xStock</Term>)</> : tr("Cripto", "Crypto")}{meta.b3 ? "" : <> · {tr("candles da CoinGecko", "CoinGecko candles")}</>}</span>
           </div>
           {candles && candles.length > 1
             ? <Candles candles={candles} live={cgq?.usd} lines={lines} theme={theme} />
